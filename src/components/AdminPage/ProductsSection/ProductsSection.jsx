@@ -11,7 +11,6 @@ function ProductsSection({
   formOpen,
   editing,
   onChange,
-  onToggleSize,
   onAddProductImages,
   onRemoveProductImage,
   imageUploading,
@@ -29,7 +28,6 @@ function ProductsSection({
         catalog={catalog}
         editing={editing}
         onChange={onChange}
-        onToggleSize={onToggleSize}
         onAddProductImages={onAddProductImages}
         onRemoveProductImage={onRemoveProductImage}
         imageUploading={imageUploading}

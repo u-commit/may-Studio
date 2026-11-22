@@ -57,12 +57,7 @@ export function normalizeProductList(response) {
     manufacturer: getLabel(
       product.manufacturer ?? product.producer ?? product.brand
     ),
-    color: getLabel(product.color ?? product.colour),
-    sizes: getList(product.sizes ?? product.size)
-      .map(getLabel)
-      .filter(Boolean),
-    price: Number(product.price ?? product.salePrice ?? 0),
-    stock: Number(product.stock ?? product.quantity ?? product.inventory ?? 0),
+    status: product.status === 'draft' ? 'draft' : 'active',
   }));
 }
 
@@ -80,13 +75,7 @@ export function mergeProductCatalog(catalog, products) {
       catalog.manufacturers,
       products.map((product) => product.manufacturer)
     ),
-    colors: merge(
-      catalog.colors,
-      products.map((product) => product.color)
-    ),
-    sizes: merge(
-      catalog.sizes,
-      products.flatMap((product) => product.sizes)
-    ),
+    colors: catalog.colors,
+    sizes: catalog.sizes,
   };
 }

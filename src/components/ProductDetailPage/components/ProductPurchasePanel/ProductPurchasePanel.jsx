@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '@components/Button/Button';
 import { getColorHex } from '@/apis/productVariantsService';
 import styles from './styles.module.scss';
@@ -9,7 +10,6 @@ const {
   colorOption,
   colorOptions,
   inStock,
-  metaList,
   optionGroup,
   outOfStock,
   productName,
@@ -27,8 +27,10 @@ const {
 } = styles;
 
 function ProductPurchasePanel({ product, details }) {
+  const navigate = useNavigate();
   const {
     activeVariants,
+    allVariants,
     availableColors,
     currentColor,
     sizes,
@@ -36,33 +38,13 @@ function ProductPurchasePanel({ product, details }) {
     chooseColor,
     chooseSize,
     displayPrice,
-    manufacturer,
+    regularPrice,
     stock,
     formatPrice,
     addToCart,
   } = details;
   const [quantity, setQuantity] = useState(1);
-  const currentSku = selectedVariant?.sku || product.sku;
   const description = product.description?.trim();
-  const categoryName =
-    typeof product.category === 'string'
-      ? product.category
-      : (product.category?.name ?? '');
-  const prices = activeVariants
-    .map((variant) =>
-      Number(variant.salePrice) > 0
-        ? Number(variant.salePrice)
-        : Number(variant.price) || 0
-    )
-    .filter((value) => value > 0);
-  const lowestPrice = prices.length
-    ? Math.min(...prices)
-    : Number(displayPrice) || 0;
-  const highestPrice = prices.length ? Math.max(...prices) : lowestPrice;
-  const priceText =
-    lowestPrice !== highestPrice
-      ? `${formatPrice(lowestPrice)} – ${formatPrice(highestPrice)}`
-      : formatPrice(displayPrice);
   const requiresVariant = activeVariants.length > 0;
   const canAddToCart =
     stock > 0 && (!requiresVariant || Boolean(selectedVariant));
@@ -70,11 +52,14 @@ function ProductPurchasePanel({ product, details }) {
   function addSelectedQuantity() {
     if (canAddToCart) addToCart(Math.min(quantity, stock));
   }
+  function checkoutNow() {
+    if (canAddToCart && addToCart(Math.min(quantity, stock))) navigate('/checkout');
+  }
 
   return (
     <section className={container}>
       <h1 className={productName}>{product.name}</h1>
-      <p className={productPrice}>{priceText}</p>
+      <p className={productPrice}>{regularPrice > displayPrice && <del>{formatPrice(regularPrice)} </del>}{formatPrice(displayPrice)}</p>
       <div className={summary}>
         {description ? (
           <p>{description}</p>
@@ -102,6 +87,7 @@ function ProductPurchasePanel({ product, details }) {
                   style={{
                     '--product-color':
                       variant.color.hex || getColorHex(colorName),
+                    opacity: allVariants.some((item) => item.color?.name === colorName && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45,
                   }}
                   onClick={() => chooseColor(colorName)}
                   aria-label={colorName}
@@ -129,6 +115,7 @@ function ProductPurchasePanel({ product, details }) {
                 className={`${sizeOption} ${selectedVariant?.size === size ? selectedOption : ''}`}
                 onClick={() => chooseSize(size)}
                 aria-pressed={selectedVariant?.size === size}
+                style={{ opacity: allVariants.some((item) => item.size === size && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45 }}
               >
                 {size}
               </button>
@@ -144,7 +131,6 @@ function ProductPurchasePanel({ product, details }) {
             ? `Còn ${stock} sản phẩm`
             : 'Sản phẩm hiện đã hết hàng'}
       </p>
-      <p className={productPrice}>{formatPrice(displayPrice)}</p>
 
       <div className={cartActions}>
         <div className={quantityControl} aria-label='Số lượng sản phẩm'>
@@ -156,7 +142,7 @@ function ProductPurchasePanel({ product, details }) {
           >
             −
           </button>
-          <span className={quantityValue}>{quantity}</span>
+          <span className={quantityValue}>{Math.min(quantity, Math.max(stock, 1))}</span>
           <button
             type='button'
             onClick={() => setQuantity((value) => Math.min(stock, value + 1))}
@@ -181,7 +167,7 @@ function ProductPurchasePanel({ product, details }) {
         content='Thanh toán ngay'
         variant='primary'
         className={purchaseAction}
-        onClick={addSelectedQuantity}
+        onClick={checkoutNow}
         disabled={!canAddToCart}
       />
     </section>

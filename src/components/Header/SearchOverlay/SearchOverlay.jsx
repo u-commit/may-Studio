@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiSearch, FiX } from 'react-icons/fi';
 import styles from './styles.module.scss';
-const { module } = styles;
+import { getProductVariants } from '../../../apis/productVariantsService.js';
+import { getSellingInfo } from '../../../utils/sellingInfo.js';
 
 function getCategoryName(product) {
   const value = product.category ?? product.categoryName ?? product.type;
@@ -40,13 +41,6 @@ function SearchOverlay({
     viewAllButton,
   } = styles;
   useEffect(() => {
-    if (!open) return;
-    setQuery(currentSearch);
-    setCategory(currentCategory);
-    setShowAllCategories(false);
-  }, [open, currentSearch, currentCategory]);
-
-  useEffect(() => {
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -61,16 +55,20 @@ function SearchOverlay({
   }, [open, onClose]);
 
   const categoryCards = useMemo(() => {
+    const variants = getProductVariants(products);
+    const variantsById = new Map();
+    variants.forEach((variant) => variantsById.set(String(variant.productId), [...(variantsById.get(String(variant.productId)) ?? []), variant]));
+    const sellableProducts = products.filter((product) => product.status !== 'draft' && getSellingInfo(variantsById.get(String(product.id))).inStock);
     const items = [
       {
         name: 'Tất cả',
         value: 'all',
-        count: products.length,
-        image: getProductImage(products[0] ?? {}),
+        count: sellableProducts.length,
+        image: getProductImage(sellableProducts[0] ?? {}),
       },
     ];
     categories.forEach((name) => {
-      const categoryProducts = products.filter(
+      const categoryProducts = sellableProducts.filter(
         (product) => getCategoryName(product) === name
       );
       items.push({

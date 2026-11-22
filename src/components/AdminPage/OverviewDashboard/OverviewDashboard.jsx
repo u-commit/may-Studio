@@ -1,6 +1,13 @@
+import { useEffect, useState } from 'react';
+import { getOrders, ORDER_EVENT } from '../../../utils/orderStore.js';
 import styles from './styles.module.scss';
-const { module } = styles;
-function OverviewDashboard({ products, customers, onAddProduct }) {
+function OverviewDashboard({ products, customers, variantSummaries = new Map(), onAddProduct }) {
+  const [orders, setOrders] = useState(getOrders);
+  useEffect(() => {
+    const refresh = (event) => setOrders(Array.isArray(event.detail) ? event.detail : getOrders());
+    window.addEventListener(ORDER_EVENT, refresh);
+    return () => window.removeEventListener(ORDER_EVENT, refresh);
+  }, []);
   const productCount = products.length;
   const activeCustomers = customers.filter(
     (customer) => customer.active
@@ -27,7 +34,7 @@ function OverviewDashboard({ products, customers, onAddProduct }) {
             {
               products.filter(
                 (product) =>
-                  Number(product.stock) > 0 && Number(product.stock) < 5
+                  (variantSummaries.get(String(product.id))?.stock ?? 0) > 0 && (variantSummaries.get(String(product.id))?.stock ?? 0) < 5
               ).length
             }
           </strong>
@@ -37,16 +44,12 @@ function OverviewDashboard({ products, customers, onAddProduct }) {
         <div className={metricCard}>
           <span>Tổng doanh thu</span>
           <strong>
-            {products
-              .reduce(
-                (sum, product) =>
-                  sum + Number(product.price) * Number(product.stock),
-                0
-              )
+            {orders.filter((order) => order.status === 'done')
+              .reduce((sum, order) => sum + Number(order.total || 0), 0)
               .toLocaleString('vi-VN')}{' '}
             ₫
           </strong>
-          <small>Dựa trên tồn kho hiện tại</small>
+          <small>{orders.length} đơn hàng</small>
         </div>
       </div>
     </div>

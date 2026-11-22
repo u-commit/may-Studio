@@ -1,5 +1,5 @@
 import styles from './styles.module.scss';
-const { imageError, imageHelp, imageInput, imagePreview, module, removeImageButton } = styles;
+const { imageError: imageErrorClass, imageHelp, imageInput, imagePreview, removeImageButton } = styles;
 import Button from '@components/Button/Button.jsx';
 import InputCommon from '@components/InputCommon/InputCommon';
 
@@ -10,9 +10,6 @@ const {
   field,
   wideField,
   imagePreviews,
-  sizeField,
-  sizeOptions,
-  sizeOption,
   formActions,
   inputControl,
   actionButton,
@@ -25,7 +22,6 @@ function ProductForm({
   imageUploading,
   imageError,
   onChange,
-  onToggleSize,
   onAddProductImages,
   onRemoveProductImage,
   onSubmit,
@@ -39,7 +35,7 @@ function ProductForm({
       <div className={cardHeading}>
         <div>
           <h2>{editing ? 'Chỉnh sửa sản phẩm' : 'Thêm sản phẩm mới'}</h2>
-          <p>Điền thông tin sản phẩm và số lượng tồn kho.</p>
+          <p>Điền thông tin chung của sản phẩm.</p>
         </div>
       </div>
 
@@ -57,7 +53,7 @@ function ProductForm({
         />
 
         <SelectField
-          label='Loại sản phẩm'
+          label='Danh mục'
           name='category'
           value={form.category}
           options={catalog.categories}
@@ -72,39 +68,7 @@ function ProductForm({
           onChange={onChange}
         />
 
-        <SelectField
-          label='Màu sắc'
-          name='color'
-          value={form.color}
-          options={catalog.colors}
-          onChange={onChange}
-        />
-
-        <InputCommon
-          className={field}
-          inputClassName={inputControl}
-          compact
-          id='price'
-          label='Giá bán (₫)'
-          type='number'
-          min='1'
-          value={form.price}
-          onChange={onChange}
-          isRequired
-        />
-
-        <InputCommon
-          className={field}
-          inputClassName={inputControl}
-          compact
-          id='stock'
-          label='Tồn kho'
-          type='number'
-          min='0'
-          value={form.stock}
-          onChange={onChange}
-          isRequired
-        />
+        <SelectField label='Trạng thái' name='status' value={form.status} options={['draft', 'active']} onChange={onChange} />
 
         <label className={`${field} ${wideField}`}>
           <span>Thêm ảnh từ thiết bị</span>
@@ -120,7 +84,7 @@ function ProductForm({
             <small className={imageHelp}>Đang tải ảnh…</small>
           )}
           {imageError && (
-            <small className={imageError} role='alert'>
+            <small className={imageErrorClass} role='alert'>
               {imageError}
             </small>
           )}
@@ -172,22 +136,6 @@ function ProductForm({
         </div>
       )}
 
-      <fieldset className={sizeField}>
-        <legend>Kích cỡ</legend>
-        <div className={sizeOptions}>
-          {catalog.sizes.map((size) => (
-            <label className={sizeOption} key={size}>
-              <input
-                type='checkbox'
-                checked={form.sizes.includes(size)}
-                onChange={() => onToggleSize(size)}
-              />
-              <span>{size}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
       <div className={formActions}>
         <Button
           type='button'
@@ -216,7 +164,7 @@ function SelectField({ label, name, value, options, onChange }) {
         <option value=''>Chọn {label.toLowerCase()}</option>
         {options.map((item) => (
           <option key={item} value={item}>
-            {item}
+            {name === 'status' ? (item === 'draft' ? 'Bản nháp' : 'Đang bán') : item}
           </option>
         ))}
       </select>

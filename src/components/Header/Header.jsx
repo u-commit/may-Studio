@@ -2,7 +2,6 @@ import BoxIcon from './Boxicon/Boxicon';
 import { dataBoxicon, dataMenu } from './constants';
 import Menu from './Menu/Menu';
 import styles from './styles.module.scss';
-const { module } = styles;
 import logo from '@icons/images/logo.png';
 import { TfiReload } from 'react-icons/tfi';
 import { CiHeart } from 'react-icons/ci';
@@ -10,15 +9,18 @@ import { PiShoppingCartThin } from 'react-icons/pi';
 import useScrollHandling from '../../hoocks/useScrollHanding';
 import { useContext, useEffect, useState } from 'react';
 import classNames from 'classnames';
-import { SideBarContext } from '../../contexts/SideBarProvide';
+import { SideBarContext } from '../../contexts/SideBarContext.js';
 import SearchOverlay from './SearchOverlay/SearchOverlay';
 import { CART_EVENT, CART_STORAGE_KEY, getCartItems } from '@/utils/cartStore';
+import { useNavigate } from 'react-router-dom';
+import { buildShopQuery } from '@components/ShopPage/hooks/shopHelpers';
 
 function getCartCount(items) {
   return items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
 }
 
 function MyHeader({ products = [], categories = [], search = '', category = 'all', onSearch, transparent = true }) {
+  const navigate = useNavigate();
   const {
     containerBoxIcon,
     containerMenu,
@@ -34,7 +36,7 @@ function MyHeader({ products = [], categories = [], search = '', category = 'all
     rightMenu,
   } = styles;
   const { scrollPosition } = useScrollHandling();
-  const [fixedPosition, setFixedPosition] = useState(false);
+  const fixedPosition = scrollPosition > 100;
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartCount, setCartCount] = useState(() => getCartCount(getCartItems()));
   const { setIsOpen, setType } = useContext(SideBarContext);
@@ -42,14 +44,6 @@ function MyHeader({ products = [], categories = [], search = '', category = 'all
     setIsOpen(true);
     setType(type);
   };
-  useEffect(() => {
-    // if (scrollPosition > 100) {
-    //   setFixedPosition(true);
-    // } else {
-    //   setFixedPosition(false);
-    // }
-    setFixedPosition(scrollPosition > 100);
-  }, [scrollPosition]);
   useEffect(() => {
     const handleCartChange = (event) => {
       setCartCount(
@@ -132,6 +126,7 @@ function MyHeader({ products = [], categories = [], search = '', category = 'all
       </div>
     </div>
     <SearchOverlay
+      key={searchOpen ? `open-${search}-${category}` : 'closed'}
       open={searchOpen}
       products={products}
       categories={categories}
@@ -139,6 +134,8 @@ function MyHeader({ products = [], categories = [], search = '', category = 'all
       currentCategory={category}
       onClose={() => setSearchOpen(false)}
       onSearch={(query, selectedCategory) => {
+        const queryString = buildShopQuery({ search: query, category: selectedCategory });
+        navigate(`/shop${queryString ? `?${queryString}` : ''}`);
         onSearch?.(query, selectedCategory);
         setSearchOpen(false);
       }}

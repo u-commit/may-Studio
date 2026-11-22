@@ -1,6 +1,5 @@
 import MainLayout from '@components/Layout/Layout';
 import styles from './styles.module.scss';
-const { module } = styles;
 function AdvanceHeading() {
   const { container, headline, containerMiddleBox, des, title } = styles;
   return (

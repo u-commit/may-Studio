@@ -15,7 +15,7 @@ import VariantBatchAddModal from './VariantBatchAddModal/VariantBatchAddModal';
 import VariantDeleteModal from './VariantDeleteModal/VariantDeleteModal';
 import useProductVariantEditor from './hooks/useProductVariantEditor';
 import styles from './styles.module.scss';
-const { actionsCol, activeCol, addButton, cellError, colorCol, colorValue, dialog, emptyState, filters, footer, header, headingCopy, imageCol, module, notice, page, priceCol, productHeading, productImage, readOnlyValue, rowActions, saleCol, saveError, searchBox, sizeCol, skuCol, skuValue, statusActive, statusBadge, statusInactive, stockCol, table, tableViewport, toolbar, variantImage, visuallyHidden } = styles;
+const { actionsCol, activeCol, addButton, cellError, colorCol, colorValue, dialog, emptyState, filters, footer, header, headingCopy, imageCol, notice, page, priceCol, productHeading, productImage, readOnlyValue, rowActions, saleCol, searchBox, sizeCol, skuCol, skuValue, statusActive, statusBadge, statusInactive, stockCol, table, tableViewport, toolbar, variantImage, visuallyHidden } = styles;
 
 function formatNumber(value) {
   if (value === '' || value == null) return '';
@@ -158,7 +158,7 @@ function ProductVariants({
               onClick={() => setBatchModalOpen(true)}
               content={
                 <>
-                  <FiPlus aria-hidden='true' /> Thêm loại sản phẩm
+                  <FiPlus aria-hidden='true' /> Thêm biến thể
                 </>
               }
             />
@@ -176,6 +176,7 @@ function ProductVariants({
               />
             </div>
           )}
+          {saveError && <p className={styles.saveError} role='alert'>{saveError}</p>}
 
           <div className={tableViewport}>
             <table className={table}>
@@ -322,7 +323,7 @@ function ProductVariants({
                             <Button
                               variant='icon'
                               type='button'
-                              aria-label={`Xóa loại sản phẩm ${variant.sku || ''}`}
+                              aria-label={`Xóa biến thể ${variant.sku || ''}`}
                               onClick={() => deleteVariant(variant)}
                               content={<FiTrash2 aria-hidden='true' />}
                             />
@@ -334,7 +335,7 @@ function ProductVariants({
                 {loading && (
                   <tr>
                     <td className={emptyState} colSpan='9'>
-                      Đang tải loại sản pphẩm...
+                      Đang tải biến thể...
                     </td>
                   </tr>
                 )}
@@ -342,8 +343,8 @@ function ProductVariants({
                   <tr>
                     <td className={emptyState} colSpan='9'>
                       {draftVariants.length
-                        ? 'Không có loại sản phẩm  phù hợp.'
-                        : 'Sản phẩm chưa có loại sản phẩm.'}
+                        ? 'Không có biến thể phù hợp.'
+                        : 'Sản phẩm chưa có biến thể.'}
                     </td>
                   </tr>
                 )}
@@ -352,7 +353,7 @@ function ProductVariants({
           </div>
 
           {saveError && (
-            <p className={saveError} role='alert'>
+            <p className={styles.saveError} role='alert'>
               {saveError}
             </p>
           )}

@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
-import { getColorHex } from '@/apis/productVariantsService';
-import { SideBarContext } from '@/contexts/SideBarProvide';
+import { SideBarContext } from '@/contexts/SideBarContext.js';
 import { addCartItem } from '@/utils/cartStore';
+import { getColorHex } from '@/apis/productVariantsService';
 import {
   formatShopPrice,
   getActiveShopVariants,
@@ -19,36 +19,35 @@ export default function useShopProductCard(product, variants = []) {
     initialVariant?.id ?? ''
   );
   const selectedVariant =
-    activeVariants.find((variant) => variant.id === selectedVariantId) ??
+    variants.find((variant) => variant.id === selectedVariantId) ??
     initialVariant;
   const availableColors = [
     ...new Map(
-      activeVariants
+      variants
         .filter((variant) => variant.color?.name)
         .map((variant) => [variant.color.name.toLocaleLowerCase('vi'), variant])
     ).values(),
   ];
   const currentColor = selectedVariant?.color?.name ?? '';
   const availableSizes = currentColor
-    ? activeVariants.filter((variant) => variant.color?.name === currentColor)
-    : activeVariants;
-  const sizes = activeVariants.length
-    ? [...new Set(availableSizes.map((variant) => variant.size).filter(Boolean))]
-    : product.sizes ?? [];
+    ? variants.filter((variant) => variant.color?.name === currentColor)
+    : variants;
+  const sizes = [...new Set(availableSizes.map((variant) => variant.size).filter(Boolean))];
   const image = selectedVariant?.image || product.images?.[0] || '';
   const salePrice = Number(selectedVariant?.salePrice) || 0;
-  const regularPrice = Number(selectedVariant?.price ?? product.price) || 0;
+  const regularPrice = Number(selectedVariant?.price) || 0;
   const displayPrice = salePrice > 0 ? salePrice : regularPrice;
   const manufacturer = product.manufacturer || getShopCategoryName(product);
-  const stock = Number(selectedVariant?.stock ?? product.stock) || 0;
+  const isSelectedActive = Boolean(selectedVariant?.isActive ?? selectedVariant?.status === 'active');
+  const stock = isSelectedActive ? Math.max(0, Number(selectedVariant?.stock) || 0) : 0;
 
   function chooseColor(colorName) {
-    const options = activeVariants.filter(
+    const options = variants.filter(
       (variant) => variant.color?.name === colorName
     );
     const next =
-      options.find((variant) => variant.size === selectedVariant?.size) ??
-      options.find((variant) => Number(variant.stock) > 0) ??
+      options.find((variant) => variant.size === selectedVariant?.size && (variant.isActive ?? variant.status === 'active') && Number(variant.stock) > 0) ??
+      options.find((variant) => (variant.isActive ?? variant.status === 'active') && Number(variant.stock) > 0) ??
       options[0];
     if (next) setSelectedVariantId(next.id);
   }
@@ -66,19 +65,23 @@ export default function useShopProductCard(product, variants = []) {
       name: product.name,
       image,
       price: displayPrice,
-      color: selectedVariant?.color?.name ?? product.color ?? '',
+      stock,
+      color: selectedVariant?.color?.name ?? '',
       size: selectedVariant?.size ?? '',
-      sku: selectedVariant?.sku ?? product.sku ?? '',
+      sku: selectedVariant?.sku ?? '',
     }, quantity);
     if (saved) {
       setType('cart');
       setIsOpen(true);
     }
+    return saved;
   }
 
   return {
     activeVariants,
+    allVariants: variants,
     availableColors,
+    getColorHex,
     currentColor,
     sizes,
     selectedVariant,

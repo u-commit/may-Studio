@@ -3,7 +3,6 @@ import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
 import InputCommon from '@components/InputCommon/InputCommon';
 import styles from './styles.module.scss';
-const { module } = styles;
 import { CATALOG_LABELS } from '../constants';
 import submitManufacturerDetails from './hooks/submitManufacturerDetails';
 import useSubmitNew from './hooks/submitNew';
@@ -12,12 +11,14 @@ import useSubmitEdit from './hooks/submitEdit';
 function CatalogManager({
   catalog,
   products,
+  variantSummaries,
   productsLoading,
   productsError,
   onAdd,
   onRename,
   onDelete,
   onSaveManufacturerDetails,
+  onSaveColorDetail,
 }) {
   const [editing, setEditing] = useState(null);
   const [editValue, setEditValue] = useState('');
@@ -40,7 +41,6 @@ function CatalogManager({
     catalogManager,
     catalogCard,
     cardHeading,
-    count,
     catalogAddForm,
     addInputContainer,
     textInput,
@@ -113,7 +113,7 @@ function CatalogManager({
                 const isExpanded = expanded === entryKey;
                 const relatedProducts =
                   type === 'categories'
-                    ? products.filter((product) => product.category === value)
+                    ? products.filter((product) => product.category === value && product.status !== 'draft' && (variantSummaries?.get(String(product.id))?.stock ?? 0) > 0)
                     : [];
                 const manufacturer = catalog.manufacturerDetails?.[value] ?? {};
 
@@ -150,6 +150,7 @@ function CatalogManager({
                       ) : (
                         <>
                           <span className={catalogName}>{value}</span>
+                          {type === 'colors' && <input aria-label={`Mã màu ${value}`} type='color' value={catalog.colorDetails?.[value] ?? '#d9dfd8'} onChange={(event) => onSaveColorDetail(value, event.target.value)} />}
 
                           <div className={catalogActions}>
                             {type === 'categories' && (
@@ -233,10 +234,7 @@ function CatalogManager({
                               <div className={detailCopy}>
                                 <strong>{product.name}</strong>
                                 <small>
-                                  {Number(product.price).toLocaleString(
-                                    'vi-VN'
-                                  )}{' '}
-                                  ₫
+                                  {variantSummaries?.get(String(product.id))?.priceRange ?? '—'}
                                 </small>
                                 <p>
                                   {product.description ||

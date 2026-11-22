@@ -7,9 +7,10 @@ import {
   getColorHex,
 } from '../../../../apis/productVariantsService';
 import { validateVariants } from '../../../../utils/variantValidation';
+import { createVariantMatrix } from '../../../../utils/variantMatrix.js';
 import Modal from '../Modal/Modal';
 import styles from './styles.module.scss';
-const { actions, addImage, addRow, dialog, field, fieldGrid, form, formError, header, imageError, imageGrid, imageItem, imageSection, module, rowCard, rowHeading, rowList } = styles;
+const { actions, addImage, addRow: addRowClass, dialog, field, fieldGrid, form, formError: formErrorClass, header, imageError, imageGrid, imageItem, imageSection, rowCard, rowHeading, rowList } = styles;
 
 const MAX_IMAGE_COUNT = 4;
 const MAX_IMAGE_BYTES = 512 * 1024;
@@ -31,7 +32,7 @@ function createDraft(product) {
     color: { name: '', hex: '' },
     size: '',
     sku: '',
-    price: Number(product.price) || 1,
+    price: 0,
     salePrice: null,
     stock: 0,
     isActive: true,
@@ -55,6 +56,11 @@ function VariantBatchAddModal({
   const [imageErrors, setImageErrors] = useState({});
   const [readingRows, setReadingRows] = useState({});
   const [formError, setFormError] = useState('');
+  const [matrixMode, setMatrixMode] = useState(false);
+  const [matrixColors, setMatrixColors] = useState([]);
+  const [matrixSizes, setMatrixSizes] = useState([]);
+  const [matrixPrice, setMatrixPrice] = useState('');
+  const [matrixStock, setMatrixStock] = useState('0');
 
   const colorOptions = colors.map((color) =>
     typeof color === 'string' ? { name: color, hex: getColorHex(color) } : color
@@ -217,6 +223,14 @@ function VariantBatchAddModal({
     onAdd(candidates);
   }
 
+  function addMatrix() {
+    const matrixRows = createVariantMatrix(product, matrixColors, matrixSizes, existingVariants, { price: matrixPrice, stock: matrixStock });
+    if (!matrixRows.length) { setFormError('Không có tổ hợp màu và cỡ mới để thêm.'); return; }
+    const nextErrors = validateVariants(matrixRows, existingVariants, product.id);
+    if (Object.keys(nextErrors).length) { setErrors(nextErrors); setFormError('Vui lòng kiểm tra giá bán và tồn kho.'); return; }
+    onAdd(matrixRows);
+  }
+
   return (
     <Modal
       titleId='variant-batch-add-title'
@@ -225,7 +239,7 @@ function VariantBatchAddModal({
     >
       <header className={header}>
         <div>
-          <h3 id='variant-batch-add-title'>Thêm nhiều loại sản phẩm:</h3>
+          <h3 id='variant-batch-add-title'>Thêm biến thể</h3>
         </div>
         <Button
           variant='icon'
@@ -237,13 +251,21 @@ function VariantBatchAddModal({
       </header>
 
       <form className={form} onSubmit={submit} noValidate>
-        <div className={rowList}>
+        <Button variant='outline' size='compact' type='button' onClick={() => setMatrixMode((value) => !value)} content={matrixMode ? 'Thêm từng biến thể' : 'Tạo theo ma trận màu × cỡ'} />
+        {matrixMode && <section className={rowCard}>
+          <label className={field}><span>Màu sắc (chọn nhiều)</span><select multiple value={matrixColors} onChange={(event) => setMatrixColors([...event.target.selectedOptions].map((option) => option.value))}>{colorOptions.map((color) => <option key={color.name} value={color.name}>{color.name}</option>)}</select></label>
+          <label className={field}><span>Kích cỡ (chọn nhiều)</span><select multiple value={matrixSizes} onChange={(event) => setMatrixSizes([...event.target.selectedOptions].map((option) => option.value))}>{sizes.map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+          <label className={field}><span>Giá bán mặc định (₫)</span><input type='number' min='1' step='1' value={matrixPrice} onChange={(event) => setMatrixPrice(event.target.value)} /></label>
+          <label className={field}><span>Tồn kho mặc định</span><input type='number' min='0' step='1' value={matrixStock} onChange={(event) => setMatrixStock(event.target.value)} /></label>
+          <Button variant='primary' size='compact' type='button' onClick={addMatrix} content='Tạo ma trận biến thể' />
+        </section>}
+        {!matrixMode && <div className={rowList}>
           {rows.map((row, index) => {
             const rowErrors = errors[row.id] ?? {};
             return (
               <section className={rowCard} key={row.id}>
                 <div className={rowHeading}>
-                  <h3> Loại sản phẩm </h3>
+                  <h3>Biến thể</h3>
                   <Button
                     variant='ghost'
                     size='compact'
@@ -252,7 +274,7 @@ function VariantBatchAddModal({
                     onClick={() => removeRow(row.id)}
                     content={
                       <>
-                        <FiTrash2 aria-hidden='true' /> Xóa loại sản phẩm
+                        <FiTrash2 aria-hidden='true' /> Xóa biến thể
                       </>
                     }
                   />
@@ -404,7 +426,7 @@ function VariantBatchAddModal({
                 </div>
 
                 <fieldset className={imageSection}>
-                  <legend>Ảnh riêng cho loại sản phẩm</legend>
+                    <legend>Ảnh riêng cho biến thể</legend>
                   <div className={imageGrid}>
                     {row.images.map((image, imageIndex) => (
                       <div className={imageItem} key={imageIndex}>
@@ -444,15 +466,15 @@ function VariantBatchAddModal({
               </section>
             );
           })}
-        </div>
+        </div>}
 
         {formError && (
-          <p className={formError} role='alert'>
+          <p className={formErrorClass} role='alert'>
             {formError}
           </p>
         )}
 
-        <div className={addRow}>
+        <div className={addRowClass}>
           <Button
             variant='outline'
             size='compact'
@@ -460,7 +482,7 @@ function VariantBatchAddModal({
             onClick={addRow}
             content={
               <>
-                <FiPlus aria-hidden='true' /> Thêm loại sản phẩm
+                <FiPlus aria-hidden='true' /> Thêm biến thể
               </>
             }
           />
@@ -478,7 +500,7 @@ function VariantBatchAddModal({
             variant='admin-primary'
             size='compact'
             type='submit'
-            disabled={isReadingImages}
+            disabled={isReadingImages || matrixMode}
             content='Thêm vào danh sách'
           />
         </footer>

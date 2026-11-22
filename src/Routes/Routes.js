@@ -9,6 +9,8 @@ const routes = [
     path: '/shop',
     component: lazy(() => import('@components/ShopPage/ShopPage')),
   },
+  { path: '/cart', component: lazy(() => import('@components/CartPage/CartPage')) },
+  { path: '/checkout', component: lazy(() => import('@components/CheckoutPage/CheckoutPage')) },
   {
     path: '/product/:productId',
     component: lazy(() => import('@components/ProductDetailPage/ProductDetailPage')),

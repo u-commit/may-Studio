@@ -28,7 +28,6 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
       ...BLANK_PRODUCT,
       category: catalog.categories[0] ?? '',
       manufacturer: catalog.manufacturers[0] ?? '',
-      color: catalog.colors[0] ?? '',
     });
 
     setEditingId(null);
@@ -45,8 +44,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
       description: product.description ?? '',
       images: [...(product.images ?? [])],
       uploadedImages: [],
-      price: String(product.price),
-      stock: String(product.stock),
+      status: product.status ?? 'active',
     });
 
     setEditingId(product.id);
@@ -70,15 +68,6 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     setForm((current) => ({
       ...current,
       [name]: value,
-    }));
-  }
-
-  function handleToggleSize(size) {
-    setForm((current) => ({
-      ...current,
-      sizes: current.sizes.includes(size)
-        ? current.sizes.filter((item) => item !== size)
-        : [...current.sizes, size],
     }));
   }
 
@@ -140,20 +129,18 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     event.preventDefault();
     if (imageUploading) return;
 
-    if (form.sizes.length === 0) {
-      window.alert('Hãy chọn ít nhất một kích cỡ.');
-      return;
-    }
-
     const { images: currentImages, uploadedImages, ...productFields } = form;
+    delete productFields.price;
+    delete productFields.stock;
+    delete productFields.color;
+    delete productFields.sizes;
     const images = [...new Set([...(currentImages ?? []), ...(uploadedImages ?? [])])];
 
     const product = {
       ...productFields,
       id: editingId ?? `SP-${Date.now()}`,
       images,
-      price: Number(form.price),
-      stock: Number(form.stock),
+      status: form.status === 'active' ? 'active' : 'draft',
     };
 
     onSaveProduct(product, { isNew: !editingId });
@@ -168,7 +155,6 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     editProduct,
     closeProductForm,
     handleChange,
-    handleToggleSize,
     addProductImages,
     removeProductImage,
     imageUploading,

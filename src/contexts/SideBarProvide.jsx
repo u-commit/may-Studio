@@ -1,7 +1,5 @@
-import { createContext } from 'react';
 import { useState } from 'react';
-
-export const SideBarContext = createContext();
+import { SideBarContext } from './SideBarContext.js';
 
 export const SideBarProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);

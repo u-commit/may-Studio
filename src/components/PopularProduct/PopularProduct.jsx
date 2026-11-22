@@ -1,5 +1,5 @@
 import styles from './styles.module.scss';
-const { container, module, searchResults, searchResultsFew } = styles;
+const { container, searchResults, searchResultsFew } = styles;
 import MainLayout from '@components/Layout/Layout';
 import ProductItem from '@components/ProductItem/ProductItem';
 function PopularProduct({ data, variantsByProductId, searchMode = false }) {

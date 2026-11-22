@@ -1,9 +1,6 @@
-import { createContext } from 'react';
-import { useState } from 'react';
+import { ToastContext } from './ToastContext.js';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-export const ToastContext = createContext();
-
 export const ToastProvider = ({ children }) => {
   const value = {
     toast,

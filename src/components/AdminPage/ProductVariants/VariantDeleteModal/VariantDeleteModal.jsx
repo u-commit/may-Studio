@@ -1,7 +1,7 @@
 import Button from '@components/Button/Button.jsx';
 import Modal from '../Modal/Modal';
 import styles from './styles.module.scss';
-const { actions, dialog, error, module } = styles;
+const { actions, dialog, error: errorClass } = styles;
 
 function VariantDeleteModal({
   variant,
@@ -18,14 +18,14 @@ function VariantDeleteModal({
       closeOnBackdrop={!deleting}
       contentClassName={dialog}
     >
-      <h2 id='variant-delete-title'>Xóa loại sản phẩm</h2>
+      <h2 id='variant-delete-title'>Xóa biến thể</h2>
       <p>
-        Loại sản phẩm có SKU {variant.sku || 'chưa có SKU'} (
+        Biến thể có SKU {variant.sku || 'chưa có SKU'} (
         {variant.color?.name || 'Không màu'} · {variant.size || 'Không cỡ'}) sẽ
-        bị xóa ngay khỏi sản phẩm.
+        bị xóa khi bạn lưu thay đổi.
       </p>
       {error && (
-        <p className={error} role='alert'>
+        <p className={errorClass} role='alert'>
           {error}
         </p>
       )}

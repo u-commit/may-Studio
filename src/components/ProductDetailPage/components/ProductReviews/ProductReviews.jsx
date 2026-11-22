@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FiStar } from 'react-icons/fi';
 import Button from '@components/Button/Button';
 import styles from './styles.module.scss';
+import { getJSON, setJSON } from '@/utils/storage';
 const {
   container,
   reviewHeading,
@@ -24,7 +25,7 @@ function getStorageKey(productId) {
 
 function readReviews(productId) {
   try {
-    const saved = JSON.parse(localStorage.getItem(getStorageKey(productId)) ?? '[]');
+    const saved = getJSON(getStorageKey(productId), []);
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -34,11 +35,6 @@ function readReviews(productId) {
 function ProductReviews({ productId, productName }) {
   const [reviews, setReviews] = useState(() => readReviews(productId));
   const [rating, setRating] = useState(0);
-
-  useEffect(() => {
-    setReviews(readReviews(productId));
-    setRating(0);
-  }, [productId]);
 
   function submitReview(event) {
     event.preventDefault();
@@ -55,7 +51,7 @@ function ProductReviews({ productId, productName }) {
     const nextReviews = [review, ...reviews];
     setReviews(nextReviews);
     try {
-      localStorage.setItem(getStorageKey(productId), JSON.stringify(nextReviews));
+      setJSON(getStorageKey(productId), nextReviews);
     } catch {
       // Keep the submitted review visible for this page session if storage is unavailable.
     }

@@ -1,106 +1,38 @@
-import { useEffect, useMemo, useState } from 'react';
-import { getProduct } from '@/apis/productsService';
-import { normalizeProductList } from '@components/AdminPage/productAdapter';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import useProducts from '@/hooks/useProducts';
 import useStorefrontVariants from '@components/ProductItem/useStorefrontVariants';
 import {
-  applyProductChanges,
-  PRODUCT_CHANGES_EVENT,
-  PRODUCT_CHANGES_STORAGE_KEY,
-} from '@/utils/productStore';
-import {
   getShopCategoryName,
-  getShopProductId,
-  getShopStartingPrice,
+  parseShopQuery,
+  buildShopQuery,
+  getVisibleShopProducts,
 } from './shopHelpers';
+import { getSellingInfo } from '@/utils/sellingInfo';
 
 export default function useShopPage() {
-  const [products, setProducts] = useState([]);
-  const [loadError, setLoadError] = useState('');
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
-  const [sortBy, setSortBy] = useState('default');
+  const { products, loading, error, stale, slow, retry } = useProducts();
+  const loadError = error?.message ?? '';
+  const [searchParams, setSearchParams] = useSearchParams();
   const [layout, setLayout] = useState('grid');
   const [itemsPerPage, setItemsPerPage] = useState(8);
   const variantsByProductId = useStorefrontVariants(products);
+  const allVariants = useMemo(() => [...variantsByProductId.values()].flat().filter((variant) => variant.isActive ?? variant.status === 'active'), [variantsByProductId]);
+  const sizes = useMemo(() => [...new Set(allVariants.map((variant) => variant.size).filter(Boolean))], [allVariants]);
+  const categories = useMemo(() => [...new Set(products.filter((product) => product.status !== 'draft' && getSellingInfo(variantsByProductId.get(String(product.id))).inStock).map(getShopCategoryName).filter(Boolean))], [products, variantsByProductId]);
+  const currentFilters = parseShopQuery(searchParams, categories);
+  const setFilter = (changes) => setSearchParams(buildShopQuery({ ...currentFilters, ...changes }));
+  const search = currentFilters.search;
+  const category = currentFilters.category;
+  const sortBy = currentFilters.sortBy;
+  const setSearch = (value) => setFilter({ search: value });
+  const setCategory = (value) => setFilter({ category: value });
+  const setSortBy = (value) => setFilter({ sortBy: value });
 
-  useEffect(() => {
-    let isMounted = true;
-    const syncProductChanges = () => {
-      setProducts((current) => applyProductChanges(current));
-    };
-    const handleStorage = (event) => {
-      if (event.key === PRODUCT_CHANGES_STORAGE_KEY || event.key === null) {
-        syncProductChanges();
-      }
-    };
-
-    window.addEventListener(PRODUCT_CHANGES_EVENT, syncProductChanges);
-    window.addEventListener('storage', handleStorage);
-    getProduct({ sortType: 0 })
-      .then((response) => {
-        if (isMounted) {
-          setProducts(applyProductChanges(normalizeProductList(response)));
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setLoadError(
-            'Không tải được danh sách sản phẩm. Vui lòng thử lại sau.'
-          );
-        }
-      });
-
-    return () => {
-      isMounted = false;
-      window.removeEventListener(PRODUCT_CHANGES_EVENT, syncProductChanges);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
-
-  const categories = useMemo(
-    () => [...new Set(products.map(getShopCategoryName).filter(Boolean))],
-    [products]
-  );
-
-  const visibleProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase('vi');
-    const filtered = products.filter((product) => {
-      const searchText = [
-        product.name,
-        product.description,
-        getShopCategoryName(product),
-        product.manufacturer,
-      ]
-        .join(' ')
-        .toLocaleLowerCase('vi');
-      return (
-        searchText.includes(normalizedSearch) &&
-        (category === 'all' || getShopCategoryName(product) === category)
-      );
-    });
-
-    const sorted = [...filtered];
-    if (sortBy === 'price-asc') {
-      sorted.sort(
-        (a, b) =>
-          getShopStartingPrice(a, variantsByProductId.get(getShopProductId(a))) -
-          getShopStartingPrice(b, variantsByProductId.get(getShopProductId(b)))
-      );
-    } else if (sortBy === 'price-desc') {
-      sorted.sort(
-        (a, b) =>
-          getShopStartingPrice(b, variantsByProductId.get(getShopProductId(b))) -
-          getShopStartingPrice(a, variantsByProductId.get(getShopProductId(a)))
-      );
-    } else if (sortBy === 'name') {
-      sorted.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
-    }
-    return sorted;
-  }, [products, search, category, sortBy, variantsByProductId]);
+  const visibleProducts = useMemo(() => getVisibleShopProducts(products, variantsByProductId, currentFilters), [products, variantsByProductId, currentFilters]);
 
   function onHeaderSearch(query, selectedCategory) {
-    setSearch(query);
-    setCategory(selectedCategory);
+    setFilter({ search: query, category: selectedCategory });
     document
       .getElementById('shop-products')
       ?.scrollIntoView({ behavior: 'smooth' });
@@ -119,15 +51,18 @@ export default function useShopPage() {
     setCategory,
     sortBy,
     setSortBy,
+    filters: currentFilters,
+    setFilter,
+    sizes,
     layout,
     setLayout,
     itemsPerPage,
-    setItemsPerPage,
     loadMoreProducts,
     hasMoreProducts: visibleProducts.length > itemsPerPage,
     variantsByProductId,
     visibleProducts,
     loadError,
+    loading, error, stale, slow, retry,
     onHeaderSearch,
   };
 }

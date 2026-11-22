@@ -1,0 +1,8 @@
+.orders { display: grid; gap: 18px; }
+.orders header, .card, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.list { display: grid; gap: 12px; }
+.card, .detail { padding: 18px; border: 1px solid #e3e7e3; border-radius: 8px; background: #fff; }
+.card p { margin: 6px 0; }
+.actions button, .detail button { padding: 8px 12px; }
+.detail { margin-top: 20px; }
+@media (max-width: 760px) { .card { align-items: flex-start; flex-direction: column; } .orders header { align-items: flex-start; flex-direction: column; } }

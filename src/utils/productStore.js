@@ -3,7 +3,7 @@ export const PRODUCT_CHANGES_EVENT = 'may-studio:products-updated';
 
 function readChanges() {
   try {
-    const value = JSON.parse(window.localStorage.getItem(PRODUCT_CHANGES_STORAGE_KEY) ?? 'null');
+    const value = getJSON(PRODUCT_CHANGES_STORAGE_KEY, null);
     return {
       added: Array.isArray(value?.added) ? value.added : [],
       updated: Array.isArray(value?.updated) ? value.updated : [],
@@ -19,8 +19,9 @@ function getId(product) {
 }
 
 function writeChanges(changes) {
-  window.localStorage.setItem(PRODUCT_CHANGES_STORAGE_KEY, JSON.stringify(changes));
+  if (!setJSON(PRODUCT_CHANGES_STORAGE_KEY, changes)) return false;
   window.dispatchEvent(new Event(PRODUCT_CHANGES_EVENT));
+  return true;
 }
 
 export function applyProductChanges(products) {
@@ -66,3 +67,4 @@ export function deleteProductChange(id) {
   }
   writeChanges(changes);
 }
+import { getJSON, setJSON } from './storage.js';

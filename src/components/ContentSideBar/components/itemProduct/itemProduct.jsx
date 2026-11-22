@@ -1,5 +1,5 @@
 import styles from './styles.module.scss';
-const { imagePlaceholder, module } = styles;
+const { imagePlaceholder } = styles;
 import { IoIosClose } from 'react-icons/io';
 import { updateCartItemQuantity, removeCartItem } from '@/utils/cartStore';
 function ItemProduct({ item }) {
@@ -20,7 +20,7 @@ function ItemProduct({ item }) {
         <div className={quantityControl} aria-label='Số lượng'>
           <button type='button' onClick={() => updateCartItemQuantity(item.id, item.quantity - 1)} aria-label='Giảm số lượng'>−</button>
           <span className={quantity}>{item.quantity}</span>
-          <button type='button' onClick={() => updateCartItemQuantity(item.id, item.quantity + 1)} aria-label='Tăng số lượng'>+</button>
+          <button type='button' onClick={() => updateCartItemQuantity(item.id, item.quantity + 1)} aria-label='Tăng số lượng' disabled={item.quantity >= item.stock}>+</button>
         </div>
       </div>
     </div>

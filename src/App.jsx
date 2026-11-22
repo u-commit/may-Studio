@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import router from '@/Routes/Routes';
 import { Suspense } from 'react';
-import { SideBarProvider } from './contexts/SideBarProvide';
+import { SideBarProvider } from './contexts/SideBarProvide.jsx';
 import SideBar from './components/SideBar/SideBar';
 import { ToastProvider } from './contexts/ToastProvide';
 import { AuthProvider } from './contexts/AuthProvider';

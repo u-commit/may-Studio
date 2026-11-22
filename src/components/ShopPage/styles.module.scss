@@ -84,28 +84,36 @@
 }
 
 .toolbar {
-  @include flex_box_custom(space-between, center, 16px);
-
-  padding: 14px 0;
+  padding: 16px 0;
   border-top: 1px solid #e8ebe7;
   border-bottom: 1px solid #e8ebe7;
 }
 
 .toolbarLeft {
-  @include flex_box_custom(flex-start, center, 10px);
-
-  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(170px, 1.45fr) minmax(145px, 1.1fr) repeat(2, minmax(112px, 0.88fr)) minmax(140px, 1fr) minmax(165px, 1.2fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
 }
 
 .searchBox {
   @include flex_box_custom(flex-start, center, 8px);
 
-  width: min(250px, 22vw);
-  min-width: 160px;
-  height: 38px;
-  padding: 0 10px;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
   border: 1px solid #e1e5e0;
+  border-radius: 4px;
+  background: #fff;
   color: #727a73;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  &:focus-within {
+    border-color: #88958b;
+    box-shadow: 0 0 0 3px rgb(83 109 91 / 9%);
+  }
 
   svg {
     flex: 0 0 auto;
@@ -124,15 +132,41 @@
 }
 
 .select {
-  height: 38px;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
   padding: 0 30px 0 12px;
   border: 1px solid #e1e5e0;
-  border-radius: 0;
+  border-radius: 4px;
   background-color: #fff;
   color: #414941;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.filterControl {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e1e5e0;
+  border-radius: 4px;
+  outline: 0;
+  background: #fff;
+  color: #414941;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  &::placeholder {
+    color: #8b938c;
+  }
+
+  &:focus {
+    border-color: #88958b;
+    box-shadow: 0 0 0 3px rgb(83 109 91 / 9%);
+  }
 }
 
 .viewToggle {
@@ -206,14 +240,12 @@
   gap: 16px;
 }
 @media (max-width: 950px) {
-  .toolbar {
-    align-items: flex-start;
-  }
   .toolbarLeft {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .searchBox {
-    width: 220px;
+  .searchBox,
+  .select:last-child {
+    grid-column: span 2;
   }
   .productGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -238,14 +270,14 @@
   .catalog {
     padding-top: 28px;
   }
-  .toolbar {
-    flex-direction: column;
-  }
   .toolbarLeft {
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .searchBox {
-    width: 100%;
+    grid-column: 1 / -1;
+  }
+  .toolbarLeft .select:last-child {
+    grid-column: 1 / -1;
   }
   .showCount {
     align-self: flex-end;
@@ -263,10 +295,7 @@
   .productGrid {
     gap: 20px 10px;
   }
-  .select {
-    max-width: 160px;
-  }
   .toolbarLeft {
-    gap: 7px;
+    gap: 8px;
   }
 }

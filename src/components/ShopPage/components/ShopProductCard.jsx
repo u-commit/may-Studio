@@ -11,7 +11,6 @@ const {
   imagePlaceholder,
   listCard,
   manufacturer: manufacturerClass,
-  module,
   price,
   priceLine,
   productCard,
@@ -31,8 +30,12 @@ function ShopProductCard({ product, variants, listView }) {
     manufacturer,
     stock,
     sizes,
+    availableColors,
+    allVariants,
+    getColorHex,
     selectedVariant,
     chooseSize,
+    chooseColor,
     formatPrice,
     addToCart,
   } = useShopProductCard(product, variants);
@@ -72,6 +75,11 @@ function ShopProductCard({ product, variants, listView }) {
         </div>
       </div>
       <div className={productInfo}>
+        {availableColors.length > 0 && <div className={sizeOptions} aria-label='Màu sắc'>{availableColors.map((variant) => {
+          const name = variant.color?.name ?? variant.color;
+          const colorStock = allVariants.some((item) => (item.isActive ?? item.status === 'active') && (item.color?.name ?? item.color) === name && Number(item.stock) > 0);
+          return <button key={name} type='button' className={sizeChip} onClick={() => chooseColor(name)} title={name} aria-label={name} style={{ opacity: colorStock ? 1 : 0.45, backgroundColor: variant.color?.hex || getColorHex(name) }}>{name}</button>;
+        })}</div>}
         {sizes.length > 0 && (
           <div className={sizeOptions} aria-label='Kích cỡ'>
             {sizes.map((size) => (
@@ -81,6 +89,7 @@ function ShopProductCard({ product, variants, listView }) {
                 className={`${sizeChip} ${selectedVariant?.size === size ? selectedSize : ''}`}
                 aria-pressed={selectedVariant?.size === size}
                 onClick={() => chooseSize(size)}
+                style={{ opacity: allVariants.some((item) => item.size === size && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45 }}
               >
                 {size}
               </button>
@@ -97,7 +106,7 @@ function ShopProductCard({ product, variants, listView }) {
         </h2>
         {manufacturer && <p className={manufacturerClass}>{manufacturer}</p>}
         <div className={priceLine}>
-          <span className={price}>{formatPrice(displayPrice)}</span>
+          <span className={price}>{stock > 0 ? formatPrice(displayPrice) : 'Hết hàng'}</span>
         </div>
         <Button
           content={stock <= 0 ? 'Hết Hàng' : 'Thêm Giỏ Hàng'}

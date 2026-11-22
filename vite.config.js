@@ -7,10 +7,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@styles': path.resolve(__dirname, './src/assets/styles'),
-      '@icons': path.resolve(__dirname, './src/assets/icons'),
+      '@': path.resolve(import.meta.dirname, './src'),
+      '@components': path.resolve(import.meta.dirname, './src/components'),
+      '@styles': path.resolve(import.meta.dirname, './src/assets/styles'),
+      '@icons': path.resolve(import.meta.dirname, './src/assets/icons'),
     },
   },
   server: {

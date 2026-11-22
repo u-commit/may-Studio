@@ -53,10 +53,10 @@ function getAttributeItems(product, variants, productColors, productSizes, categ
     ['Loại vải', product.fabricType ?? product.fabric],
     ['Logo', product.logo],
     ['Thương hiệu', product.manufacturer],
-    ['Màu sản phẩm', productColors.join(', ') || product.color],
+    ['Màu sản phẩm', productColors.join(', ')],
     ['Mã sản phẩm', product.sku || variants.find((variant) => variant.sku)?.sku],
     ['Danh mục', category],
-    ['Kích cỡ', productSizes.join(', ') || product.sizes?.join(', ')],
+    ['Kích cỡ', productSizes.join(', ')],
   ]
     .filter(([, value]) => value)
     .map(([label, value]) => `${label}: ${value}`);
@@ -108,6 +108,7 @@ function ProductDetailContent({
 
       <div className={detailLayout}>
         <ProductGallery
+          key={product.id}
           images={images}
           name={product.name}
           featuredImage={productDetails.image}
@@ -147,7 +148,7 @@ function ProductDetailContent({
 
 function ProductDetailPage() {
   const { productId } = useParams();
-  const { product, products, loading, error } = useProductDetail(productId);
+  const { product, products, loading, error, stale, slow, retry } = useProductDetail(productId);
   const variantsByProductId = useStorefrontVariants(products);
   const variants = product
     ? variantsByProductId.get(String(product.id)) ?? []
@@ -158,10 +159,12 @@ function ProductDetailPage() {
       <MyHeader products={products} transparent={false} />
       <MainLayout>
         <div className={container}>
+          {slow && <p>Máy chủ đang khởi động, vui lòng chờ...</p>}
+          {stale && <p>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button onClick={retry}>Tải lại</button></p>}
           {loading ? (
             <p>Đang tải thông tin sản phẩm...</p>
           ) : error ? (
-            <p role='alert'>{error}</p>
+            <p role='alert'>{error.message} <button onClick={retry}>Thử lại</button></p>
           ) : product ? (
             <ProductDetailContent
               product={product}

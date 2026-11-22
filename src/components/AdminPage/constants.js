@@ -1,4 +1,4 @@
-import { FiBox, FiGrid, FiLayers, FiUsers } from 'react-icons/fi';
+import { FiBox, FiGrid, FiLayers, FiUsers, FiShoppingBag } from 'react-icons/fi';
 import { CUSTOMER_STORAGE_KEY } from '../../utils/customerStore';
 
 export const STORAGE_KEYS = {
@@ -12,10 +12,11 @@ export const ADMIN_NAV_ITEMS = [
   { id: 'products', label: 'Sản phẩm', icon: FiBox },
   { id: 'catalog', label: 'Danh mục', icon: FiLayers },
   { id: 'customers', label: 'Khách hàng', icon: FiUsers },
+  { id: 'orders', label: 'Đơn hàng', icon: FiShoppingBag },
 ];
 
 export const CATALOG_LABELS = {
-  categories: 'Loại sản phẩm',
+  categories: 'Danh mục',
   manufacturers: 'Nhà sản xuất',
   colors: 'Màu sắc',
   sizes: 'Kích cỡ',
@@ -29,10 +30,7 @@ export const INITIAL_PRODUCTS = [
     images: [],
     category: 'Áo',
     manufacturer: 'MÂY Atelier',
-    color: 'Trắng kem',
-    sizes: ['S', 'M', 'L'],
-    price: 690000,
-    stock: 24,
+    status: 'active',
   },
   {
     id: 'SP-002',
@@ -41,10 +39,7 @@ export const INITIAL_PRODUCTS = [
     images: [],
     category: 'Váy',
     manufacturer: 'MÂY Atelier',
-    color: 'Vàng bơ',
-    sizes: ['S', 'M'],
-    price: 1250000,
-    stock: 8,
+    status: 'active',
   },
   {
     id: 'SP-003',
@@ -53,10 +48,7 @@ export const INITIAL_PRODUCTS = [
     images: [],
     category: 'Áo',
     manufacturer: 'Nhà Mây',
-    color: 'Xanh sage',
-    sizes: ['M', 'L'],
-    price: 980000,
-    stock: 3,
+    status: 'active',
   },
 ];
 
@@ -85,19 +77,17 @@ export const INITIAL_CATALOG = {
   },
   colors: ['Trắng kem', 'Vàng bơ', 'Nâu đất', 'Xanh sage', 'Đen'],
   sizes: ['S', 'M', 'L', 'XL', 'Freesize'],
+  colorDetails: { 'Trắng kem': '#f3eee4', 'Vàng bơ': '#ead69b', 'Nâu đất': '#92725d', 'Xanh sage': '#a8b7a0', Đen: '#000000' },
 };
 
 export const BLANK_PRODUCT = {
+  status: 'draft',
   name: '',
   description: '',
   images: [],
   uploadedImages: [],
   category: '',
   manufacturer: '',
-  color: '',
-  sizes: [],
-  price: '',
-  stock: '',
 };
 
 export const PRODUCT_FIELD_BY_CATALOG = {

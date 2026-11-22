@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import styles from './styles.module.scss';
-const { backdrop, dialog, module } = styles;
+const { backdrop, dialog } = styles;
 
 const modalStack = [];
 

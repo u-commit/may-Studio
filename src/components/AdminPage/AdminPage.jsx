@@ -7,12 +7,13 @@ import useAdminCustomers from './hooks/useAdminCustomers';
 import useProductForm from './hooks/useProductForm';
 import AdminHeader from './AdminHeader/AdminHeader';
 import styles from './styles.module.scss';
-const { apiNotice, module, secondaryButton } = styles;
+const { apiNotice, secondaryButton } = styles;
 import PageHeading from './PageHeading/PageHeading';
 import OverviewDashboard from './OverviewDashboard/OverviewDashboard';
 import ProductsSection from './ProductsSection/ProductsSection';
 import ProductVariants from './ProductVariants/ProductVariants';
 import useVariantCatalog from './ProductVariants/hooks/useVariantCatalog';
+import OrdersSection from './OrdersSection/OrdersSection.jsx';
 
 function AdminPage() {
   const [page, setPage] = useState('overview');
@@ -30,6 +31,7 @@ function AdminPage() {
     renameCatalogItem,
     deleteCatalogItem,
     saveManufacturerDetails,
+    saveColorDetail,
   } = useAdminData();
 
   const { customers, toggleCustomer } = useAdminCustomers();
@@ -43,7 +45,6 @@ function AdminPage() {
     editProduct,
     closeProductForm,
     handleChange,
-    handleToggleSize,
     addProductImages,
     removeProductImage,
     imageUploading,
@@ -51,7 +52,10 @@ function AdminPage() {
     saveProduct: handleSaveProduct,
   } = useProductForm({
     catalog,
-    onSaveProduct: saveProduct,
+    onSaveProduct: (product, options) => {
+      saveProduct(product, options);
+      if (options.isNew) setVariantProduct(product);
+    },
     setPage,
   });
 
@@ -60,6 +64,7 @@ function AdminPage() {
     products: 'Sản phẩm',
     catalog: 'Danh mục',
     customers: 'Khách hàng',
+    orders: 'Đơn hàng',
   }[page];
 
   const { adminShell, mainContent, pageContent } = styles;
@@ -85,7 +90,7 @@ function AdminPage() {
               >
                 <span>
                   {productsError
-                    ? `Không tải được sản phẩm từ API: ${productsError}`
+                    ? `Không tải được sản phẩm từ API: ${productsError.message}`
                     : 'Đang tải dữ liệu sản phẩm từ API...'}
                 </span>
 
@@ -104,6 +109,7 @@ function AdminPage() {
           {page === 'overview' && (
             <OverviewDashboard
               products={products}
+              variantSummaries={variantCatalog.summaries}
               customers={customers}
               onAddProduct={startAddProduct}
             />
@@ -120,7 +126,6 @@ function AdminPage() {
               formOpen={formOpen}
               editing={Boolean(editingId)}
               onChange={handleChange}
-              onToggleSize={handleToggleSize}
               onAddProductImages={addProductImages}
               onRemoveProductImage={removeProductImage}
               imageUploading={imageUploading}
@@ -147,17 +152,20 @@ function AdminPage() {
             <CatalogManager
               catalog={catalog}
               products={products}
+              variantSummaries={variantCatalog.summaries}
               productsLoading={productsLoading}
               productsError={productsError}
               onAdd={addCatalogItem}
               onRename={renameCatalogItem}
               onDelete={deleteCatalogItem}
               onSaveManufacturerDetails={saveManufacturerDetails}
+              onSaveColorDetail={saveColorDetail}
             />
           )}
           {page === 'customers' && (
             <CustomerList customers={customers} onToggle={toggleCustomer} />
           )}
+          {page === 'orders' && <OrdersSection />}
         </div>
       </main>
     </div>

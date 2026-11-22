@@ -3,8 +3,7 @@ export const CUSTOMERS_UPDATED_EVENT = 'may-studio:customers-updated';
 
 function readCustomers() {
   try {
-    const stored = window.localStorage.getItem(CUSTOMER_STORAGE_KEY);
-    const customers = stored ? JSON.parse(stored) : [];
+    const customers = getJSON(CUSTOMER_STORAGE_KEY, []);
     return Array.isArray(customers) ? customers : [];
   } catch {
     return [];
@@ -30,6 +29,7 @@ export function addRegisteredCustomer(account) {
   };
 
   const nextCustomers = [customer, ...customers.filter((item) => item.email?.toLowerCase() !== email)];
-  window.localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(nextCustomers));
+  if (!setJSON(CUSTOMER_STORAGE_KEY, nextCustomers)) return false;
   window.dispatchEvent(new Event(CUSTOMERS_UPDATED_EVENT));
 }
+import { getJSON, setJSON } from './storage.js';

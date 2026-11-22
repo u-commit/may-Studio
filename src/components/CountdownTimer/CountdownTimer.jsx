@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import styles from './styles.module.scss';
-const { module } = styles;
 
 const CountdownTimer = ({ targetDate }) => {
   const { box, title } = styles;
 
-  function calculateTimeLeft() {
+  const calculateTimeLeft = useCallback(() => {
     const difference = +new Date(targetDate) - +new Date();
 
     if (difference > 0) {
@@ -18,7 +17,7 @@ const CountdownTimer = ({ targetDate }) => {
     }
 
     return {};
-  }
+  }, [targetDate]);
 
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 
@@ -28,7 +27,7 @@ const CountdownTimer = ({ targetDate }) => {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [targetDate, timeLeft]);
+  }, [calculateTimeLeft, timeLeft]);
 
   const formatNumber = (number) => {
     return String(number).padStart(2, '0');

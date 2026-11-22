@@ -1,32 +1,26 @@
 import { useEffect, useState } from 'react';
-import { getProduct } from '../../../apis/productsService';
+import useProducts from '../../../hooks/useProducts.js';
 import {
   INITIAL_CATALOG,
   PRODUCT_FIELD_BY_CATALOG,
   STORAGE_KEYS,
 } from '../constants';
-import { mergeProductCatalog, normalizeProductList } from '../productAdapter';
-import {
-  applyProductChanges,
-  deleteProductChange,
-  saveProductChange,
-} from '../../../utils/productStore';
+import { mergeProductCatalog } from '../productAdapter';
+import { deleteProductChange, saveProductChange } from '../../../utils/productStore';
 import { removeProductVariants } from '../../../apis/productVariantsService';
+import { isVariantOptionUsed, renameVariantOption } from '../../../apis/productVariantsService';
+import { getJSON, setJSON } from '../../../utils/storage.js';
 
 function readSaved(key, fallback) {
   try {
-    const value = window.localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
+    return getJSON(key, fallback);
   } catch {
     return fallback;
   }
 }
 
 function useAdminData() {
-  const [products, setProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(true);
-  const [productsError, setProductsError] = useState('');
-  const [productsReload, setProductsReload] = useState(0);
+  const { products, setProducts, loading: productsLoading, error: productsError, retry } = useProducts();
 
   const [catalog, setCatalog] = useState(() => {
     const saved = readSaved(STORAGE_KEYS.catalog, INITIAL_CATALOG);
@@ -38,49 +32,16 @@ function useAdminData() {
         ...INITIAL_CATALOG.manufacturerDetails,
         ...(saved.manufacturerDetails ?? {}),
       },
+      colorDetails: { ...INITIAL_CATALOG.colorDetails, ...(saved.colorDetails ?? {}) },
     };
   });
 
   useEffect(() => {
-    let isMounted = true;
-
-    getProduct({ sortType: 0 })
-      .then((response) => {
-        const apiProducts = applyProductChanges(normalizeProductList(response));
-
-        if (!isMounted) return;
-
-        setProducts(apiProducts);
-        setCatalog((current) => mergeProductCatalog(current, apiProducts));
-      })
-      .catch((error) => {
-        if (!isMounted) return;
-
-        setProductsError(
-          error.response?.data?.message ||
-            error.message ||
-            'Không tải được sản phẩm từ API.'
-        );
-      })
-      .finally(() => {
-        if (isMounted) {
-          setProductsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [productsReload]);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(catalog));
+    setJSON(STORAGE_KEYS.catalog, catalog);
   }, [catalog]);
 
   function reloadProducts() {
-    setProductsLoading(true);
-    setProductsError('');
-    setProductsReload((current) => current + 1);
+    retry();
   }
 
   function saveProduct(product, { isNew }) {
@@ -139,6 +100,7 @@ function useAdminData() {
           },
         };
       }
+      if (type === 'colors') next.colorDetails = { ...(current.colorDetails ?? {}), [value]: '#d9dfd8' };
 
       return next;
     });
@@ -151,10 +113,15 @@ function useAdminData() {
 
     if (
       catalog[type].some(
-        (item) => item.toLowerCase() === newValue.toLowerCase()
+        (item) => item !== oldValue && item.toLocaleLowerCase('vi') === newValue.toLocaleLowerCase('vi')
       )
     ) {
       window.alert('Tên này đã có trong danh mục.');
+      return;
+    }
+
+    if (['colors', 'sizes'].includes(type) && !renameVariantOption(type, oldValue, newValue)) {
+      window.alert('Không thể cập nhật biến thể trong bộ nhớ.');
       return;
     }
 
@@ -176,6 +143,12 @@ function useAdminData() {
         delete manufacturerDetails[oldValue];
         next.manufacturerDetails = manufacturerDetails;
       }
+      if (type === 'colors') {
+        const colorDetails = { ...(current.colorDetails ?? {}) };
+        colorDetails[newValue] = colorDetails[oldValue] ?? '#d9dfd8';
+        delete colorDetails[oldValue];
+        next.colorDetails = colorDetails;
+      }
 
       return next;
     });
@@ -183,18 +156,7 @@ function useAdminData() {
     const field = PRODUCT_FIELD_BY_CATALOG[type];
 
     const updatedProducts = products.map((product) => {
-      if (field === 'sizes') {
-        if (!product.sizes.includes(oldValue)) return product;
-
-        return {
-          ...product,
-          sizes: product.sizes.map((size) =>
-            size === oldValue ? newValue : size
-          ),
-        };
-      }
-
-      return product[field] === oldValue
+      return ['categories', 'manufacturers'].includes(type) && product[field] === oldValue
         ? { ...product, [field]: newValue }
         : product;
     });
@@ -211,15 +173,12 @@ function useAdminData() {
   function deleteCatalogItem(type, value) {
     const field = PRODUCT_FIELD_BY_CATALOG[type];
 
-    const isUsed = products.some((product) =>
-      field === 'sizes'
-        ? product.sizes.includes(value)
-        : product[field] === value
-    );
+    const usedByProducts = ['categories', 'manufacturers'].includes(type) && products.some((product) => product[field] === value);
+    const usedByVariants = ['colors', 'sizes'].includes(type) && isVariantOptionUsed(type, value);
 
-    if (isUsed) {
+    if (usedByProducts || usedByVariants) {
       window.alert(
-        'Có sản phẩm đang dùng mục này. Hãy sửa sản phẩm trước khi xóa.'
+        `Không thể xóa ${value}: ${usedByProducts ? 'đang được sản phẩm sử dụng' : 'đang được biến thể sử dụng'}.`
       );
       return;
     }
@@ -238,6 +197,11 @@ function useAdminData() {
         delete manufacturerDetails[value];
         next.manufacturerDetails = manufacturerDetails;
       }
+      if (type === 'colors') {
+        const colorDetails = { ...(current.colorDetails ?? {}) };
+        delete colorDetails[value];
+        next.colorDetails = colorDetails;
+      }
 
       return next;
     });
@@ -253,19 +217,25 @@ function useAdminData() {
     }));
   }
 
+  function saveColorDetail(name, hex) {
+    setCatalog((current) => ({ ...current, colorDetails: { ...(current.colorDetails ?? {}), [name]: hex } }));
+  }
+
   return {
     products,
     setProducts,
     productsLoading,
     productsError,
+    retryProducts: retry,
     reloadProducts,
-    catalog,
+    catalog: mergeProductCatalog(catalog, products),
     saveProduct,
     deleteProduct,
     addCatalogItem,
     renameCatalogItem,
     deleteCatalogItem,
     saveManufacturerDetails,
+    saveColorDetail,
   };
 }
 

@@ -2,9 +2,8 @@ import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiLogOut, FiUser } from 'react-icons/fi';
 import { useAuth } from '../../../contexts/useAuth';
-import { SideBarContext } from '../../../contexts/SideBarProvide';
+import { SideBarContext } from '../../../contexts/SideBarContext.js';
 import styles from './styles.module.scss';
-const { module } = styles;
 
 function Account() {
   const { user, signOut } = useAuth();

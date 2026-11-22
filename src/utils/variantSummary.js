@@ -1,4 +1,5 @@
 export function getVariantSummary(variants = []) {
+  const selling = getSellingInfo(variants);
   const colors = [
     ...new Set(
       variants
@@ -11,10 +12,7 @@ export function getVariantSummary(variants = []) {
       variants.map((item) => String(item.size ?? '').trim()).filter(Boolean)
     ),
   ];
-  const stock = variants.reduce(
-    (total, item) => total + Math.max(0, Number(item.stock) || 0),
-    0
-  );
+  const stock = selling.stock;
   const activeCount = variants.filter(
     (item) => item.isActive ?? item.status === 'active'
   ).length;
@@ -23,7 +21,11 @@ export function getVariantSummary(variants = []) {
     count: variants.length,
     stock,
     activeCount,
-    status: stock > 0 ? 'Còn hàng' : 'Hết hàng',
+    status: selling.inStock ? 'Còn hàng' : 'Hết hàng',
+    priceRange: selling.minPrice === selling.maxPrice
+      ? (selling.minPrice ? `${selling.minPrice.toLocaleString('vi-VN')} ₫` : '—')
+      : `${selling.minPrice.toLocaleString('vi-VN')} – ${selling.maxPrice.toLocaleString('vi-VN')} ₫`,
     colorSize: `${colors.join(', ') || '—'} · ${sizes.join(', ') || '—'}`,
   };
 }
+import { getSellingInfo } from './sellingInfo.js';

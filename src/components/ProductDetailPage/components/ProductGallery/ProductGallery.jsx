@@ -16,7 +16,8 @@ const {
 } = styles;
 
 function ProductGallery({ images, name, featuredImage }) {
-  const [activeImage, setActiveImage] = useState(images[0] ?? '');
+  const [manualActiveImage, setManualActiveImage] = useState('');
+  const activeImage = manualActiveImage && images.includes(manualActiveImage) ? manualActiveImage : (featuredImage || images[0] || '');
   const [zoomOpen, setZoomOpen] = useState(false);
 
   function moveZoomOrigin(event) {
@@ -26,10 +27,6 @@ function ProductGallery({ images, name, featuredImage }) {
     event.currentTarget.style.setProperty('--zoom-x', `${x}%`);
     event.currentTarget.style.setProperty('--zoom-y', `${y}%`);
   }
-
-  useEffect(() => {
-    setActiveImage(featuredImage || images[0] || '');
-  }, [featuredImage, images]);
 
   useEffect(() => {
     if (!zoomOpen) return undefined;
@@ -66,7 +63,7 @@ function ProductGallery({ images, name, featuredImage }) {
               key={`${image}-${index}`}
               type='button'
               className={thumbnail}
-              onClick={() => setActiveImage(image)}
+              onClick={() => setManualActiveImage(image)}
               aria-label={`Xem ảnh ${index + 1}`}
               aria-pressed={activeImage === image}
             >

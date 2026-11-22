@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  deleteVariant as removeProductVariant,
   getProductVariants,
   saveProductVariants,
 } from '../../../../apis/variantService';
@@ -33,7 +32,6 @@ function useProductVariantEditor({
   const [editingVariant, setEditingVariant] = useState(null);
   const [headerVariantId, setHeaderVariantId] = useState(null);
   const [deletingVariant, setDeletingVariant] = useState(null);
-  const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [revision, setRevision] = useState(0);
 
@@ -141,35 +139,14 @@ function useProductVariantEditor({
   }
 
   function cancelDelete() {
-    if (deleting) return;
     setDeleteError('');
     setDeletingVariant(null);
   }
 
   async function confirmDelete() {
-    if (!deletingVariant || deleting) return false;
+    if (!deletingVariant) return false;
     const target = deletingVariant;
-    const isSaved = savedVariants.some(
-      (item) => String(item.id) === String(target.id)
-    );
     setDeleteError('');
-
-    if (isSaved) {
-      setDeleting(true);
-      try {
-        await removeProductVariant(product.id, target.id, products);
-        setSavedVariants((current) =>
-          current.filter((item) => String(item.id) !== String(target.id))
-        );
-        onSaved?.();
-      } catch (error) {
-        setDeleteError(error.message || 'Không xóa được loại sản phẩm.');
-        return false;
-      } finally {
-        setDeleting(false);
-      }
-    }
-
     const remainingVariants = draftVariants.filter(
       (item) => String(item.id) !== String(target.id)
     );
@@ -183,7 +160,7 @@ function useProductVariantEditor({
         product.id
       )
     );
-    if (headerVariantId === deletingVariant.id) setHeaderVariantId(null);
+    if (headerVariantId === target.id) setHeaderVariantId(null);
     setDeletingVariant(null);
     return true;
   }
@@ -242,7 +219,7 @@ function useProductVariantEditor({
     editingVariant,
     headerImage,
     deletingVariant,
-    deleting,
+    deleting: false,
     deleteError,
     hasChanges,
     setQuery,

@@ -71,7 +71,8 @@ test('summarizes sample product MAY001 from its six variants', () => {
   );
   assert.deepEqual(summary, {
     count: 6,
-    stock: 125,
+    stock: 90,
+    priceRange: '320.000 – 340.000 ₫',
     activeCount: 4,
     status: 'Còn hàng',
     colorSize: 'Trắng, Đen, Be · S, M, L',

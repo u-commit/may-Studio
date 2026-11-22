@@ -19,10 +19,10 @@ const {
   message,
   productGrid,
   searchBox,
+  filterControl,
   select,
   shopHeading,
   shopPage,
-  showCount,
   toolbar,
   toolbarLeft,
 } = styles;
@@ -39,12 +39,14 @@ function ShopPage() {
     setSortBy,
     layout,
     itemsPerPage,
-    setItemsPerPage,
     loadMoreProducts,
     hasMoreProducts,
     variantsByProductId,
     visibleProducts,
     loadError,
+    stale, slow, retry,
+    filters, setFilter,
+    sizes,
     onHeaderSearch,
   } = useShopPage();
 
@@ -66,9 +68,9 @@ function ShopPage() {
       />
       <main className={shopPage}>
         <div className={breadcrumb}>
-          <Link to='/'>Home</Link>
+          <Link to='/'>Trang chủ</Link>
           <span>›</span>
-          <span>Our Shop</span>
+          <span>Cửa hàng</span>
         </div>
 
         <section className={hero}>
@@ -88,7 +90,7 @@ function ShopPage() {
           <div className={shopHeading}>
             <div>
               <p className={eyebrow}>MÂY STUDIO</p>
-              <h2>Our Shop</h2>
+              <h2>Cửa hàng</h2>
             </div>
           </div>
 
@@ -117,6 +119,9 @@ function ShopPage() {
                   </option>
                 ))}
               </select>
+              <input className={filterControl} aria-label='Giá thấp nhất' type='number' min='0' placeholder='Từ giá' value={filters.minPrice} onChange={(event) => setFilter({ minPrice: event.target.value })} />
+              <input className={filterControl} aria-label='Giá cao nhất' type='number' min='0' placeholder='Đến giá' value={filters.maxPrice} onChange={(event) => setFilter({ maxPrice: event.target.value })} />
+              <select className={filterControl} aria-label='Lọc theo kích cỡ' value={filters.size} onChange={(event) => setFilter({ size: event.target.value })}><option value=''>Tất cả kích cỡ</option>{sizes.map((size) => <option key={size} value={size}>{size}</option>)}</select>
               <select
                 className={select}
                 value={sortBy}
@@ -131,9 +136,11 @@ function ShopPage() {
             </div>
           </div>
 
+          {slow && <p className={message}>Máy chủ đang khởi động, vui lòng chờ...</p>}
+          {stale && <p className={message}>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button type='button' onClick={retry}>Tải lại</button></p>}
           {loadError ? (
             <p className={message} role='alert'>
-              {loadError}
+              {loadError.message} <button type='button' onClick={retry}>Thử lại</button>
             </p>
           ) : visibleProducts.length === 0 ? (
             <p className={message}>Không tìm thấy sản phẩm phù hợp.</p>

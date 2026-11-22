@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { FiSearch, FiEdit2, FiTrash2, FiLayers } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
 import styles from './styles.module.scss';
-const { module } = styles;
 
 function ProductList({
   products,
@@ -73,9 +72,9 @@ function ProductList({
           className={filterSelect}
           value={category}
           onChange={(event) => setCategory(event.target.value)}
-          aria-label='Lọc theo loại sản phẩm'
+          aria-label='Lọc theo danh mục'
         >
-          <option value='all'>Tất cả loại</option>
+          <option value='all'>Tất cả danh mục</option>
           {categories.map((item) => (
             <option key={item}>{item}</option>
           ))}
@@ -130,7 +129,7 @@ function ProductList({
                   </td>
                   <td>{product.category}</td>
                   <td>{summary.colorSize}</td>
-                  <td>{Number(product.price).toLocaleString('vi-VN')} ₫</td>
+          <td>{summary.priceRange}</td>
                   <td>{stock}</td>
                   <td>
                     <span className={`${status} ${statusClass}`}>{status}</span>

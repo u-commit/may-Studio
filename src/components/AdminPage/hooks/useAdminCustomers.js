@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { INITIAL_CUSTOMERS, STORAGE_KEYS } from '../constants';
 import { CUSTOMERS_UPDATED_EVENT } from '../../../utils/customerStore';
+import { getJSON, setJSON } from '../../../utils/storage.js';
 
 function readSaved(key, fallback) {
   try {
-    const value = window.localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
+    return getJSON(key, fallback);
   } catch {
     return fallback;
   }
@@ -17,10 +17,7 @@ function useAdminCustomers() {
   );
 
   useEffect(() => {
-    window.localStorage.setItem(
-      STORAGE_KEYS.customers,
-      JSON.stringify(customers)
-    );
+    setJSON(STORAGE_KEYS.customers, customers);
   }, [customers]);
 
   useEffect(() => {

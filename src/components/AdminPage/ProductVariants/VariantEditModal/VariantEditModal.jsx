@@ -4,7 +4,7 @@ import Button from '@components/Button/Button.jsx';
 import { validateVariants } from '../../../../utils/variantValidation';
 import Modal from '../Modal/Modal';
 import styles from './styles.module.scss';
-const { actions, addImage, dialog, field, fieldGrid, form, header, imageError, imageGrid, imageItem, imageSection, primaryLabel, removeImage, switch: switchClass, switchField } = styles;
+const { actions, addImage, dialog, field, fieldGrid, form, header, imageError: imageErrorClass, imageGrid, imageItem, imageSection, primaryLabel, removeImage, switch: switchClass, switchField } = styles;
 
 const MAX_IMAGE_COUNT = 4;
 const MAX_IMAGE_BYTES = 512 * 1024;
@@ -109,7 +109,7 @@ function VariantEditModal({
       contentClassName={dialog}
     >
       <header className={header}>
-        <h2 id='variant-edit-title'>Chỉnh sửa loại sản phẩm</h2>
+        <h2 id='variant-edit-title'>Chỉnh sửa biến thể</h2>
         <Button
           variant='icon'
           type='button'
@@ -269,7 +269,7 @@ function VariantEditModal({
             </label>
           </div>
           {imageError && (
-            <p className={imageError} role='alert'>
+            <p className={imageErrorClass} role='alert'>
               {imageError}
             </p>
           )}

@@ -1,49 +1,69 @@
+import { getJSON, setJSON } from './storage.js';
+
 export const CART_STORAGE_KEY = 'may-studio-cart';
 export const CART_EVENT = 'may-studio:cart-updated';
+// TODO(server): replace the local cart adapter with persistent server cart operations when available.
 
 export function getCartItems() {
-  if (typeof window === 'undefined') return [];
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) ?? '[]');
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
+  const items = getJSON(CART_STORAGE_KEY, []);
+  return Array.isArray(items) ? items : [];
 }
 
 function saveCartItems(items) {
-  try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new CustomEvent(CART_EVENT, { detail: items }));
-    return true;
-  } catch {
-    return false;
-  }
+  if (!setJSON(CART_STORAGE_KEY, items)) return false;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CART_EVENT, { detail: items }));
+  return true;
+}
+
+function positiveStock(value) {
+  const stock = Number(value);
+  return Number.isFinite(stock) && stock > 0 ? Math.floor(stock) : 0;
 }
 
 export function addCartItem(item, quantity = 1) {
-  const addedQuantity = Math.max(1, Number(quantity) || 1);
+  const stock = positiveStock(item.stock);
+  if (!item.variantId || stock < 1) return false;
+  const amount = Math.min(stock, Math.max(1, Math.floor(Number(quantity) || 1)));
   const current = getCartItems();
-  const existing = current.find((cartItem) => cartItem.id === item.id);
+  const existing = current.find((cartItem) => String(cartItem.variantId ?? cartItem.id) === String(item.variantId));
   const next = existing
-    ? current.map((cartItem) =>
-        cartItem.id === item.id
-          ? { ...cartItem, quantity: cartItem.quantity + addedQuantity }
-          : cartItem
-      )
-    : [...current, { ...item, quantity: addedQuantity }];
+    ? current.map((cartItem) => String(cartItem.variantId ?? cartItem.id) === String(item.variantId)
+        ? { ...cartItem, ...item, stock, quantity: Math.min(stock, positiveStock(cartItem.quantity) + amount) }
+        : cartItem)
+    : [...current, { ...item, id: String(item.variantId), stock, quantity: amount }];
   return saveCartItems(next);
 }
 
 export function updateCartItemQuantity(id, quantity) {
-  const next = getCartItems()
-    .map((item) =>
-      item.id === id ? { ...item, quantity: Math.max(0, Number(quantity) || 0) } : item
-    )
-    .filter((item) => item.quantity > 0);
+  const next = getCartItems().map((item) => String(item.id) === String(id)
+    ? { ...item, quantity: Math.min(positiveStock(item.stock), Math.max(0, Math.floor(Number(quantity) || 0))) }
+    : item).filter((item) => item.quantity > 0);
   return saveCartItems(next);
 }
 
 export function removeCartItem(id) {
-  return saveCartItems(getCartItems().filter((item) => item.id !== id));
+  return saveCartItems(getCartItems().filter((item) => String(item.id) !== String(id)));
+}
+
+export function syncCart(allVariants = []) {
+  const byId = new Map((Array.isArray(allVariants) ? allVariants : []).map((variant) => [String(variant.id), variant]));
+  const messages = [];
+  let changed = false;
+  const next = getCartItems().flatMap((item) => {
+    const variant = byId.get(String(item.variantId ?? item.id));
+    if (!variant || variant.productStatus === 'draft' || !(variant.isActive ?? variant.status === 'active') || positiveStock(variant.stock) < 1) {
+      messages.push(`${item.name ?? 'Sản phẩm'} đã ngừng bán hoặc hết hàng và được xóa khỏi giỏ.`);
+      changed = true;
+      return [];
+    }
+    const stock = positiveStock(variant.stock);
+    const price = Number(variant.salePrice) > 0 ? Number(variant.salePrice) : Number(variant.price) || 0;
+    const quantity = Math.min(positiveStock(item.quantity), stock);
+    if (quantity !== item.quantity) messages.push(`${item.name ?? 'Sản phẩm'} được điều chỉnh còn ${quantity} sản phẩm theo tồn kho hiện tại.`);
+    const updated = { ...item, quantity, stock, price };
+    if (quantity !== item.quantity || stock !== item.stock || price !== item.price) changed = true;
+    return [updated];
+  });
+  if (changed) saveCartItems(next);
+  return messages;
 }

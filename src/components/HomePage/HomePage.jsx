@@ -4,17 +4,12 @@ import SalesHomePage from '@components/SalesHomePage/salesHomePage.jsx';
 import AdvanceHeading from '@components/AdvanceHeading/AdvanceHeading';
 import Info from '@components/Info/Info';
 import HeadingListProduct from '../HeadingListProduct/HeadingListProduct';
-import { useEffect, useMemo, useState } from 'react';
-import { getProduct } from '@/apis/productsService';
+import { useMemo, useState } from 'react';
 import PopularProduct from '../PopularProduct/PopularProduct';
 import MyFooter from '@components/Footer/Footer';
-import {
-  applyProductChanges,
-  PRODUCT_CHANGES_EVENT,
-  PRODUCT_CHANGES_STORAGE_KEY,
-} from '../../utils/productStore';
-import { normalizeProductList } from '../AdminPage/productAdapter';
+import useProducts from '@/hooks/useProducts';
 import useStorefrontVariants from '../ProductItem/useStorefrontVariants';
+import { getSellingInfo } from '@/utils/sellingInfo';
 
 function getCategoryName(product) {
   const category = product.category ?? product.categoryName ?? product.type;
@@ -23,48 +18,20 @@ function getCategoryName(product) {
 }
 
 function HomePage() {
-  const [listProducts, setListProducts] = useState([]);
+  const { products: listProducts, error: loadError, stale, slow, retry } = useProducts();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
-  const [loadError, setLoadError] = useState('');
   const variantsByProductId = useStorefrontVariants(listProducts);
 
-  useEffect(() => {
-    let isMounted = true;
-    const syncProductChanges = () => {
-      setListProducts((current) => applyProductChanges(current));
-    };
-    const handleStorage = (event) => {
-      if (event.key === PRODUCT_CHANGES_STORAGE_KEY) syncProductChanges();
-    };
-    window.addEventListener(PRODUCT_CHANGES_EVENT, syncProductChanges);
-    window.addEventListener('storage', handleStorage);
-
-    getProduct({ sortType: 0 })
-      .then((res) => {
-        const products = normalizeProductList(res);
-        if (isMounted) setListProducts(applyProductChanges(products));
-      })
-      .catch(() => {
-        if (isMounted)
-          setLoadError(
-            'Không tải được danh sách sản phẩm. Vui lòng thử lại sau.'
-          );
-      });
-    return () => {
-      isMounted = false;
-      window.removeEventListener(PRODUCT_CHANGES_EVENT, syncProductChanges);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, []);
 
   const categories = useMemo(
-    () => [...new Set(listProducts.map(getCategoryName).filter(Boolean))],
-    [listProducts]
+    () => [...new Set(listProducts.filter((product) => product.status !== 'draft' && getSellingInfo(variantsByProductId.get(String(product.id))).inStock).map(getCategoryName).filter(Boolean))],
+    [listProducts, variantsByProductId]
   );
   const filteredProducts = useMemo(
     () =>
       listProducts.filter((product) => {
+        if (product.status === 'draft') return false;
         const searchableText =
           `${product.name ?? ''} ${product.description ?? ''} ${getCategoryName(product)} ${product.manufacturer?.name ?? product.manufacturer ?? ''}`.toLocaleLowerCase(
             'vi'
@@ -103,7 +70,9 @@ function HomePage() {
       {!hasSearch && <Banner />}
       {!hasSearch && <Info />}
       {!hasSearch && <AdvanceHeading />}
-      {loadError && <p role='alert'>{loadError}</p>}
+      {slow && <p>Máy chủ đang khởi động, vui lòng chờ...</p>}
+      {stale && <p>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button onClick={retry}>Tải lại</button></p>}
+      {loadError && <p role='alert'>{loadError.message} <button onClick={retry}>Thử lại</button></p>}
       {!loadError &&
         filteredProducts.length === 0 &&
         listProducts.length > 0 && <p>Không tìm thấy sản phẩm phù hợp.</p>}

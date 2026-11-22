@@ -1,7 +1,6 @@
 import { useContext } from 'react';
-import { SideBarContext } from '@/contexts/SideBarProvide';
+import { SideBarContext } from '@/contexts/SideBarContext.js';
 import styles from './styles.module.scss';
-const { module } = styles;
 import classNames from 'classnames';
 import { IoClose } from 'react-icons/io5';
 import LogIn from '../ContentSideBar/Login/Login';
@@ -18,7 +17,7 @@ function SideBar() {
   const handleRenderContent = () => {
     switch (type) {
       case 'login':
-        return <LogIn />;
+        return <LogIn key={isOpen ? 'open' : 'closed'} />;
       case 'compare':
         return <Compare />;
       case 'wishlist':

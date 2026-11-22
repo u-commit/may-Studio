@@ -1,23 +1,61 @@
 import axios from 'axios';
-import { SESSION_KEY } from '../contexts/authContext';
+import { AUTH_EXPIRED_EVENT, SESSION_KEY } from '../contexts/authContext.js';
+import { getJSON, removeItem } from '../utils/storage.js';
+import { normalizeApiError } from './apiError.js';
+
 const axiosClient = axios.create({
-  baseURL: 'https://be-project-reactjs.onrender.com/api/v1',
-  timeout: 15000, // optional: Set timeout for requests (in ms)
-  headers: {
-    'Content-Type': 'application/json', // Set common headers (optional)
-  },
+  baseURL: import.meta.env?.VITE_API_URL ?? 'https://be-project-reactjs.onrender.com/api/v1',
+  timeout: 30000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
 axiosClient.interceptors.request.use((config) => {
-  try {
-    const session = JSON.parse(window.localStorage.getItem(SESSION_KEY) ?? 'null');
-    if (session?.token) {
-      config.headers.Authorization = `Bearer ${session.token}`;
-    }
-  } catch {
-    // Ignore malformed local session data.
-  }
+  const session = getJSON(SESSION_KEY, null);
+  if (session?.token) config.headers.Authorization = `Bearer ${session.token}`;
   return config;
 });
+
+const wait = (milliseconds, signal) => new Promise((resolve, reject) => {
+  const timer = setTimeout(resolve, milliseconds);
+  signal?.addEventListener('abort', () => {
+    clearTimeout(timer);
+    reject(normalizeApiError({ code: 'cancelled', name: 'CanceledError' }));
+  }, { once: true });
+});
+
+axiosClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config ?? {};
+    const method = String(config.method ?? 'get').toLowerCase();
+    const loginRequest = /\/login\/?(?:\?.*)?$/i.test(String(config.url ?? ''));
+    const hadToken = Boolean(config.headers?.Authorization);
+    if (error.response?.status === 401 && hadToken && !loginRequest) {
+      removeItem(SESSION_KEY);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+    }
+
+    const canRetry = method === 'get' && !config.signal?.aborted && !axios.isCancel(error) &&
+      (!error.response || [502, 503, 504].includes(error.response.status));
+    config.__retryCount = config.__retryCount ?? 0;
+    if (canRetry && config.__retryCount < 3) {
+      config.__retryCount += 1;
+      try {
+        await wait(2000 * 2 ** (config.__retryCount - 1), config.signal);
+        return axiosClient(config);
+      } catch (retryError) {
+        if (retryError?.code === 'cancelled') throw retryError;
+        // A retry response is already normalized by this interceptor.
+        throw retryError;
+      }
+    }
+    const normalized = normalizeApiError(error);
+    if (error.response?.status === 401 && loginRequest) {
+      normalized.code = 'client';
+      normalized.message = error.response?.data?.message || error.message || 'Thông tin đăng nhập chưa chính xác.';
+    }
+    throw normalized;
+  }
+);
 
 export default axiosClient;

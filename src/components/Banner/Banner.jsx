@@ -1,4 +1,3 @@
-import Button from '../Button/Button';
 import styles from './style.module.scss';
 function Banner() {
   const { container, content, title, des } = styles;

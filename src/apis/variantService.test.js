@@ -11,14 +11,10 @@ import {
   updateVariant,
 } from './variantService.js';
 
-test('mock service creates, edits, bulk saves, deletes, and orders variant photos', async () => {
+test('variant storage starts empty and supports creating, editing, saving, and deleting variants', async () => {
   const product = { id: 'TEST-MAY001', name: 'Áo thử nghiệm', price: 350000 };
   const initial = await getProductVariants(product.id, product);
-  assert.equal(initial.length, 6);
-  assert.equal(
-    initial.reduce((sum, item) => sum + item.stock, 0),
-    125
-  );
+  assert.equal(initial.length, 0);
 
   const created = await createVariant(product.id, {
     sku: 'TEST-MAY001-GREEN-XL',

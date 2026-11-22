@@ -1,17 +1,8 @@
 export const PRODUCT_VARIANTS_STORAGE_KEY = 'may-studio-product-variants';
 export const PRODUCT_VARIANTS_EVENT = 'may-studio:product-variants-updated';
-const COLOR_HEX = {
-  'trắng kem': '#f3eee4',
-  trắng: '#ffffff',
-  đen: '#000000',
-  'vàng bơ': '#ead69b',
-  'nâu đất': '#92725d',
-  'xanh sage': '#a8b7a0',
-  be: '#f5f5dc',
-};
-export function getColorHex(colorName) {
-  const key = String(colorName ?? '').trim().toLocaleLowerCase('vi');
-  return COLOR_HEX[key] ?? '#d9dfd8';
+// TODO(server): move variant reads and writes to documented backend endpoints when they are available.
+export function getColorHex() {
+  return '#d9dfd8';
 }
 function slug(value) {
   return String(value ?? '')
@@ -43,9 +34,7 @@ export function createVariantId() {
 function readStoredVariants() {
   if (typeof window === 'undefined') return [];
   try {
-    const stored = window.localStorage.getItem(PRODUCT_VARIANTS_STORAGE_KEY);
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
+    const parsed = getJSON(PRODUCT_VARIANTS_STORAGE_KEY, []);
     return Array.isArray(parsed)
       ? parsed.filter(
           (variant) =>
@@ -83,6 +72,8 @@ export function getProductVariants(products = []) {
       ])
       .filter(([productId]) => productId)
   );
+  const catalog = getJSON('may-studio-admin-catalog', {});
+  const sizeOrder = Array.isArray(catalog?.sizes) && catalog.sizes.length ? catalog.sizes : ['S', 'M', 'L', 'XL', 'Freesize'];
   return readStoredVariants()
     .map((variant) => {
       const productId = String(variant.productId ?? '');
@@ -95,7 +86,8 @@ export function getProductVariants(products = []) {
           : (variant.color ?? {});
       const colorName = String(rawColor.name ?? '').trim();
       const price = Number(variant.price);
-      const salePrice = Number(variant.salePrice);
+      const rawSalePrice = variant.salePrice;
+      const salePrice = rawSalePrice == null || rawSalePrice === '' ? 0 : Number(rawSalePrice);
       const stock = Number(variant.stock);
 
       return {
@@ -103,36 +95,31 @@ export function getProductVariants(products = []) {
         id: String(variant.id),
         productId,
         productName: product.name ?? variant.productName ?? '',
+        productStatus: product.status ?? 'active',
         sku: String(variant.sku ?? ''),
         color: {
           ...rawColor,
           name: colorName,
-          hex: rawColor.hex || getColorHex(colorName),
+          hex: rawColor.hex || catalog?.colorDetails?.[colorName] || getColorHex(colorName),
         },
         size: String(variant.size ?? ''),
         price: Number.isFinite(price) ? price : 0,
-        salePrice: Number.isFinite(salePrice) ? salePrice : 0,
+        salePrice: Number.isFinite(salePrice) && salePrice > 0 ? salePrice : null,
         stock: Number.isFinite(stock) ? Math.max(0, stock) : 0,
         image: variant.image || product.images?.[0] || '',
-        status: variant.status === 'active' ? 'active' : 'inactive',
+        isActive: Boolean(variant.isActive ?? variant.status === 'active'),
+        status: (variant.isActive ?? variant.status === 'active') ? 'active' : 'inactive',
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) => (sizeOrder.indexOf(a.size) < 0 ? Number.MAX_SAFE_INTEGER : sizeOrder.indexOf(a.size)) - (sizeOrder.indexOf(b.size) < 0 ? Number.MAX_SAFE_INTEGER : sizeOrder.indexOf(b.size)));
 }
 
 export function saveProductVariants(variants) {
-  if (!Array.isArray(variants) || typeof window === 'undefined') return false;
-  try {
-    window.localStorage.setItem(
-      PRODUCT_VARIANTS_STORAGE_KEY,
-      JSON.stringify(variants)
-    );
-  } catch {
-    return false;
-  }
-  window.dispatchEvent(
-    new CustomEvent(PRODUCT_VARIANTS_EVENT, { detail: variants })
-  );
+  if (!Array.isArray(variants)) return false;
+  const normalized = variants.map((variant) => ({ ...variant, salePrice: variant.salePrice === '' || variant.salePrice == null || Number(variant.salePrice) <= 0 ? null : Number(variant.salePrice) }));
+  if (!setJSON(PRODUCT_VARIANTS_STORAGE_KEY, normalized)) return false;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(PRODUCT_VARIANTS_EVENT, { detail: normalized }));
   return true;
 }
 
@@ -144,3 +131,25 @@ export function removeProductVariants(productId) {
   );
   return next.length === current.length || saveProductVariants(next);
 }
+
+export function isVariantOptionUsed(type, value) {
+  const fieldMatches = (variant) => type === 'colors'
+    ? String(typeof variant.color === 'string' ? variant.color : variant.color?.name).toLocaleLowerCase('vi') === String(value).toLocaleLowerCase('vi')
+    : type === 'sizes' && String(variant.size).toLocaleLowerCase('vi') === String(value).toLocaleLowerCase('vi');
+  return readStoredVariants().some(fieldMatches);
+}
+
+export function renameVariantOption(type, oldValue, newValue) {
+  if (!['colors', 'sizes'].includes(type)) return false;
+  const variants = readStoredVariants();
+  const changed = variants.map((variant) => {
+    if (type === 'colors') {
+      const color = typeof variant.color === 'string' ? { name: variant.color } : (variant.color ?? {});
+      return color.name === oldValue ? { ...variant, color: { ...color, name: newValue } } : variant;
+    }
+    return variant.size === oldValue ? { ...variant, size: newValue } : variant;
+  });
+  if (JSON.stringify(changed) === JSON.stringify(variants)) return true;
+  return saveProductVariants(changed);
+}
+import { getJSON, setJSON } from '../utils/storage.js';

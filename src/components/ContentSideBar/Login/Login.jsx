@@ -1,17 +1,17 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../Button/Button';
 import InputCommon from '../../InputCommon/InputCommon';
 import styles from './styles.module.scss';
-const { module } = styles;
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { login, register } from '../../../apis/authService';
 import { addRegisteredCustomer } from '../../../utils/customerStore';
 import { DEMO_ADMIN_CREDENTIALS } from '../../../config/auth';
 import { useAuth } from '../../../contexts/useAuth';
-import { SideBarContext } from '../../../contexts/SideBarProvide';
-import { ToastContext } from '../../../contexts/ToastProvide';
+import { SideBarContext } from '../../../contexts/SideBarContext.js';
+import { ToastContext } from '../../../contexts/ToastContext.js';
+import { normalizeApiError } from '../../../apis/apiError.js';
 
 function readLoginResponse(response, identifier) {
   const candidates = [];
@@ -68,7 +68,7 @@ function LogIn() {
   const [isRegister, setIsRegister] = useState(false);
   const { toast } = useContext(ToastContext);
   const { signIn } = useAuth();
-  const { isOpen, setIsOpen } = useContext(SideBarContext);
+  const { setIsOpen } = useContext(SideBarContext);
   const navigate = useNavigate();
 
   const formik = useFormik({
@@ -165,21 +165,14 @@ function LogIn() {
         toast('Đăng nhập thành công.');
         navigate('/user');
       } catch (error) {
-        toast(
-          error.response?.data?.message ??
-            error.message ??
-            'Không thể hoàn tất yêu cầu.'
-        );
+        const normalized = normalizeApiError(error);
+        const message = ['network', 'timeout'].includes(normalized.code)
+          ? `${normalized.message} Yêu cầu chưa được gửi thành công, bạn có thể thử lại.`
+          : normalized.message;
+        toast(message);
       }
     },
   });
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsRegister(false);
-      formik.resetForm();
-    }
-  }, [isOpen, formik.resetForm]);
 
   const handleToggle = () => {
     setIsRegister((prev) => !prev);

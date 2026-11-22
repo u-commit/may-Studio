@@ -1,10 +1,9 @@
 import styles from '../styles.module.scss';
-const { module } = styles;
 import fbIcon from '@icons/svgs/fbIcon.svg';
 import igIcon from '@icons/svgs/insIcon.svg';
 import ttIcon from '@icons/svgs/ttIcon.svg';
 
-function BoxIcon({ type, href }) {
+function BoxIcon({ type }) {
   const { boxIcon } = styles;
 
   const handRenderIcon = (type) => {
