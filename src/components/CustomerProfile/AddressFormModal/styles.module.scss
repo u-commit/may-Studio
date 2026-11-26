@@ -1,0 +1,5 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+.address-form .address-form__default { display: flex; gap: 8px; align-items: center; }
+}

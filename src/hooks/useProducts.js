@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getProduct } from '../apis/productsService.js';
+import { getCachedProducts, getProduct } from '../apis/productsService.js';
 import { normalizeProductList } from '../components/AdminPage/productAdapter.js';
 import { applyProductChanges, PRODUCT_CHANGES_EVENT, PRODUCT_CHANGES_STORAGE_KEY } from '../utils/productStore.js';
 
+const PRODUCT_PARAMS = { sortType: 0 };
+
 export default function useProducts() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(() => {
+    const cached = getCachedProducts(PRODUCT_PARAMS);
+    return applyProductChanges(cached ? normalizeProductList(cached.data) : []);
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [stale, setStale] = useState(false);
+  const [stale, setStale] = useState(() => getCachedProducts(PRODUCT_PARAMS)?.stale ?? false);
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => {
     setLoading(true);
     setError(null);
-    setStale(false);
     setSlow(false);
     setAttempt((value) => value + 1);
   }, []);
@@ -22,7 +26,7 @@ export default function useProducts() {
     const controller = new AbortController();
     let active = true;
     const slowTimer = setTimeout(() => { if (active) setSlow(true); }, 5000);
-    getProduct({ sortType: 0 }, { force: attempt > 0, signal: controller.signal })
+    getProduct(PRODUCT_PARAMS, { force: attempt > 0, signal: controller.signal })
       .then((response) => {
         if (!active) return;
         const isStale = Boolean(response?.stale);

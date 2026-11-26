@@ -13,7 +13,6 @@ import OverviewDashboard from './OverviewDashboard/OverviewDashboard';
 import ProductsSection from './ProductsSection/ProductsSection';
 import ProductVariants from './ProductVariants/ProductVariants';
 import useVariantCatalog from './ProductVariants/hooks/useVariantCatalog';
-import OrdersSection from './OrdersSection/OrdersSection.jsx';
 
 function AdminPage() {
   const [page, setPage] = useState('overview');
@@ -31,7 +30,6 @@ function AdminPage() {
     renameCatalogItem,
     deleteCatalogItem,
     saveManufacturerDetails,
-    saveColorDetail,
   } = useAdminData();
 
   const { customers, toggleCustomer } = useAdminCustomers();
@@ -63,8 +61,7 @@ function AdminPage() {
     overview: 'Tổng quan',
     products: 'Sản phẩm',
     catalog: 'Danh mục',
-    customers: 'Khách hàng',
-    orders: 'Đơn hàng',
+    customers: 'Quản lý tài khoản',
   }[page];
 
   const { adminShell, mainContent, pageContent } = styles;
@@ -159,13 +156,11 @@ function AdminPage() {
               onRename={renameCatalogItem}
               onDelete={deleteCatalogItem}
               onSaveManufacturerDetails={saveManufacturerDetails}
-              onSaveColorDetail={saveColorDetail}
             />
           )}
           {page === 'customers' && (
             <CustomerList customers={customers} onToggle={toggleCustomer} />
           )}
-          {page === 'orders' && <OrdersSection />}
         </div>
       </main>
     </div>

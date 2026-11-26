@@ -72,9 +72,9 @@ function InputCommon({
             {showPassword ? <IoEyeOffSharp /> : <IoEyeSharp />}
           </button>
         )}
-
-        {isErr && <div className={errors}>{messErr}</div>}
       </div>
+
+      {isErr && <div className={errors}>{messErr}</div>}
     </div>
   );
 }

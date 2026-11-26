@@ -1,8 +1,10 @@
 import axiosClient from './axiosClient.js';
+import { normalizeApiError } from './apiError.js';
 import { getJSON, setJSON } from '../utils/storage.js';
 
 const CACHE_KEY = 'may-studio-product-cache';
 const CACHE_TTL = 60_000;
+const PRODUCT_REQUEST_TIMEOUT = 65_000;
 const memoryCache = new Map();
 const pending = new Map();
 const cacheKey = (params) => JSON.stringify(Object.fromEntries(Object.entries(params ?? {}).sort(([a], [b]) => a.localeCompare(b))));
@@ -13,18 +15,36 @@ function readCache(key) {
   if (memory) return memory;
   const saved = getJSON(CACHE_KEY, {});
   const entry = saved?.[key];
-  if (entry && isProductPayload(entry.data)) memoryCache.set(key, entry);
-  return entry && isProductPayload(entry.data) ? entry : null;
+  if (!Number.isFinite(entry?.savedAt) || !isProductPayload(entry.data)) return null;
+  memoryCache.set(key, entry);
+  return entry;
+}
+
+export function getCachedProducts(params) {
+  const entry = readCache(cacheKey(params));
+  return entry && { data: entry.data, stale: Date.now() - entry.savedAt >= CACHE_TTL };
+}
+
+function subscribe(request, signal) {
+  if (!signal) return request;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(normalizeApiError({ code: 'ERR_CANCELED' }));
+    signal.addEventListener('abort', abort, { once: true });
+    request.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
 }
 
 const getProduct = async (params = {}, { force = false, signal } = {}) => {
+  if (signal?.aborted) throw normalizeApiError({ code: 'ERR_CANCELED' });
   const key = cacheKey(params);
   const cached = readCache(key);
   if (!force && cached && Date.now() - cached.savedAt < CACHE_TTL) return cached.data;
-  if (pending.has(key)) return pending.get(key);
+  if (pending.has(key)) return subscribe(pending.get(key), signal);
 
-  const request = axiosClient.get('/product', { params, signal }).then((response) => {
+  // The request is shared across pages. Cancelling a subscriber must not cancel the download.
+  const request = axiosClient.get('/product', { params, timeout: PRODUCT_REQUEST_TIMEOUT }).then((response) => {
     const data = response.data;
+    if (!isProductPayload(data)) throw new Error('API không trả về danh sách sản phẩm hợp lệ.');
     const entry = { data, savedAt: Date.now() };
     memoryCache.set(key, entry);
     const saved = getJSON(CACHE_KEY, {});
@@ -37,7 +57,7 @@ const getProduct = async (params = {}, { force = false, signal } = {}) => {
     throw error;
   }).finally(() => pending.delete(key));
   pending.set(key, request);
-  return request;
+  return subscribe(request, signal);
 };
 
 export { getProduct, CACHE_TTL };

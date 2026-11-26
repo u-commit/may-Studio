@@ -1,11 +1,17 @@
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../Button/Button';
 import InputCommon from '../../InputCommon/InputCommon';
 import styles from './styles.module.scss';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { login, register } from '../../../apis/authService';
+import {
+  storefrontLogin,
+  storefrontRegister,
+  verifyOtp,
+  register,
+} from '../../../apis/customerService';
+import { codeError, contactError, emailError, nameError, passwordError, phoneError, normalizePhone } from '../../../utils/customerValidation';
 import { addRegisteredCustomer } from '../../../utils/customerStore';
 import { DEMO_ADMIN_CREDENTIALS } from '../../../config/auth';
 import { useAuth } from '../../../contexts/useAuth';
@@ -55,7 +61,7 @@ function readLoginResponse(response, identifier) {
         ) ?? {});
   const user = {
     ...userRecord,
-    email: userRecord.email ?? userRecord.username ?? identifier,
+    email: userRecord.email ?? (!emailError(identifier) ? identifier : null),
     username: userRecord.username ?? userRecord.email ?? identifier,
     role: userRecord.role ?? userRecord.roleName ?? 'user',
   };
@@ -63,12 +69,14 @@ function readLoginResponse(response, identifier) {
   return { token, user };
 }
 
-function LogIn() {
-  const { container, title, BoxRemeber, lostpw } = styles;
+function LogIn({ pageMode = false }) {
+  const { container, title, remember, lostpw, actions, fullWidth, nameFields, registerNote, registerSubmit, loginSubmit, switchMode } = styles;
   const [isRegister, setIsRegister] = useState(false);
+  const [challenge, setChallenge] = useState(null);
+  const pending = useRef(false);
   const { toast } = useContext(ToastContext);
   const { signIn } = useAuth();
-  const { setIsOpen } = useContext(SideBarContext);
+  const { setIsOpen, setType } = useContext(SideBarContext);
   const navigate = useNavigate();
 
   const formik = useFormik({
@@ -76,14 +84,42 @@ function LogIn() {
       email: '',
       password: '',
       cfmpassword: '',
+      code: '',
+      fullName: '',
+      firstName: '',
+      lastName: '',
     },
     validationSchema: Yup.object({
       email: Yup.string()
-        .email('Email không hợp lệ')
-        .required('Vui lòng nhập email'),
+        .required('Nhập email hoặc số điện thoại')
+        .test(
+          'contact',
+          'Email hoặc số điện thoại chưa hợp lệ.',
+          (value) =>
+            !contactError(value?.includes('@') ? 'email' : 'phone', value)
+        ),
       password: Yup.string()
         .min(6, 'Mật khẩu cần ít nhất 6 ký tự')
         .required('Vui lòng nhập mật khẩu'),
+      ...(isRegister && {
+        password: Yup.string()
+          .required('Vui lòng nhập mật khẩu')
+          .test(
+            'strength',
+            'Mật khẩu cần ít nhất 8 ký tự, có chữ và số.',
+            (value) => !passwordError(value)
+          ),
+      }),
+      ...(isRegister && {
+        firstName: Yup.string().required('Nhập họ và tên đệm.'),
+        lastName: Yup.string().required('Nhập tên.'),
+        phone: Yup.string()
+          .required('Nhập số điện thoại.')
+          .test('phone', 'Số điện thoại chưa hợp lệ.', value => !phoneError(value)),
+        ...(challenge && { code: Yup.string()
+          .required('Nhập mã xác minh.')
+          .test('otp', 'Nhập mã gồm 6 chữ số.', (value) => !codeError(value)) }),
+      }),
       cfmpassword: isRegister
         ? Yup.string()
             .oneOf([Yup.ref('password')], 'Mật khẩu xác nhận không khớp')
@@ -91,6 +127,9 @@ function LogIn() {
         : Yup.string().notRequired(),
     }),
     onSubmit: async (values) => {
+      if (pending.current) return;
+      pending.current = true;
+      formik.setStatus('');
       try {
         if (isRegister) {
           if (
@@ -100,10 +139,35 @@ function LogIn() {
               'Email quản trị được dành riêng, vui lòng dùng email khác để đăng ký.'
             );
           }
-          const response = await register({
-            username: values.email.trim(),
-            password: values.password,
-          });
+          let response;
+          if (challenge) {
+            const grant = challenge.registrationToken
+              ? challenge
+              : await verifyOtp({
+                  challengeId: challenge.challengeId,
+                  purpose: 'register',
+                  code: values.code,
+                });
+            setChallenge({
+              ...challenge,
+              registrationToken: grant.registrationToken,
+            });
+            response = await register({
+              registrationToken: grant.registrationToken,
+              password: values.password,
+              fullName: `${values.firstName} ${values.lastName}`.trim(),
+              phone: normalizePhone(values.phone),
+            });
+          } else {
+            response = await storefrontRegister({
+              username: values.email.trim(),
+              password: values.password,
+            });
+            if (response?.challengeId) {
+              setChallenge(response);
+              return;
+            }
+          }
           const result = response?.data ?? response;
           const account =
             result?.user ??
@@ -114,8 +178,12 @@ function LogIn() {
             result;
           addRegisteredCustomer({
             ...(account && typeof account === 'object' ? account : {}),
-            email: account?.email ?? values.email,
+            email:
+              account?.email ??
+              (!emailError(values.email) ? values.email : null),
+            username: account?.username || values.email.trim(),
           });
+          setChallenge(null);
           toast('Đăng ký thành công. Hãy đăng nhập.');
           setIsRegister(false);
           formik.resetForm();
@@ -136,12 +204,11 @@ function LogIn() {
             },
           });
           setIsOpen(false);
-          toast('Đăng nhập admin thành công.');
           navigate('/admin');
           return;
         }
 
-        const response = await login({
+        const response = await storefrontLogin({
           username: values.email.trim(),
           password: values.password,
         });
@@ -165,22 +232,34 @@ function LogIn() {
         toast('Đăng nhập thành công.');
         navigate('/user');
       } catch (error) {
+        if (error.status && error.message) {
+          formik.setStatus(error.message);
+          toast(error.message);
+          return;
+        }
         const normalized = normalizeApiError(error);
         const message = ['network', 'timeout'].includes(normalized.code)
           ? `${normalized.message} Yêu cầu chưa được gửi thành công, bạn có thể thử lại.`
           : normalized.message;
         toast(message);
+      } finally {
+        pending.current = false;
       }
     },
   });
 
   const handleToggle = () => {
+    setChallenge(null);
     setIsRegister((prev) => !prev);
     formik.resetForm({
       values: {
         email: '',
         password: '',
         cfmpassword: '',
+        fullName: '',
+        firstName: '',
+        lastName: '',
+        code: '',
       },
       errors: {},
       touched: {},
@@ -188,17 +267,29 @@ function LogIn() {
   };
 
   return (
-    <div className={container}>
-      <div className={title}>{isRegister ? 'Đăng ký' : 'Đăng nhập'}</div>
+    <div className={`${container} ${pageMode ? styles.pageMode : ''}`}>
+      <div className={`${title} ${isRegister ? styles.titleRegister : ''}`}>
+        {isRegister ? 'Đăng ký' : 'Đăng nhập'}
+      </div>
       <form onSubmit={formik.handleSubmit} autoComplete='new-password'>
+        {isRegister && (
+          <div className={nameFields}>
+            <InputCommon id='firstName' label='Họ và tên đệm' formik={formik} autoComplete='off' />
+            <InputCommon id='lastName' label='Tên' formik={formik} autoComplete='off' />
+          </div>
+        )}
         <InputCommon
           id='email'
-          label='Email'
-          type='email'
-          isRequired
-          autoComplete='off'
+          label={isRegister ? 'Email' : 'Email hoặc số điện thoại'}
+          type={isRegister ? 'email' : 'text'}
+          disabled={Boolean(challenge)}
+          isRequired={isRegister}
+          autoComplete={isRegister ? 'email' : 'username'}
           formik={formik}
         />
+        {isRegister && (
+          <InputCommon id='phone' label='Số điện thoại' type='tel' autoComplete='tel' isRequired formik={formik} />
+        )}
         <InputCommon
           id='password'
           label='Mật khẩu'
@@ -207,7 +298,7 @@ function LogIn() {
           autoComplete='new-password'
           formik={formik}
         />
-        {isRegister && (
+        {isRegister && !challenge && (
           <InputCommon
             id='cfmpassword'
             label='Xác nhận mật khẩu'
@@ -216,32 +307,69 @@ function LogIn() {
             formik={formik}
           />
         )}
-        {!isRegister && (
-          <div className={BoxRemeber}>
-            <input type='checkbox' />
-            <span> Ghi nhớ đăng nhập</span>
-          </div>
+        {challenge && (
+          <>
+            <InputCommon
+              id='code'
+              label='Mã xác minh'
+              inputMode='numeric'
+              autoComplete='one-time-code'
+              isRequired
+              formik={formik}
+            />
+            {challenge.debugOtp && <p className={styles.testOtp}>Mã thử nghiệm: <strong>{challenge.debugOtp}</strong></p>}
+            <button
+              type='button'
+              className={styles.resendOtp}
+              disabled={formik.isSubmitting}
+              onClick={async () => {
+                if (pending.current) return;
+                pending.current = true;
+                formik.setSubmitting(true);
+                try {
+                  const next = await storefrontRegister({
+                    username: formik.values.email.trim(),
+                  });
+                  setChallenge(next);
+                  formik.setFieldValue('code', '');
+                  formik.setStatus('');
+                } catch (error) {
+                  formik.setStatus(error.message);
+                } finally {
+                  pending.current = false;
+                  formik.setSubmitting(false);
+                }
+              }}
+            >
+              Gửi lại mã
+            </button>
+          </>
         )}
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        {formik.status && <p className={styles.loginError} role='alert'>{formik.status}</p>}
+        {isRegister && !challenge && <p className={registerNote}>Bằng việc đăng ký, bạn đồng ý với <a href='/privacy-policy'>chính sách bảo vệ quyền riêng tư</a> của JetPay.</p>}
+        {!isRegister && (
+          <label className={remember}>
+            <input type='checkbox' />
+            <span>Ghi nhớ đăng nhập</span>
+          </label>
+        )}
+        <div className={actions}>
           <Button
             content={
               formik.isSubmitting
                 ? 'Đang xử lý...'
                 : isRegister
-                  ? 'Tạo tài khoản'
+                  ? challenge
+                    ? 'Xác minh và tạo tài khoản'
+                    : 'Tạo tài khoản'
                   : 'Đăng nhập'
             }
             type='submit'
             disabled={formik.isSubmitting}
+            className={isRegister ? `${fullWidth} ${registerSubmit}` : `${fullWidth} ${loginSubmit}`}
           />
         </div>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            marginTop: '10px',
-          }}
-        >
+        <div className={actions}>
           <Button
             content={
               isRegister
@@ -250,11 +378,25 @@ function LogIn() {
             }
             isPrimary={false}
             type='button'
+            disabled={formik.isSubmitting}
             onClick={handleToggle}
+            className={`${fullWidth} ${switchMode}`}
           />
         </div>
       </form>
-      {!isRegister && <div className={lostpw}>Quên mật khẩu?</div>}
+      {!isRegister && (
+        <button
+          type='button'
+          className={lostpw}
+          onClick={() => {
+            setIsOpen(false);
+            setType('login');
+            navigate('/forgot-password');
+          }}
+        >
+          Quên mật khẩu?
+        </button>
+      )}
     </div>
   );
 }

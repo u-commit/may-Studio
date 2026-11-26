@@ -49,6 +49,7 @@ function Cart() {
 
   const continueShopping = () => setIsOpen(false);
   const openCartPage = () => { setIsOpen(false); navigate('/cart'); };
+  const checkout = () => { setIsOpen(false); navigate('/checkout'); };
 
   return (
     <div className={container}>
@@ -72,6 +73,7 @@ function Cart() {
           <p className={subtotal}>{formatPrice(total)}</p>
         </div>
         <div className={boxIcon}>
+          {items.length > 0 && <Button content='Thanh toán' onClick={checkout} />}
           <Button content='Xem giỏ hàng' onClick={openCartPage} />
           <Button content='Tiếp tục mua sắm' isPrimary={false} onClick={continueShopping} />
         </div>

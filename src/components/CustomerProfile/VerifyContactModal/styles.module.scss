@@ -1,0 +1,11 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+.verify-contact { display: grid; gap: 16px; }
+.verify-contact label { display: grid; gap: 6px; }
+.verify-contact input { @include input-base; }
+.verify-contact__notice .Toastify__toast-container { position: static; width: 100%; padding: 0; transform: none; }
+.verify-contact__notice .Toastify__toast { box-sizing: border-box; width: 100%; margin: 0 0 14px; }
+.verify-contact__actions { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 8px; }
+.verify-contact input[autocomplete=one-time-code] { letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+}

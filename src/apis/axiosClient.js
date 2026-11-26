@@ -4,14 +4,15 @@ import { getJSON, removeItem } from '../utils/storage.js';
 import { normalizeApiError } from './apiError.js';
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env?.VITE_API_URL ?? 'https://be-project-reactjs.onrender.com/api/v1',
+  baseURL: import.meta.env?.VITE_API_URL?.trim() || 'https://be-project-reactjs.onrender.com/api/v1',
   timeout: 30000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 axiosClient.interceptors.request.use((config) => {
+  const url = String(config.url ?? '').split('?')[0].replace(/\/$/, '');
+  const isPublicEndpoint = ['/product', '/login', '/register'].includes(url);
   const session = getJSON(SESSION_KEY, null);
-  if (session?.token) config.headers.Authorization = `Bearer ${session.token}`;
+  if (session?.token && !isPublicEndpoint) config.headers.Authorization = `Bearer ${session.token}`;
   return config;
 });
 

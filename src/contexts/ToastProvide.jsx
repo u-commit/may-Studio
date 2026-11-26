@@ -1,6 +1,5 @@
 import { ToastContext } from './ToastContext.js';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 export const ToastProvider = ({ children }) => {
   const value = {
     toast,
@@ -8,7 +7,6 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext value={value}>
       {children}
-      <ToastContainer />
     </ToastContext>
   );
 };

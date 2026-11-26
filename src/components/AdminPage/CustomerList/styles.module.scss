@@ -108,6 +108,32 @@
   display: block;
 }
 
+.customerIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.customerAvatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #edf3eb;
+  color: #58745a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.customerAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .table td strong {
   color: #3f4c42;
   font-size: 14px;

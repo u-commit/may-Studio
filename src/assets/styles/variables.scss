@@ -1,0 +1,12 @@
+@use 'variable' as theme;
+$color-primary: theme.$variant-accent;
+$color-hover: theme.$variant-accent-hover;
+$color-text: theme.$ink;
+$color-muted: theme.$thr_color;
+$color-border: theme.$line;
+$color-input: #879188;
+$color-surface: theme.$variant-surface;
+$color-soft: theme.$variant-background;
+$color-success: theme.$variant-accent-soft;
+$color-error: theme.$variant-danger;
+$color-overlay: theme.$variant-overlay;

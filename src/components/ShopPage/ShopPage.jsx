@@ -44,6 +44,7 @@ function ShopPage() {
     variantsByProductId,
     visibleProducts,
     loadError,
+    loading,
     stale, slow, retry,
     filters, setFilter,
     sizes,
@@ -136,14 +137,16 @@ function ShopPage() {
             </div>
           </div>
 
-          {slow && <p className={message}>Máy chủ đang khởi động, vui lòng chờ...</p>}
           {stale && <p className={message}>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button type='button' onClick={retry}>Tải lại</button></p>}
-          {loadError ? (
+          {loadError && (
             <p className={message} role='alert'>
-              {loadError.message} <button type='button' onClick={retry}>Thử lại</button>
+              {loadError} <button type='button' onClick={retry}>Thử lại</button>
             </p>
-          ) : visibleProducts.length === 0 ? (
-            <p className={message}>Không tìm thấy sản phẩm phù hợp.</p>
+          )}
+          {visibleProducts.length === 0 ? (
+            loading ? (
+              <p className={message} role='status'>{slow ? 'Máy chủ đang khởi động, vui lòng chờ…' : 'Đang tải sản phẩm…'}</p>
+            ) : !loadError && <p className={message}>Không tìm thấy sản phẩm phù hợp.</p>
           ) : (
             <div
               className={`${productGrid} ${layout === 'list' ? listLayout : ''}`}
@@ -158,7 +161,7 @@ function ShopPage() {
               ))}
             </div>
           )}
-          {!loadError && hasMoreProducts && (
+          {hasMoreProducts && (
             <div className={loadMoreWrap}>
               <Button
                 content='Xem thêm sản phẩm'

@@ -3,13 +3,14 @@ import styles from '../styles.module.scss';
 import { SideBarContext } from '../../../contexts/SideBarContext.js';
 import { useAuth } from '../../../contexts/useAuth';
 import { FiUser } from 'react-icons/fi';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 function Menu({ content, href, onSearchClick }) {
   const { menu, accountMenu, accountAvatar, activeMenu } = styles;
   const { setIsOpen, setType } = useContext(SideBarContext);
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isAccountMenu = content?.trim().toLowerCase() === 'sign in';
   const isCustomerAccount = isAccountMenu && Boolean(user);
   const isSearchMenu = content?.trim().toLowerCase() === 'search';
@@ -21,8 +22,12 @@ function Menu({ content, href, onSearchClick }) {
       return;
     }
     if (isAccountMenu) {
-      setIsOpen(true);
-      setType(user ? 'account' : 'login');
+      if (user) {
+        setIsOpen(true);
+        setType('account');
+      } else {
+        navigate('/account');
+      }
     }
   };
   if (isRouteMenu) {
@@ -48,7 +53,7 @@ function Menu({ content, href, onSearchClick }) {
         if (isCustomerAccount && (event.key === 'Enter' || event.key === ' ')) handleClickShowLogin();
       }}
     >
-      {isCustomerAccount ? <span className={accountAvatar}><FiUser /></span> : content}
+      {isCustomerAccount ? <span className={accountAvatar}>{user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <FiUser />}</span> : content}
     </div>
   );
 }

@@ -1,0 +1,9 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+.address-tab header { @include flex-between; flex-wrap: wrap; }
+.address-tab header h2 { margin: 0; }
+.address-tab__entry { margin-top: 20px; padding-top: 20px; border-top: 1px solid $color-border; overflow-wrap: anywhere; }
+.address-tab__badge { background: $color-success; color: $color-primary; border-radius: 4px; padding: 4px 8px; margin-left: 12px; font-size: 13px; }
+.address-tab__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+}

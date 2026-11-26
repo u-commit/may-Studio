@@ -18,14 +18,32 @@ function getCategoryName(product) {
 }
 
 function HomePage() {
-  const { products: listProducts, error: loadError, stale, slow, retry } = useProducts();
+  const {
+    products: listProducts,
+    loading,
+    error: loadError,
+    stale,
+    slow,
+    retry,
+  } = useProducts();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const variantsByProductId = useStorefrontVariants(listProducts);
 
-
   const categories = useMemo(
-    () => [...new Set(listProducts.filter((product) => product.status !== 'draft' && getSellingInfo(variantsByProductId.get(String(product.id))).inStock).map(getCategoryName).filter(Boolean))],
+    () => [
+      ...new Set(
+        listProducts
+          .filter(
+            (product) =>
+              product.status !== 'draft' &&
+              getSellingInfo(variantsByProductId.get(String(product.id)))
+                .inStock
+          )
+          .map(getCategoryName)
+          .filter(Boolean)
+      ),
+    ],
     [listProducts, variantsByProductId]
   );
   const filteredProducts = useMemo(
@@ -70,12 +88,14 @@ function HomePage() {
       {!hasSearch && <Banner />}
       {!hasSearch && <Info />}
       {!hasSearch && <AdvanceHeading />}
-      {slow && <p>Máy chủ đang khởi động, vui lòng chờ...</p>}
-      {stale && <p>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button onClick={retry}>Tải lại</button></p>}
-      {loadError && <p role='alert'>{loadError.message} <button onClick={retry}>Thử lại</button></p>}
-      {!loadError &&
-        filteredProducts.length === 0 &&
-        listProducts.length > 0 && <p>Không tìm thấy sản phẩm phù hợp.</p>}
+      {loading && filteredProducts.length === 0 && (
+        <p role='status'>
+          {slow
+            ? 'Máy chủ đang khởi động, vui lòng chờ…'
+            : 'Đang tải sản phẩm…'}
+        </p>
+      )}
+
       <HeadingListProduct
         data={showFeaturedBanner ? filteredProducts.slice(0, 2) : []}
         variantsByProductId={variantsByProductId}

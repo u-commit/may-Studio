@@ -1,0 +1,10 @@
+@use 'variables' as *;
+@mixin flex-center { display: flex; justify-content: center; align-items: center; }
+@mixin flex-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+@mixin button-variant($bg, $color) { background: $bg; color: $color; border: 1px solid $bg; border-radius: 6px; padding: 10px 16px; min-height: 42px; font: inherit; cursor: pointer; }
+@mixin input-base { box-sizing: border-box; min-width: 0; width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid $color-input; border-radius: 6px; background: $color-surface; color: $color-text; font: inherit; }
+@mixin card { background: $color-surface; border: 1px solid $color-border; border-radius: 12px; }
+@mixin avatar($size) { width: $size; height: $size; object-fit: cover; border-radius: 50%; }
+@mixin truncate-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@mixin modal-overlay { background: $color-overlay; }
+@mixin respond($breakpoint) { @media (min-width: $breakpoint) { @content; } }

@@ -18,7 +18,6 @@ function CatalogManager({
   onRename,
   onDelete,
   onSaveManufacturerDetails,
-  onSaveColorDetail,
 }) {
   const [editing, setEditing] = useState(null);
   const [editValue, setEditValue] = useState('');
@@ -150,7 +149,6 @@ function CatalogManager({
                       ) : (
                         <>
                           <span className={catalogName}>{value}</span>
-                          {type === 'colors' && <input aria-label={`Mã màu ${value}`} type='color' value={catalog.colorDetails?.[value] ?? '#d9dfd8'} onChange={(event) => onSaveColorDetail(value, event.target.value)} />}
 
                           <div className={catalogActions}>
                             {type === 'categories' && (

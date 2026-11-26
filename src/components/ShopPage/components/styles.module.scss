@@ -73,6 +73,31 @@
 
 .productInfo { padding: 8px 4px 0; }
 
+.variantRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.variantRow .sizeOptions {
+  flex-wrap: wrap;
+}
+
+.colorDot {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #adb4ad;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    outline: 1px solid #435d45;
+    outline-offset: 1px;
+  }
+}
+
 .sizeOptions {
   @include flex_box_custom(center, center, 6px);
 

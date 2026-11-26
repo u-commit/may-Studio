@@ -15,6 +15,8 @@ function saveCartItems(items) {
   return true;
 }
 
+export function clearCart() { return saveCartItems([]); }
+
 function positiveStock(value) {
   const stock = Number(value);
   return Number.isFinite(stock) && stock > 0 ? Math.floor(stock) : 0;

@@ -1,0 +1,6 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+.contact-tab__row { @include flex-between; min-height: 92px; border-top: 1px solid $color-border; }
+.contact-tab__row p { margin: 6px 0 0; overflow-wrap: anywhere; }
+}

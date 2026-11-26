@@ -1,0 +1,22 @@
+import { render, screen, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import VerifyContactModal from '../VerifyContactModal/VerifyContactModal';
+test('nên đếm ngược và báo mã hết hạn khi quá thời gian', async () => {
+  jest.useFakeTimers();
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  const send = jest.fn().mockResolvedValue({ challengeId: 'a', expiresAt: new Date(Date.now()+300000).toISOString(), resendAvailableAt: new Date(Date.now()+60000).toISOString() });
+  const model = { send, action: {}, verify: jest.fn() };
+  const ui = render(<VerifyContactModal method="email" model={model} />);
+  await user.type(screen.getByLabelText('Email mới'), 'x@shop.vn');
+  await user.click(screen.getByText('Gửi mã'));
+  expect(await screen.findByText(/Gửi lại sau \d+ giây/)).toBeDisabled();
+  await user.type(screen.getByLabelText('Mã xác minh'), '000000');
+  await user.click(screen.getByText('Xác minh'));
+  expect(model.verify).toHaveBeenCalledWith('email', { challengeId: 'a', code: '000000' });
+  ui.rerender(<VerifyContactModal method="email" model={{ ...model, action: { error: 'Mã xác minh chưa đúng.' } }} />);
+  expect(screen.getByRole('alert')).toHaveTextContent('chưa đúng');
+  ui.rerender(<VerifyContactModal method="email" model={model} />);
+  act(() => jest.advanceTimersByTime(300000));
+  expect(screen.getByRole('alert')).toHaveTextContent('hết hạn');
+  expect(screen.getByText('Gửi lại mã')).toBeEnabled();
+});

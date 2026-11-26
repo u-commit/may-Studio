@@ -1,0 +1,17 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+
+.customer-modal { @include card; padding: 0; max-height: 88dvh; width: min(480px, calc(100% - 32px)); color: $color-text; box-sizing: border-box; }
+.customer-modal::backdrop { @include modal-overlay; }
+.customer-modal__body { padding: clamp(16px,4vw,28px); }
+.customer-modal__heading { @include flex-between; margin-bottom: 18px; }
+.customer-modal__heading h2 { margin: 0; }
+.customer-modal button { @include button-variant($color-soft,$color-text); }
+.customer-modal button.customer-primary { @include button-variant($color-primary,$color-surface); }
+.customer-modal button:hover:enabled { border-color: $color-primary; }
+.customer-modal button:disabled { opacity: .55; cursor: default; }
+.customer-modal__heading button { @include flex-center; min-width: 44px; height: 44px; padding: 0; font-size: 20px; }
+.customer-modal :focus-visible { outline: 2px solid $color-primary; outline-offset: 2px; }
+.customer-modal [role=alert] { color: $color-error; }
+}

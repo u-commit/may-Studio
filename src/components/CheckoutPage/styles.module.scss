@@ -1,5 +1,67 @@
-.page { max-width: 760px; margin: 40px auto; padding: 24px; min-height: 50vh; }
-.page form { display: grid; gap: 16px; }
-.page label { display: grid; gap: 6px; }
-.page input, .page textarea { padding: 12px; border: 1px solid #c7cdc7; }
-.page button { padding: 12px 24px; border: 0; background: #252b25; color: white; cursor: pointer; }
+.checkoutTop { display: grid; min-height: 108px; place-items: center; padding: 12px 20px; background: #fafafa; }
+.steps { display: flex; align-items: center; justify-content: center; gap: 14px; width: min(100%, 560px); color: #8a8a8a; font-family: 'Roboto Mono', monospace; font-size: 11px; text-transform: uppercase; }
+.steps a, .steps > span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: inherit; text-decoration: none; }
+.steps a { color: #222; }
+.steps i { width: 56px; height: 1px; background: #ddd; }
+.steps a > span, .steps .current > span, .steps .upcoming > span { display: grid; width: 16px; height: 16px; place-items: center; border: 1px solid #ddd; border-radius: 50%; font-size: 9px; }
+.steps a > span, .steps .current > span { border-color: #171717; background: #171717; color: #fff; }
+.steps .current { color: #171717; }
+.page { box-sizing: border-box; width: min(1120px, 100%); min-height: 58vh; margin: 0 auto; padding: 52px clamp(18px, 4vw, 48px) 76px; color: #171717; font-family: 'Roboto Mono', monospace; }
+.checkout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 340px); align-items: start; gap: clamp(24px, 3vw, 42px); }
+.billing { min-width: 0; }
+.sectionHeading { margin: 0 0 14px; padding-bottom: 11px; border-bottom: 1px solid #ddd; color: #333; font-size: 10px; letter-spacing: .06em; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
+.fields label, .additional > label { display: grid; gap: 6px; font-size: 10px; }
+.full { grid-column: 1 / -1; }
+.optional { color: #888; }
+.fields input, .fields select, .additional textarea { box-sizing: border-box; width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 0; background: #fff; color: #222; font: inherit; font-size: 10px; }
+.fields input::placeholder, .additional textarea::placeholder { color: #999; }
+.fields input:focus-visible, .fields select:focus-visible, .additional textarea:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+.additional { margin-top: 22px; }
+.additional textarea { min-height: 78px; resize: vertical; }
+.summary { min-width: 0; padding: 16px; border: 1px solid #222; }
+.summary h2 { margin: 0; padding-bottom: 13px; border-bottom: 1px solid #ddd; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+.items { display: grid; gap: 13px; padding: 13px 0; border-bottom: 1px solid #ddd; }
+.item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 9px; }
+.item img, .imagePlaceholder { width: 44px; height: 56px; object-fit: cover; background: #f1f1f1; }
+.item > div { display: grid; gap: 4px; }
+.item > div strong { font-size: 10px; font-weight: 500; }
+.item small { color: #666; font-size: 9px; }
+.total { display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; color: #666; font-size: 10px; }
+.total strong { font-weight: 400; }
+.grandTotal { margin-top: 3px; padding-bottom: 13px; border-bottom: 1px solid #ddd; color: #171717; font-size: 12px; }
+.grandTotal strong { font-size: 13px; }
+.methods { display: grid; gap: 10px; padding: 12px 0 0; margin: 0; border: 0; }
+.methods legend { padding: 0; color: #555; font-size: 10px; }
+.paymentOption { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.paymentOption input { width: 12px; height: 12px; flex: none; margin: 1px 0 0; accent-color: #171717; }
+.paymentOption > span { display: grid; gap: 4px; }
+.paymentOption strong { font-size: 10px; font-weight: 400; }
+.paymentOption small { color: #666; font-size: 9px; }
+.sepayDetails { display: grid; justify-items: center; gap: 8px; padding: 8px; border: 1px solid #eee; background: #fafafa; }
+.qrPlaceholder { display: grid; width: 112px; aspect-ratio: 1; align-content: center; justify-items: center; gap: 8px; border: 1px dashed #ccc; background: repeating-linear-gradient(45deg,#fff,#fff 6px,#f2f2f2 6px,#f2f2f2 12px); color: #666; }
+.qrPlaceholder svg { width: 23px; height: 23px; padding: 9px; border-radius: 50%; background: #fff; font-size: 20px; }
+.qrPlaceholder span { padding: 2px 4px; background: #fff; font-size: 8px; }
+.sepayDetails > p { margin: 0; color: #666; font-size: 9px; text-align: center; }
+.setupNotice, .error { margin: 10px 0 0; padding: 8px 9px; border-left: 2px solid #222; background: #f5f5f5; color: #444; font-size: 9px; line-height: 1.5; }
+.error { border-color: #a33; background: #fff5f5; color: #8d2727; }
+.submit { width: 100%; min-height: 38px; margin-top: 13px; border-radius: 0; background: #222 !important; color: #fff !important; font-family: inherit; font-size: 10px; font-weight: 500; }
+.secure { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 13px; color: #777; font-size: 9px; line-height: 1.5; text-align: center; }
+.secure svg { flex: none; font-size: 14px; }
+.empty { padding: 28px; border: 1px solid #e2e2e2; font-size: 12px; }
+.empty a, .success a { color: #171717; text-underline-offset: 4px; }
+.success { display: grid; justify-items: center; gap: 10px; padding: 80px 20px; text-align: center; }
+.success > span { display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid #171717; border-radius: 50%; font-size: 24px; }
+.success h1 { margin: 0; font-family: Georgia, serif; font-size: 32px; font-weight: 500; }
+.success > p { margin: 0; color: #666; font-size: 13px; }
+.eyebrow { margin: 8px 0 0; color: #777; font-size: 10px; letter-spacing: .14em; }
+@media (max-width: 760px) {
+  .page { padding-top: 34px; }
+  .checkout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .steps { gap: 8px; font-size: 9px; }
+  .steps i { width: 20px; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .fields label { grid-column: 1 / -1; }
+}

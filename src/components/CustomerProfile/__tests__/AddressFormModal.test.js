@@ -1,0 +1,32 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import AddressFormModal from '../AddressFormModal/AddressFormModal';
+import { locations } from '../../../apis/mock/mockLocations';
+import { address } from '../../../../tests/customer/fixtures';
+test('nên gửi bản đã sửa khi người nhận thay đổi', async () => {
+  const close = jest.fn();
+  const saved = jest.fn();
+  const entry = { ...address, id: 'a' };
+  const save = jest.fn().mockResolvedValue({ address: entry });
+  render(<AddressFormModal model={{ locations, addresses: [entry], action: {}, save }} address={entry} onClose={close} onSaved={saved} />);
+  await userEvent.clear(screen.getByLabelText('Tên người nhận'));
+  await userEvent.type(screen.getByLabelText('Tên người nhận'), 'Minh');
+  await userEvent.click(screen.getByText('Lưu địa chỉ'));
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({recipientName: 'Minh'}), 'a');
+  expect(close).toHaveBeenCalledTimes(1);
+  expect(saved).toHaveBeenCalledWith(entry);
+});
+test('nên kiểm tra từng ô và xóa lựa chọn phụ thuộc khi đổi tỉnh', async () => {
+  render(<AddressFormModal model={{ locations, addresses: [], action: {} }} />);
+  const district = screen.getByLabelText(/Quận\/Huyện/);
+  expect(district).toBeDisabled();
+  await userEvent.click(screen.getByText('Lưu địa chỉ'));
+  expect(screen.getAllByRole('alert')).toHaveLength(6);
+  const province = screen.getByLabelText(/Tỉnh\/Thành/);
+  await userEvent.selectOptions(province, 'hn');
+  await userEvent.selectOptions(district, 'hoan-kiem');
+  await userEvent.selectOptions(screen.getByLabelText(/Phường\/Xã/), 'hang-bac');
+  await userEvent.selectOptions(province, 'dn');
+  expect(district).toHaveValue('');
+  expect(screen.getByLabelText(/Phường\/Xã/)).toBeDisabled();
+});

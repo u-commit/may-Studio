@@ -13,7 +13,7 @@ export function getOrders() {
   return Array.isArray(orders) ? orders : [];
 }
 
-export function placeOrder(customer, { now = () => new Date().toISOString(), createId = () => `DH-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, products = [] } = {}) {
+export function placeOrder(customer, { now = () => new Date().toISOString(), createId = () => `DH-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, products = [], shippingAddressSnapshot } = {}) {
   const cart = [...getCartItems().reduce((grouped, item) => {
     const key = String(item.variantId ?? item.id);
     const previous = grouped.get(key);
@@ -40,7 +40,8 @@ export function placeOrder(customer, { now = () => new Date().toISOString(), cre
     return line ? { ...variant, stock: Math.max(0, Number(variant.stock) - Number(line.item.quantity)) } : variant;
   });
   const orderItems = lines.map(({ item, variant, price }) => ({ variantId: String(variant.id), productId: String(variant.productId), name: item.name, image: item.image, sku: variant.sku, color: typeof variant.color === 'string' ? variant.color : variant.color?.name, size: variant.size, price, quantity: Number(item.quantity) }));
-  const order = { id: createId(), createdAt: now(), status: 'pending', customer: { ...customer, name: String(customer.name).trim(), phone: String(customer.phone).trim(), address: String(customer.address).trim() }, items: orderItems, total: orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0) };
+  const order = { id: createId(), createdAt: now(), status: 'pending', paymentMethod: customer.paymentMethod || 'cod', customer: { ...customer, name: String(customer.name).trim(), phone: String(customer.phone).trim(), address: String(customer.address).trim() }, items: orderItems, total: orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0) };
+  if (shippingAddressSnapshot) order.shippingAddressSnapshot = { ...shippingAddressSnapshot };
   const oldVariantData = variants;
   const orders = getOrders();
   const oldCart = getCartItems();

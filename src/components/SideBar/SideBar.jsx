@@ -3,7 +3,6 @@ import { SideBarContext } from '@/contexts/SideBarContext.js';
 import styles from './styles.module.scss';
 import classNames from 'classnames';
 import { IoClose } from 'react-icons/io5';
-import LogIn from '../ContentSideBar/Login/Login';
 import Compare from '../ContentSideBar/Compare/Compare';
 import WhisList from '../ContentSideBar/WhishList/WhishList';
 import Cart from '../ContentSideBar/Cart/Cart';
@@ -17,7 +16,7 @@ function SideBar() {
   const handleRenderContent = () => {
     switch (type) {
       case 'login':
-        return <LogIn key={isOpen ? 'open' : 'closed'} />;
+        return null;
       case 'compare':
         return <Compare />;
       case 'wishlist':

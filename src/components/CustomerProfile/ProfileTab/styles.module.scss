@@ -1,0 +1,24 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+
+.profile-tab__columns { display: grid; gap: 28px; align-items: start; }
+.profile-tab__photo { display: grid; gap: 10px; justify-items: center; }
+.profile-tab__photo :is(img,canvas), .profile-tab__placeholder { @include avatar(100px); }
+.profile-tab__photo canvas { border-radius: 8px; }
+.profile-tab__placeholder { @include flex-center; background: #f0f0f0; color: #222; font-size: 36px; }
+.profile-tab__picker { @include button-variant(#fff,#111); position: relative; overflow: hidden; box-sizing: border-box; border-color: #222; }
+.profile-tab__picker:focus-within { outline: 2px solid #111; }
+.profile-tab__picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.profile-tab__photo small { color: $color-muted; text-align: center; }
+.profile-tab__form { display: grid; gap: 16px; min-width: 0; }
+.profile-tab__field { display: grid; align-items: center; gap: 8px; min-width: 0; }
+.profile-tab__form input { @include input-base; }
+.profile-tab__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.profile-tab__actions button { @include button-variant(#fff,#111); border-color: #bbb; }
+.profile-tab__actions button.customer-primary { @include button-variant(#171717,#fff); border-color: #171717; }
+.profile-tab__form [role=alert] { color: $color-error; }
+.profile-tab__position { display: grid; gap: 6px; text-align: center; }
+.profile-tab__remove { color: $color-error; }
+@include respond(680px) { .profile-tab__columns { grid-template-columns: 1fr 180px; } }
+}

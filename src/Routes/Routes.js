@@ -17,8 +17,16 @@ const routes = [
   },
   {
     path: '/user',
-    component: lazy(() => import('@components/HomePage/HomePage')),
+    component: lazy(() => import('@components/CustomerProfile/CustomerProfile')),
     role: 'user',
+  },
+  {
+    path: '/account',
+    component: lazy(() => import('@components/AccountPage/AccountPage')),
+  },
+  {
+    path: '/forgot-password',
+    component: lazy(() => import('@components/ForgotPasswordPage/ForgotPasswordPage')),
   },
   {
     path: '/blog',

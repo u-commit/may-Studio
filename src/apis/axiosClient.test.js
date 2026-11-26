@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import axiosClient from './axiosClient.js';
-import { getProduct } from './productsService.js';
+import { getCachedProducts, getProduct } from './productsService.js';
 import { getJSON, resetMemoryStorage, setJSON, setItem } from '../utils/storage.js';
 import { AUTH_EXPIRED_EVENT, SESSION_KEY } from '../contexts/authContext.js';
 
@@ -30,6 +30,21 @@ test('does not retry client errors or POST requests', async () => {
   await assert.rejects(axiosClient.get('/missing'), (error) => error.code === 'client');
   await assert.rejects(axiosClient.post('/login', {}), (error) => error.code === 'server');
   assert.equal(calls, 2);
+});
+
+test('keeps public product GET requests simple to avoid an unnecessary CORS preflight', async () => {
+  const previousWindow = globalThis.window;
+  const values = new Map();
+  globalThis.window = { localStorage: { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) } };
+  setJSON(SESSION_KEY, { token: 'saved-session' });
+  axiosClient.defaults.adapter = async (config) => {
+    assert.equal(config.headers.has('Authorization'), false);
+    assert.equal(config.headers.has('Content-Type'), false);
+    return { config, status: 200, data: [], headers: {}, statusText: 'OK' };
+  };
+  try {
+    await axiosClient.get('/product', { params: { sortType: 0 } });
+  } finally { globalThis.window = previousWindow; }
 });
 
 test('normalizes GET timeout and cancellation without retrying cancelled requests', async () => {
@@ -87,4 +102,28 @@ test('coalesces product requests and returns stale cache after a server failure'
     axiosClient.defaults.adapter = async (config) => ({ config, status: 200, data: [], headers: {}, statusText: 'OK' });
     assert.deepEqual(await getProduct({ cacheCase: 'corrupt' }, { force: true }), []);
   } finally { globalThis.setTimeout = originalTimer; }
+});
+
+test('cancelling one product subscriber leaves the shared download and cache intact', async () => {
+  const params = { cacheCase: 'subscriber-cancellation' };
+  const controller = new AbortController();
+  const products = [{ id: 'shared-product' }];
+  const previousAdapter = axiosClient.defaults.adapter;
+  let calls = 0;
+  axiosClient.defaults.adapter = async (config) => {
+    calls += 1;
+    assert.equal(config.timeout, 65_000);
+    controller.abort();
+    return { config, status: 200, data: products, headers: {}, statusText: 'OK' };
+  };
+  try {
+    const first = getProduct(params, { signal: controller.signal });
+    const second = getProduct(params);
+    await assert.rejects(first, (error) => error.code === 'cancelled');
+    assert.deepEqual(await second, products);
+    assert.equal(calls, 1);
+    assert.deepEqual(getCachedProducts(params), { data: products, stale: false });
+  } finally {
+    axiosClient.defaults.adapter = previousAdapter;
+  }
 });

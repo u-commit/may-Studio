@@ -1,0 +1,6 @@
+@use '../../../assets/styles/variables' as *;
+@use '../../../assets/styles/mixins' as *;
+:global {
+.address-delete { display: flex; justify-content: end; gap: 8px; }
+.address-delete .customer-danger { @include button-variant($color-error,$color-surface); }
+}

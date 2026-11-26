@@ -1,67 +1,39 @@
 import { useEffect, useState } from 'react';
-import { INITIAL_CUSTOMERS, STORAGE_KEYS } from '../constants';
-import { CUSTOMERS_UPDATED_EVENT } from '../../../utils/customerStore';
-import { getJSON, setJSON } from '../../../utils/storage.js';
+import { toast } from 'react-toastify';
+import { listRegisteredProfilesForAdmin } from '../../../apis/customerService';
+import { getRegisteredCustomers, importMissingCustomers, removeDuplicateCustomers, setCustomerActive, subscribeCustomers } from '../../../utils/customerStore';
 
-function readSaved(key, fallback) {
-  try {
-    return getJSON(key, fallback);
-  } catch {
-    return fallback;
-  }
-}
-
-function useAdminCustomers() {
-  const [customers, setCustomers] = useState(() =>
-    readSaved(STORAGE_KEYS.customers, INITIAL_CUSTOMERS)
-  );
+export default function useAdminCustomers() {
+  const [customers, setCustomers] = useState(getRegisteredCustomers);
 
   useEffect(() => {
-    setJSON(STORAGE_KEYS.customers, customers);
-  }, [customers]);
-
-  useEffect(() => {
-    const reloadCustomers = () => {
-      setCustomers(readSaved(STORAGE_KEYS.customers, INITIAL_CUSTOMERS));
-    };
-
-    const handleStorage = (event) => {
-      if (event.key === STORAGE_KEYS.customers) {
-        reloadCustomers();
+    let mounted = true;
+    removeDuplicateCustomers();
+    const reload = () => setCustomers(getRegisteredCustomers());
+    const unsubscribe = subscribeCustomers(reload);
+    reload();
+    async function importRegistrations() {
+      try {
+        const profiles = await listRegisteredProfilesForAdmin();
+        if (mounted && !importMissingCustomers(profiles)) toast.error('Không thể lưu danh sách tài khoản.');
+      } catch (error) {
+        if (mounted) toast.error(error.message);
       }
-    };
-
-    window.addEventListener(CUSTOMERS_UPDATED_EVENT, reloadCustomers);
-    window.addEventListener('storage', handleStorage);
-
+    }
+    importRegistrations();
     return () => {
-      window.removeEventListener(CUSTOMERS_UPDATED_EVENT, reloadCustomers);
-      window.removeEventListener('storage', handleStorage);
+      mounted = false;
+      unsubscribe();
     };
   }, []);
 
   function toggleCustomer(id) {
-    const customer = customers.find((item) => item.id === id);
-    if (!customer) return;
-
-    if (
-      customer.active &&
-      !window.confirm(`Đóng tài khoản của ${customer.name}?`)
-    ) {
-      return;
+    const row = getRegisteredCustomers().find(customer => customer.id === id);
+    if (!row || (row.active && !window.confirm('Đóng tài khoản của ' + row.name + '?'))) return;
+    if (!setCustomerActive(id, !row.active)) {
+      window.alert('Không thể lưu trạng thái tài khoản. Vui lòng thử lại.');
     }
-
-    setCustomers((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, active: !item.active } : item
-      )
-    );
   }
 
-  return {
-    customers,
-    toggleCustomer,
-  };
+  return { customers, toggleCustomer };
 }
-
-export default useAdminCustomers;

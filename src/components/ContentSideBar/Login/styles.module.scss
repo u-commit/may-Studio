@@ -1,26 +1,188 @@
+@import '@styles/variable.scss';
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .container {
-  padding: 30px 20px 0px 20px;
+  padding: 40px 28px 32px;
+  font-family: 'Roboto Mono', sans-serif;
+  font-weight: 500;
+  animation: fadeIn 0.25s ease both;
+
+  // ── Title ──────────────────────────────────────────────
   .title {
-    font-style: 20px;
-    text-align: center;
-    margin-bottom: 40px;
+    font-size: 20px;
+    font-weight: 500;
+    color: #111;
+    letter-spacing: -0.3px;
+    margin-bottom: 18px;
   }
-  .BoxRemeber {
-    margin-bottom: 30px;
-    input {
-      margin-right: 5px;
+
+  .titleRegister { margin-bottom: 18px; }
+
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 28px;
+  }
+
+  // ── Error ──────────────────────────────────────────────
+  .loginError {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #fff5f5;
+    border: 1px solid #f0d0cf;
+    color: #c0392b;
+    font-size: 12px;
+    animation: fadeIn 0.2s ease both;
+  }
+
+  // ── Resend OTP ─────────────────────────────────────────
+  .resendBtn {
+    display: inline-block;
+    margin: -4px 0 14px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: #555;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:hover { color: #111; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  // ── Actions ────────────────────────────────────────────
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  // ── Full-width override for Button component ───────────
+  .fullWidth {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    border-radius: 6px !important;
+    font-family: 'Roboto Mono', sans-serif !important;
+    font-size: 13.5px !important;
+  }
+
+  // ── Divider ────────────────────────────────────────────
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e8e8e8;
     }
+
     span {
-      font-size: 15px;
+      font-size: 11px;
+      color: #aaa;
     }
   }
+
+  // ── Forgot password ────────────────────────────────────
   .lostpw {
-    margin-top: 15px;
-    text-align: center;
-    font-size: 15px;
-    &:hover {
-      text-decoration: underline;
-      cursor: pointer;
-    }
+    display: block;
+    width: fit-content;
+    margin: 16px auto 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: #888;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s ease;
+
+    &:hover { color: #111; }
   }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 4px;
+    font-size: 13px;
+  }
+
+  .nameFields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    > div { min-width: 0; }
+    input { box-sizing: border-box; }
+  }
+
+  .registerNote {
+    margin: 12px 0 4px;
+    color: #666;
+    font-size: 11px;
+    line-height: 1.5;
+    a { color: #222; text-decoration: underline; }
+  }
+
+  .registerSubmit {
+    background: #171717 !important;
+    border-color: #171717 !important;
+    color: #fff !important;
+  }
+
+  .loginSubmit {
+    background: #222 !important;
+    border-color: #222 !important;
+    color: #fff !important;
+  }
+
+  .switchMode {
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 8px;
+    padding: 6px 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #666 !important;
+    font-size: 12px !important;
+    text-decoration: none;
+    box-shadow: none !important;
+    &:hover { color: #111 !important; text-decoration: underline; }
+  }
+
+  .testOtp { margin: -10px 0 12px; color: #555; font-size: 12px; }
+
+  .resendOtp {
+    display: block;
+    margin: -8px 0 12px auto;
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    color: #444;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    &:disabled { opacity: .5; cursor: not-allowed; }
+  }
+}
+
+.pageMode {
+  padding: 0;
+  animation: none;
 }

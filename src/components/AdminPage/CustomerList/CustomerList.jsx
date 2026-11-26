@@ -21,6 +21,8 @@ function CustomerList({ customers, onToggle }) {
     statusActive,
     statusInactive,
     accountButton,
+    customerIdentity,
+    customerAvatar,
     emptyState,
   } = styles;
 
@@ -28,10 +30,9 @@ function CustomerList({ customers, onToggle }) {
     const query = search.trim().toLocaleLowerCase('vi');
 
     return customers.filter((customer) => {
-      const text =
-        `${customer.name} ${customer.email} ${customer.phone} ${customer.id}`.toLocaleLowerCase(
-          'vi'
-        );
+      const localPhone = String(customer.phone || '').replace(/^\+84/, '0');
+      const text = [customer.name, customer.displayName, customer.email, customer.phone, localPhone, customer.id]
+        .join(' ').toLocaleLowerCase('vi');
       const matchesStatus =
         statusFilter === 'all' ||
         (statusFilter === 'active' ? customer.active : !customer.active);
@@ -88,10 +89,18 @@ function CustomerList({ customers, onToggle }) {
             {visibleCustomers.map((customer) => (
               <tr key={customer.id}>
                 <td>
-                  <strong>{customer.name}</strong>
-                  <small>{customer.email}</small>
+                  <div className={customerIdentity}>
+                    <span className={customerAvatar}>
+                      {customer.avatarUrl ? <img src={customer.avatarUrl} alt="" /> : <span aria-hidden="true">{customer.name?.trim().charAt(0)?.toLocaleUpperCase('vi') || '?'}</span>}
+                    </span>
+                    <div>
+                      <strong>{customer.name}</strong>
+                      {customer.displayName && customer.displayName !== customer.name && <small>{customer.displayName}</small>}
+                      {customer.email && <small>{customer.email}</small>}
+                    </div>
+                  </div>
                 </td>
-                <td>{customer.phone}</td>
+                <td>{customer.phone || 'Chưa thêm'}</td>
                 <td>
                   <span
                     className={`${status} ${customer.active ? statusActive : statusInactive}`}
