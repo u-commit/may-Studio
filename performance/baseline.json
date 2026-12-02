@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "capturedOn": "2026-12-02",
+  "timezone": "Asia/Bangkok",
+  "source": {
+    "commit": "2d1d5c86e0c05f6363ac158f5b9d24ae2f69880c",
+    "scope": "working tree with existing uncommitted changes; not a clean checkout benchmark"
+  },
+  "command": "npm run build -- --outDir <temporary-directory>",
+  "mode": "production",
+  "node": "v24.12.0",
+  "vite": "8.3.0",
+  "elapsedSeconds": 8.56,
+  "compression": "node:zlib gzipSync with default options; totals sum separately compressed files",
+  "initialDefinition": "JS/CSS script, stylesheet and modulepreload assets referenced by dist/index.html; excludes lazy route chunks, images, fonts and HTML",
+  "totals": {
+    "initial": {
+      "files": 8,
+      "bytes": 405252,
+      "gzipBytes": 132439
+    },
+    "javascript": {
+      "files": 25,
+      "bytes": 663855,
+      "gzipBytes": 217880
+    },
+    "css": {
+      "files": 15,
+      "bytes": 87916,
+      "gzipBytes": 23163
+    }
+  },
+  "assets": [
+    {
+      "file": "assets/AccountPage-Bk_w642x.css",
+      "kind": "css",
+      "bytes": 4097,
+      "gzipBytes": 1197,
+      "initial": false
+    },
+    {
+      "file": "assets/AccountPage-Bz4IOdyk.js",
+      "kind": "js",
+      "bytes": 86010,
+      "gzipBytes": 27227,
+      "initial": false
+    },
+    {
+      "file": "assets/AdminPage-BQEcyiat.css",
+      "kind": "css",
+      "bytes": 33477,
+      "gzipBytes": 6551,
+      "initial": false
+    },
+    {
+      "file": "assets/AdminPage-CddUdsEp.js",
+      "kind": "js",
+      "bytes": 73311,
+      "gzipBytes": 19938,
+      "initial": false
+    },
+    {
+      "file": "assets/Blog-BTYh5UpS.js",
+      "kind": "js",
+      "bytes": 163,
+      "gzipBytes": 153,
+      "initial": false
+    },
+    {
+      "file": "assets/CartPage-FBc-1cT5.js",
+      "kind": "js",
+      "bytes": 1015,
+      "gzipBytes": 603,
+      "initial": false
+    },
+    {
+      "file": "assets/CartPage-ypUzSUAd.css",
+      "kind": "css",
+      "bytes": 116,
+      "gzipBytes": 113,
+      "initial": false
+    },
+    {
+      "file": "assets/CheckoutPage-NnPeX3Bt.js",
+      "kind": "js",
+      "bytes": 9103,
+      "gzipBytes": 3132,
+      "initial": false
+    },
+    {
+      "file": "assets/CheckoutPage-p7W0V6dY.css",
+      "kind": "css",
+      "bytes": 5813,
+      "gzipBytes": 1709,
+      "initial": false
+    },
+    {
+      "file": "assets/CustomerProfile-lrg7SSeM.js",
+      "kind": "js",
+      "bytes": 14775,
+      "gzipBytes": 4652,
+      "initial": false
+    },
+    {
+      "file": "assets/Footer-BDXpDpQu.js",
+      "kind": "js",
+      "bytes": 917,
+      "gzipBytes": 481,
+      "initial": false
+    },
+    {
+      "file": "assets/Footer-DcQVJeW0.css",
+      "kind": "css",
+      "bytes": 362,
+      "gzipBytes": 214,
+      "initial": false
+    },
+    {
+      "file": "assets/ForgotPasswordPage-CGzcvXZk.css",
+      "kind": "css",
+      "bytes": 3035,
+      "gzipBytes": 967,
+      "initial": false
+    },
+    {
+      "file": "assets/ForgotPasswordPage-DxUrYtDh.js",
+      "kind": "js",
+      "bytes": 5965,
+      "gzipBytes": 2247,
+      "initial": false
+    },
+    {
+      "file": "assets/Header-Cz5BkXEv.js",
+      "kind": "js",
+      "bytes": 16089,
+      "gzipBytes": 6125,
+      "initial": false
+    },
+    {
+      "file": "assets/Header-XmesE2nj.css",
+      "kind": "css",
+      "bytes": 8237,
+      "gzipBytes": 2205,
+      "initial": false
+    },
+    {
+      "file": "assets/HomePage-BQo8aJY1.css",
+      "kind": "css",
+      "bytes": 7300,
+      "gzipBytes": 2146,
+      "initial": false
+    },
+    {
+      "file": "assets/HomePage-CbyNzn6T.js",
+      "kind": "js",
+      "bytes": 14345,
+      "gzipBytes": 5237,
+      "initial": false
+    },
+    {
+      "file": "assets/InputCommon-Bx_7jPwo.js",
+      "kind": "js",
+      "bytes": 1495,
+      "gzipBytes": 785,
+      "initial": false
+    },
+    {
+      "file": "assets/InputCommon-Dk8Q4gOk.css",
+      "kind": "css",
+      "bytes": 901,
+      "gzipBytes": 388,
+      "initial": false
+    },
+    {
+      "file": "assets/Layout-Bq1Vq-Cl.css",
+      "kind": "css",
+      "bytes": 136,
+      "gzipBytes": 129,
+      "initial": false
+    },
+    {
+      "file": "assets/Layout-C0bH1cPc.js",
+      "kind": "js",
+      "bytes": 285,
+      "gzipBytes": 205,
+      "initial": false
+    },
+    {
+      "file": "assets/ProductDetailPage-8Pd_T5N4.js",
+      "kind": "js",
+      "bytes": 16048,
+      "gzipBytes": 5686,
+      "initial": false
+    },
+    {
+      "file": "assets/ProductDetailPage-BVkwIE2y.css",
+      "kind": "css",
+      "bytes": 7703,
+      "gzipBytes": 2310,
+      "initial": false
+    },
+    {
+      "file": "assets/ShopPage-B5rQ517i.css",
+      "kind": "css",
+      "bytes": 4544,
+      "gzipBytes": 1422,
+      "initial": false
+    },
+    {
+      "file": "assets/ShopPage-CQu7jL48.js",
+      "kind": "js",
+      "bytes": 6176,
+      "gzipBytes": 2384,
+      "initial": false
+    },
+    {
+      "file": "assets/ShopProductCard-COj5e0BM.js",
+      "kind": "js",
+      "bytes": 4852,
+      "gzipBytes": 1917,
+      "initial": false
+    },
+    {
+      "file": "assets/ShopProductCard-om7SYrw5.css",
+      "kind": "css",
+      "bytes": 3590,
+      "gzipBytes": 1219,
+      "initial": false
+    },
+    {
+      "file": "assets/customerService-BHkXc4h-.css",
+      "kind": "css",
+      "bytes": 1656,
+      "gzipBytes": 532,
+      "initial": true
+    },
+    {
+      "file": "assets/customerService-BofP6x6y.js",
+      "kind": "js",
+      "bytes": 49774,
+      "gzipBytes": 13972,
+      "initial": true
+    },
+    {
+      "file": "assets/customerValidation-D_XQTVOr.js",
+      "kind": "js",
+      "bytes": 15099,
+      "gzipBytes": 6031,
+      "initial": true
+    },
+    {
+      "file": "assets/index-C_ARGk5W.js",
+      "kind": "js",
+      "bytes": 282286,
+      "gzipBytes": 91584,
+      "initial": true
+    },
+    {
+      "file": "assets/index-N3uFMGpe.css",
+      "kind": "css",
+      "bytes": 6949,
+      "gzipBytes": 2061,
+      "initial": true
+    },
+    {
+      "file": "assets/jsx-runtime-NZYk81nU.js",
+      "kind": "js",
+      "bytes": 435,
+      "gzipBytes": 306,
+      "initial": true
+    },
+    {
+      "file": "assets/lia-Mt0pRkVM.js",
+      "kind": "js",
+      "bytes": 2018,
+      "gzipBytes": 816,
+      "initial": false
+    },
+    {
+      "file": "assets/mockHandlers-CmO9RW_j.js",
+      "kind": "js",
+      "bytes": 10339,
+      "gzipBytes": 4501,
+      "initial": false
+    },
+    {
+      "file": "assets/orderStore-Dlxq3VnZ.js",
+      "kind": "js",
+      "bytes": 3875,
+      "gzipBytes": 1683,
+      "initial": false
+    },
+    {
+      "file": "assets/rolldown-runtime-hePW80VL.js",
+      "kind": "js",
+      "bytes": 716,
+      "gzipBytes": 428,
+      "initial": true
+    },
+    {
+      "file": "assets/sellingInfo-CQGZqXGw.js",
+      "kind": "js",
+      "bytes": 427,
+      "gzipBytes": 262,
+      "initial": false
+    },
+    {
+      "file": "assets/useAuth-n16zHMai.js",
+      "kind": "js",
+      "bytes": 48337,
+      "gzipBytes": 17525,
+      "initial": true
+    }
+  ],
+  "environment": {
+    "customerUseMock": true,
+    "customerApiConfigured": false
+  }
+}
