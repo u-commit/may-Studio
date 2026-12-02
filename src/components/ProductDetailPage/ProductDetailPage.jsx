@@ -108,12 +108,16 @@ function ProductDetailContent({
 
       <div className={detailLayout}>
         <ProductGallery
-          key={product.id}
+          key={`${product.id}-gallery`}
           images={images}
           name={product.name}
           featuredImage={productDetails.image}
         />
-        <ProductPurchasePanel product={product} details={productDetails} />
+        <ProductPurchasePanel
+          key={`${product.id}-purchase`}
+          product={product}
+          details={productDetails}
+        />
       </div>
 
       <section className={information}>
@@ -138,6 +142,7 @@ function ProductDetailContent({
         </details>
       </section>
       <RelatedProducts
+        key={product.id}
         product={product}
         products={products}
         variantsByProductId={variantsByProductId}
@@ -167,6 +172,7 @@ function ProductDetailPage() {
             <p role='alert'>{error.message} <button onClick={retry}>Thử lại</button></p>
           ) : product ? (
             <ProductDetailContent
+              key={product.id}
               product={product}
               variants={variants}
               products={products}

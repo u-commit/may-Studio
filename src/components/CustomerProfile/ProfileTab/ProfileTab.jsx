@@ -53,7 +53,7 @@ export function ProfileNameForm({ model, children, disabled = false, inline = fa
 
 export function ProfileAvatarEditor({ model, onClose }) {
   const { profile, action } = model;
-  const editor = useAvatarEditor();
+  const { source, offset, setOffset, ready, error, canvasRef, select, reset, save } = useAvatarEditor();
   const hint = useId();
 
   async function saveImage(file) {
@@ -64,28 +64,28 @@ export function ProfileAvatarEditor({ model, onClose }) {
 
   return (
     <div className="profile-tab__photo">
-      {editor.source ? <canvas width="320" height="320" aria-label="Xem trước ảnh đã cắt" ref={editor.canvas} />
+      {source ? <canvas width="320" height="320" aria-label="Xem trước ảnh đã cắt" ref={canvasRef} />
         : profile.avatarUrl ? <img alt="Ảnh đại diện" src={profile.avatarUrl} />
         : <span className="profile-tab__placeholder"><FiUser aria-hidden="true" /></span>}
       <label className="profile-tab__picker">Chọn ảnh<input type="file" accept="image/jpeg,image/png"
         aria-describedby={hint} disabled={action.busy}
         onChange={event => {
-          if (event.target.files[0]) editor.select(event.target.files[0]);
+          if (event.target.files[0]) select(event.target.files[0]);
           event.target.value = '';
         }} /></label>
       <small id={hint}>JPG hoặc PNG, tối đa 1&nbsp;MB</small>
-      {editor.error && <small role="alert">{editor.error}</small>}
+      {error && <small role="alert">{error}</small>}
       {action.error && <p role="alert">{action.error}</p>}
-      {editor.source && <>
+      {source && <>
         <label className="profile-tab__position">Vị trí cắt<input type="range" min="0" max="100"
-          value={editor.offset} disabled={action.busy} onChange={event => editor.setOffset(Number(event.target.value))} /></label>
+          value={offset} disabled={action.busy} onChange={event => setOffset(Number(event.target.value))} /></label>
         <div className="profile-tab__actions">
-          <Button type="button" size="compact" disabled={action.busy} onClick={editor.reset} content="Hủy cắt ảnh" />
-          <Button type="button" size="compact" className="customer-primary" disabled={!editor.ready || action.busy}
-            onClick={() => editor.save(saveImage)} content="Lưu ảnh" />
+          <Button type="button" size="compact" disabled={action.busy} onClick={reset} content="Hủy cắt ảnh" />
+          <Button type="button" size="compact" className="customer-primary" disabled={!ready || action.busy}
+            onClick={() => save(saveImage)} content="Lưu ảnh" />
         </div>
       </>}
-      {profile.avatarUrl && !editor.source && <Button type="button" size="compact" className="profile-tab__remove"
+      {profile.avatarUrl && !source && <Button type="button" size="compact" className="profile-tab__remove"
         disabled={action.busy} onClick={() => saveImage(null)} content="Xóa ảnh" />}
     </div>
   );

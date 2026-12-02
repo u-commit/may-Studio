@@ -1,17 +1,11 @@
 import { useRef, useState } from 'react';
 import { BLANK_PRODUCT } from '../constants';
 
-const MAX_PRODUCT_UPLOADS = 4;
-const MAX_PRODUCT_IMAGE_BYTES = 512 * 1024;
-
-function readImage(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Không đọc được ảnh đã chọn.'));
-    reader.readAsDataURL(file);
-  });
-}
+import {
+  MAX_IMAGE_COUNT as MAX_PRODUCT_UPLOADS,
+  MAX_IMAGE_BYTES as MAX_PRODUCT_IMAGE_BYTES,
+  readImage,
+} from '@/utils/imageUpload';
 
 function useProductForm({ catalog, onSaveProduct, setPage }) {
   const [form, setForm] = useState(BLANK_PRODUCT);
@@ -85,8 +79,13 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
       setImageError('Mỗi ảnh không được vượt quá 512 KB.');
       return;
     }
-    if ((form.uploadedImages?.length ?? 0) + files.length > MAX_PRODUCT_UPLOADS) {
-      setImageError(`Mỗi sản phẩm được tải lên tối đa ${MAX_PRODUCT_UPLOADS} ảnh.`);
+    if (
+      (form.uploadedImages?.length ?? 0) + files.length >
+      MAX_PRODUCT_UPLOADS
+    ) {
+      setImageError(
+        `Mỗi sản phẩm được tải lên tối đa ${MAX_PRODUCT_UPLOADS} ảnh.`
+      );
       return;
     }
 
@@ -134,7 +133,9 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     delete productFields.stock;
     delete productFields.color;
     delete productFields.sizes;
-    const images = [...new Set([...(currentImages ?? []), ...(uploadedImages ?? [])])];
+    const images = [
+      ...new Set([...(currentImages ?? []), ...(uploadedImages ?? [])]),
+    ];
 
     const product = {
       ...productFields,

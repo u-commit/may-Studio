@@ -1,13 +1,10 @@
-import { useState } from 'react';
+import useCatalogManager from './hooks/useCatalogManager.js';
 import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
 import InputCommon from '@components/InputCommon/InputCommon';
 import styles from './styles.module.scss';
 import { CATALOG_LABELS } from '../constants';
 import submitManufacturerDetails from './hooks/submitManufacturerDetails';
-import useSubmitNew from './hooks/submitNew';
-import useSubmitEdit from './hooks/submitEdit';
-
 function CatalogManager({
   catalog,
   products,
@@ -19,22 +16,20 @@ function CatalogManager({
   onDelete,
   onSaveManufacturerDetails,
 }) {
-  const [editing, setEditing] = useState(null);
-  const [editValue, setEditValue] = useState('');
-  const [expanded, setExpanded] = useState(null);
-  const [drafts, setDrafts] = useState({
-    categories: '',
-    manufacturers: '',
-    colors: '',
-    sizes: '',
-  });
-
-  const submitNew = useSubmitNew({ drafts, onAdd, setDrafts });
-  const submitEdit = useSubmitEdit({
+  const {
     editing,
-    editValue,
-    onRename,
     setEditing,
+    editValue,
+    setEditValue,
+    expanded,
+    setExpanded,
+    drafts,
+    setDrafts,
+    submitNew,
+    submitEdit,
+  } = useCatalogManager({
+    onAdd,
+    onRename,
   });
   const {
     catalogManager,
@@ -65,12 +60,10 @@ function CatalogManager({
     saveManufacturerButton,
     emptyState,
   } = styles;
-
   return (
     <div className={catalogManager}>
       {Object.entries(CATALOG_LABELS).map(([type, label]) => {
         const values = catalog[type] ?? [];
-
         return (
           <section className={catalogCard} key={type}>
             <div className={cardHeading}>
@@ -112,10 +105,15 @@ function CatalogManager({
                 const isExpanded = expanded === entryKey;
                 const relatedProducts =
                   type === 'categories'
-                    ? products.filter((product) => product.category === value && product.status !== 'draft' && (variantSummaries?.get(String(product.id))?.stock ?? 0) > 0)
+                    ? products.filter(
+                        (product) =>
+                          product.category === value &&
+                          product.status !== 'draft' &&
+                          (variantSummaries?.get(String(product.id))?.stock ??
+                            0) > 0
+                      )
                     : [];
                 const manufacturer = catalog.manufacturerDetails?.[value] ?? {};
-
                 return (
                   <li className={catalogEntry} key={value}>
                     <div className={catalogRow}>
@@ -182,7 +180,10 @@ function CatalogManager({
                               type='button'
                               aria-label={`Sửa ${value}`}
                               onClick={() => {
-                                setEditing({ type, value });
+                                setEditing({
+                                  type,
+                                  value,
+                                });
                                 setEditValue(value);
                               }}
                             >
@@ -232,7 +233,8 @@ function CatalogManager({
                               <div className={detailCopy}>
                                 <strong>{product.name}</strong>
                                 <small>
-                                  {variantSummaries?.get(String(product.id))?.priceRange ?? '—'}
+                                  {variantSummaries?.get(String(product.id))
+                                    ?.priceRange ?? '—'}
                                 </small>
                                 <p>
                                   {product.description ||
@@ -324,10 +326,8 @@ function CatalogManager({
     </div>
   );
 }
-
 function ManufacturerInput({ id, label, type = 'text', ...inputProps }) {
   const { manufacturerInput, textInput } = styles;
-
   return (
     <InputCommon
       id={id}
@@ -340,5 +340,4 @@ function ManufacturerInput({ id, label, type = 'text', ...inputProps }) {
     />
   );
 }
-
 export default CatalogManager;

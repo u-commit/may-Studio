@@ -1,4 +1,4 @@
-import { FiBox, FiGrid, FiLayers, FiUsers } from 'react-icons/fi';
+import { FiBox, FiGrid, FiLayers, FiShoppingBag, FiUsers } from 'react-icons/fi';
 import { CUSTOMER_STORAGE_KEY } from '../../utils/customerStore';
 
 export const STORAGE_KEYS = {
@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
 export const ADMIN_NAV_ITEMS = [
   { id: 'overview', label: 'Tổng quan', icon: FiGrid },
   { id: 'products', label: 'Sản phẩm', icon: FiBox },
+  { id: 'orders', label: 'Đơn hàng', icon: FiShoppingBag },
   { id: 'catalog', label: 'Danh mục', icon: FiLayers },
   { id: 'customers', label: 'Quản lý tài khoản', icon: FiUsers },
 ];

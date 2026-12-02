@@ -1,8 +1,167 @@
-.orders { display: grid; gap: 18px; }
-.orders header, .card, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.list { display: grid; gap: 12px; }
-.card, .detail { padding: 18px; border: 1px solid #e3e7e3; border-radius: 8px; background: #fff; }
-.card p { margin: 6px 0; }
-.actions button, .detail button { padding: 8px 12px; }
-.detail { margin-top: 20px; }
-@media (max-width: 760px) { .card { align-items: flex-start; flex-direction: column; } .orders header { align-items: flex-start; flex-direction: column; } }
+@import '@styles/variable.scss';
+@import '@styles/_mixin.scss';
+.orders {
+  display: grid;
+  gap: 18px;
+  color: $primary_color;
+  font-weight: 500;
+
+  header,
+  .card,
+  .actions {
+    @include flex_box_custom(space-between, center, 12px);
+  }
+
+  select {
+    padding: 8px 12px;
+    border: 1px solid $primary_color;
+    background: #fff;
+    color: $primary_color;
+  }
+
+  button:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+}
+
+.notice {
+  margin: 0;
+  color: $thr_color;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.card,
+.detail {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid $seconddary_color;
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.card p {
+  margin: 6px 0;
+}
+
+.orders .actions {
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+}
+
+.pending,
+.done {
+  background: #fff;
+  color: #000;
+}
+
+.confirmed,
+.shipping {
+  color: $four_color;
+}
+
+.cancelled {
+  border-color: $thr_color;
+  color: $thr_color;
+  text-decoration: line-through;
+}
+
+.detail {
+  margin-top: 20px;
+}
+
+.customer {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr);
+  gap: 10px 16px;
+
+  dd {
+    margin: 0;
+  }
+}
+
+.items {
+  display: grid;
+  gap: 12px;
+  padding-left: 20px;
+}
+
+.orders .ordersBackdrop {
+  background: rgba(#000, 0.42);
+}
+
+.orders .confirmation {
+  width: min(100%, 560px);
+  padding: 24px;
+  border: 1px solid #000;
+  background: #fff;
+  color: $primary_color;
+  box-shadow: none;
+
+  h2 {
+    margin-top: 0;
+  }
+
+  .actions {
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid #000;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.orders .errorToast {
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  box-shadow: none;
+}
+
+@media (max-width: 1100px) {
+  .orders .card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .orders .card,
+  .orders header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customer {
+    grid-template-columns: 1fr;
+    gap: 6px;
+
+    dd {
+      margin-bottom: 10px;
+    }
+  }
+}

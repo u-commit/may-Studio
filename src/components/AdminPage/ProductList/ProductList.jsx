@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import useProductList from '../hooks/useProductList.js';
 import { FiSearch, FiEdit2, FiTrash2, FiLayers } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
 import styles from './styles.module.scss';
-
 function ProductList({
   products,
   categories,
@@ -14,24 +13,10 @@ function ProductList({
   onDelete,
   onManageVariants,
 }) {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
-
-  const visibleProducts = useMemo(
-    () =>
-      products.filter((product) => {
-        const query = search.trim().toLocaleLowerCase('vi');
-        const text =
-          `${product.name} ${product.id} ${product.manufacturer} ${product.description ?? ''}`.toLocaleLowerCase(
-            'vi'
-          );
-        return (
-          (!query || text.includes(query)) &&
-          (category === 'all' || product.category === category)
-        );
-      }),
-    [products, search, category]
-  );
+  const { search, setSearch, category, setCategory, visibleProducts } =
+    useProductList({
+      products,
+    });
   const {
     productList,
     cardHeading,
@@ -49,7 +34,6 @@ function ProductList({
     variantButton,
     emptyState,
   } = styles;
-
   return (
     <section className={productList}>
       <div className={cardHeading}>
@@ -129,7 +113,7 @@ function ProductList({
                   </td>
                   <td>{product.category}</td>
                   <td>{summary.colorSize}</td>
-          <td>{summary.priceRange}</td>
+                  <td>{summary.priceRange}</td>
                   <td>{stock}</td>
                   <td>
                     <span className={`${status} ${statusClass}`}>{status}</span>
@@ -189,5 +173,4 @@ function ProductList({
     </section>
   );
 }
-
 export default ProductList;

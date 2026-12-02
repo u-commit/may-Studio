@@ -76,7 +76,8 @@ export function useAvatarEditor() {
   const [offset, setOffset] = useState(50);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
-  const canvas = useRef(null);
+  const canvasRef = useRef(null);
+  const changeOffset = useCallback((value) => { setReady(false); setOffset(value); }, []);
   const reset = useCallback(() => { setSource(''); setOffset(50); setError(''); setReady(false); }, []);
   function select(file) {
     reset();
@@ -92,11 +93,10 @@ export function useAvatarEditor() {
     if (!source) return;
     const image = new Image();
     let active = true;
-    setReady(false);
     image.onload = () => {
-      if (!active || !canvas.current) return;
+      if (!active || !canvasRef.current) return;
       const size = Math.min(image.width, image.height);
-      canvas.current.getContext('2d').drawImage(image, (image.width - size) * offset / 100,
+      canvasRef.current.getContext('2d').drawImage(image, (image.width - size) * offset / 100,
         (image.height - size) * offset / 100, size, size, 0, 0, 320, 320);
       setReady(true);
     };
@@ -105,11 +105,11 @@ export function useAvatarEditor() {
     return () => { active = false; };
   }, [source, offset]);
   async function save(upload) {
-    const blob = await new Promise(resolve => canvas.current.toBlob(resolve, 'image/png'));
+    const blob = await new Promise(resolve => canvasRef.current.toBlob(resolve, 'image/png'));
     if (!blob) { setError('Không thể cắt ảnh. Vui lòng thử lại.'); return; }
     if (await upload(new File([blob], 'avatar.png', { type: 'image/png' }))) reset();
   }
-  return { source, offset, setOffset, ready, error, canvas, select, reset, save };
+  return { source, offset, setOffset: changeOffset, ready, error, canvasRef, select, reset, save };
 }
 
 export function useContactVerification(method, model, onClose) {
@@ -146,7 +146,6 @@ export function useContactVerification(method, model, onClose) {
 export function useProfileForm(profile) {
   const [fullName, setName] = useState(profile.fullName);
   const [displayName, setDisplay] = useState(profile.displayName || '');
-  const editor = useAvatarEditor();
   const issues = [nameError(fullName), displayName && nameError(displayName)];
-  return { fullName, setName, displayName, setDisplay, editor, issues };
+  return { fullName, setName, displayName, setDisplay, issues };
 }

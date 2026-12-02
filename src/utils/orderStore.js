@@ -4,6 +4,7 @@ import { PRODUCT_VARIANTS_EVENT, PRODUCT_VARIANTS_STORAGE_KEY } from '../apis/pr
 
 export const ORDER_STORAGE_KEY = 'may-studio-orders';
 export const ORDER_EVENT = 'may-studio:orders-updated';
+// TODO(server): thay lưu trữ và đổi trạng thái bằng API; dữ liệu chỉ chia sẻ trong cùng một trình duyệt.
 const transitions = { pending: ['confirmed', 'cancelled'], confirmed: ['shipping', 'cancelled'], shipping: ['done', 'cancelled'], done: [], cancelled: [] };
 const emit = (name, detail) => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(name, { detail })); };
 const validCustomer = (customer) => Boolean(String(customer?.name ?? '').trim() && String(customer?.address ?? '').trim() && /^[0-9+() .-]{8,20}$/.test(String(customer?.phone ?? '').trim()));
@@ -42,6 +43,7 @@ export function placeOrder(customer, { now = () => new Date().toISOString(), cre
   const orderItems = lines.map(({ item, variant, price }) => ({ variantId: String(variant.id), productId: String(variant.productId), name: item.name, image: item.image, sku: variant.sku, color: typeof variant.color === 'string' ? variant.color : variant.color?.name, size: variant.size, price, quantity: Number(item.quantity) }));
   const order = { id: createId(), createdAt: now(), status: 'pending', paymentMethod: customer.paymentMethod || 'cod', customer: { ...customer, name: String(customer.name).trim(), phone: String(customer.phone).trim(), address: String(customer.address).trim() }, items: orderItems, total: orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0) };
   if (shippingAddressSnapshot) order.shippingAddressSnapshot = { ...shippingAddressSnapshot };
+  if (order.paymentMethod === 'sepay') order.paymentStatus = 'pending';
   const oldVariantData = variants;
   const orders = getOrders();
   const oldCart = getCartItems();
@@ -59,11 +61,15 @@ export function placeOrder(customer, { now = () => new Date().toISOString(), cre
   return { ok: true, order };
 }
 
-export function updateOrderStatus(orderId, status) {
+export function updateOrderStatus(orderId, status, { paymentReceived = false } = {}) {
   const orders = getOrders();
   const order = orders.find((item) => String(item.id) === String(orderId));
   if (!order || !transitions[order.status]?.includes(status) || status === 'cancelled') return { ok: false, error: 'Trạng thái đơn hàng không hợp lệ.' };
-  const next = orders.map((item) => item.id === order.id ? { ...item, status } : item);
+  if (paymentReceived && (order.paymentMethod !== 'sepay' || order.status !== 'pending' || status !== 'confirmed' || order.paymentStatus === 'paid')) return { ok: false, error: 'Không thể xác nhận thanh toán cho đơn hàng này.' };
+  if (order.paymentMethod === 'sepay' && status === 'confirmed' && order.paymentStatus !== 'paid' && !paymentReceived) return { ok: false, error: 'Vui lòng kiểm tra và xác nhận đã nhận đủ tiền chuyển khoản.' };
+  // TODO(server): xác nhận tiền phải đến từ webhook đã xác thực; bản local chỉ ghi nhận xác nhận thủ công của admin.
+  const payment = paymentReceived ? { paymentStatus: 'paid', paymentConfirmedAt: new Date().toISOString(), paymentConfirmationMethod: 'manual' } : {};
+  const next = orders.map((item) => item.id === order.id ? { ...item, status, ...payment } : item);
   if (!setJSON(ORDER_STORAGE_KEY, next)) return { ok: false, error: 'Không thể lưu trạng thái đơn hàng.' };
   emit(ORDER_EVENT, next);
   return { ok: true, order: next.find((item) => item.id === order.id) };

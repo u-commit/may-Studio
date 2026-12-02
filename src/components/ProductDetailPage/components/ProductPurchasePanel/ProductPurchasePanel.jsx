@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import useProductPurchase from '../../hooks/useProductPurchase.js';
 import Button from '@components/Button/Button';
 import { getColorHex } from '@/apis/productVariantsService';
 import styles from './styles.module.scss';
@@ -25,11 +24,8 @@ const {
   summary,
   variantLabel,
 } = styles;
-
 function ProductPurchasePanel({ product, details }) {
-  const navigate = useNavigate();
   const {
-    activeVariants,
     allVariants,
     availableColors,
     currentColor,
@@ -41,25 +37,24 @@ function ProductPurchasePanel({ product, details }) {
     regularPrice,
     stock,
     formatPrice,
-    addToCart,
-  } = details;
-  const [quantity, setQuantity] = useState(1);
-  const description = product.description?.trim();
-  const requiresVariant = activeVariants.length > 0;
-  const canAddToCart =
-    stock > 0 && (!requiresVariant || Boolean(selectedVariant));
-
-  function addSelectedQuantity() {
-    if (canAddToCart) addToCart(Math.min(quantity, stock));
-  }
-  function checkoutNow() {
-    if (canAddToCart && addToCart(Math.min(quantity, stock))) navigate('/checkout');
-  }
-
+    quantity,
+    setQuantity,
+    description,
+    requiresVariant,
+    canAddToCart,
+    addSelectedQuantity,
+    checkoutNow,
+  } = useProductPurchase({
+    product,
+    details,
+  });
   return (
     <section className={container}>
       <h1 className={productName}>{product.name}</h1>
-      <p className={productPrice}>{regularPrice > displayPrice && <del>{formatPrice(regularPrice)} </del>}{formatPrice(displayPrice)}</p>
+      <p className={productPrice}>
+        {regularPrice > displayPrice && <del>{formatPrice(regularPrice)} </del>}
+        {formatPrice(displayPrice)}
+      </p>
       <div className={summary}>
         {description ? (
           <p>{description}</p>
@@ -87,7 +82,14 @@ function ProductPurchasePanel({ product, details }) {
                   style={{
                     '--product-color':
                       variant.color.hex || getColorHex(colorName),
-                    opacity: allVariants.some((item) => item.color?.name === colorName && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45,
+                    opacity: allVariants.some(
+                      (item) =>
+                        item.color?.name === colorName &&
+                        (item.isActive ?? item.status === 'active') &&
+                        Number(item.stock) > 0
+                    )
+                      ? 1
+                      : 0.45,
                   }}
                   onClick={() => chooseColor(colorName)}
                   aria-label={colorName}
@@ -115,7 +117,16 @@ function ProductPurchasePanel({ product, details }) {
                 className={`${sizeOption} ${selectedVariant?.size === size ? selectedOption : ''}`}
                 onClick={() => chooseSize(size)}
                 aria-pressed={selectedVariant?.size === size}
-                style={{ opacity: allVariants.some((item) => item.size === size && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45 }}
+                style={{
+                  opacity: allVariants.some(
+                    (item) =>
+                      item.size === size &&
+                      (item.isActive ?? item.status === 'active') &&
+                      Number(item.stock) > 0
+                  )
+                    ? 1
+                    : 0.45,
+                }}
               >
                 {size}
               </button>
@@ -142,7 +153,9 @@ function ProductPurchasePanel({ product, details }) {
           >
             −
           </button>
-          <span className={quantityValue}>{Math.min(quantity, Math.max(stock, 1))}</span>
+          <span className={quantityValue}>
+            {Math.min(quantity, Math.max(stock, 1))}
+          </span>
           <button
             type='button'
             onClick={() => setQuantity((value) => Math.min(stock, value + 1))}
@@ -173,5 +186,4 @@ function ProductPurchasePanel({ product, details }) {
     </section>
   );
 }
-
 export default ProductPurchasePanel;

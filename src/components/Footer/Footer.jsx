@@ -12,7 +12,7 @@ function MyFooter() {
       </div>
       <div className={boxNav}>
         {dataMenu.map((item) => (
-          <div>{item.content}</div>
+          <div key={item.content}>{item.content}</div>
         ))}
       </div>
       <div>

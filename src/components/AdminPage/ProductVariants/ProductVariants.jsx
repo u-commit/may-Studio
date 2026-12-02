@@ -15,7 +15,44 @@ import VariantBatchAddModal from './VariantBatchAddModal/VariantBatchAddModal';
 import VariantDeleteModal from './VariantDeleteModal/VariantDeleteModal';
 import useProductVariantEditor from './hooks/useProductVariantEditor';
 import styles from './styles.module.scss';
-const { actionsCol, activeCol, addButton, cellError, colorCol, colorValue, dialog, emptyState, filters, footer, header, headingCopy, imageCol, notice, page, priceCol, productHeading, productImage, readOnlyValue, rowActions, saleCol, searchBox, sizeCol, skuCol, skuValue, statusActive, statusBadge, statusInactive, stockCol, table, tableViewport, toolbar, variantImage, visuallyHidden } = styles;
+
+const { saveError: saveErrorClass } = styles;
+const {
+  actionsCol,
+  activeCol,
+  addButton,
+  cellError,
+  colorCol,
+  colorValue,
+  dialog,
+  emptyState,
+  filters,
+  footer,
+  header,
+  headingCopy,
+  imageCol,
+  notice,
+  page,
+  priceCol,
+  productHeading,
+  productImage,
+  readOnlyValue,
+  rowActions,
+  saleCol,
+  searchBox,
+  sizeCol,
+  skuCol,
+  skuValue,
+  statusActive,
+  statusBadge,
+  statusInactive,
+  stockCol,
+  table,
+  tableViewport,
+  toolbar,
+  variantImage,
+  visuallyHidden,
+} = styles;
 
 function formatNumber(value) {
   if (value === '' || value == null) return '';
@@ -129,10 +166,7 @@ function ProductVariants({
                 placeholder='Tìm theo SKU, màu, cỡ…'
               />
             </label>
-            <div
-              className={filters}
-              aria-label='Lọc trạng thái biến thể'
-            >
+            <div className={filters} aria-label='Lọc trạng thái biến thể'>
               {[
                 ['all', 'Tất cả'],
                 ['active', 'Đang bán'],
@@ -176,7 +210,11 @@ function ProductVariants({
               />
             </div>
           )}
-          {saveError && <p className={styles.saveError} role='alert'>{saveError}</p>}
+          {saveError && (
+            <p className={saveErrorClass} role='alert'>
+              {saveError}
+            </p>
+          )}
 
           <div className={tableViewport}>
             <table className={table}>
@@ -353,7 +391,7 @@ function ProductVariants({
           </div>
 
           {saveError && (
-            <p className={styles.saveError} role='alert'>
+            <p className={saveErrorClass} role='alert'>
               {saveError}
             </p>
           )}

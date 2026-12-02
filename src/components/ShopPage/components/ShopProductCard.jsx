@@ -5,6 +5,8 @@ import { CiHeart } from 'react-icons/ci';
 import { TfiReload } from 'react-icons/tfi';
 import useShopProductCard from '../hooks/useShopProductCard';
 import styles from './styles.module.scss';
+
+const { variantRow: variantRowClass, colorDot: colorDotClass } = styles;
 const {
   addToCartButton,
   imageActions,
@@ -75,28 +77,60 @@ function ShopProductCard({ product, variants, listView }) {
         </div>
       </div>
       <div className={productInfo}>
-        <div className={styles.variantRow}>
-        {availableColors.length > 0 && <div className={sizeOptions} aria-label='Màu sắc'>{availableColors.map((variant) => {
-          const name = variant.color?.name ?? variant.color;
-          const colorStock = allVariants.some((item) => (item.isActive ?? item.status === 'active') && (item.color?.name ?? item.color) === name && Number(item.stock) > 0);
-          return <button key={name} type='button' className={styles.colorDot} onClick={() => chooseColor(name)} title={name} aria-label={name} aria-pressed={selectedVariant?.color?.name === name} style={{ opacity: colorStock ? 1 : 0.45, backgroundColor: variant.color?.hex || getColorHex(name) }} />;
-        })}</div>}
-        {sizes.length > 0 && (
-          <div className={sizeOptions} aria-label='Kích cỡ'>
-            {sizes.map((size) => (
-              <button
-                key={size}
-                type='button'
-                className={`${sizeChip} ${selectedVariant?.size === size ? selectedSize : ''}`}
-                aria-pressed={selectedVariant?.size === size}
-                onClick={() => chooseSize(size)}
-                style={{ opacity: allVariants.some((item) => item.size === size && (item.isActive ?? item.status === 'active') && Number(item.stock) > 0) ? 1 : 0.45 }}
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className={variantRowClass}>
+          {availableColors.length > 0 && (
+            <div className={sizeOptions} aria-label='Màu sắc'>
+              {availableColors.map((variant) => {
+                const name = variant.color?.name ?? variant.color;
+                const colorStock = allVariants.some(
+                  (item) =>
+                    (item.isActive ?? item.status === 'active') &&
+                    (item.color?.name ?? item.color) === name &&
+                    Number(item.stock) > 0
+                );
+                return (
+                  <button
+                    key={name}
+                    type='button'
+                    className={colorDotClass}
+                    onClick={() => chooseColor(name)}
+                    title={name}
+                    aria-label={name}
+                    aria-pressed={selectedVariant?.color?.name === name}
+                    style={{
+                      opacity: colorStock ? 1 : 0.45,
+                      backgroundColor: variant.color?.hex || getColorHex(name),
+                    }}
+                  />
+                );
+              })}
+            </div>
+          )}
+          {sizes.length > 0 && (
+            <div className={sizeOptions} aria-label='Kích cỡ'>
+              {sizes.map((size) => (
+                <button
+                  key={size}
+                  type='button'
+                  className={`${sizeChip} ${selectedVariant?.size === size ? selectedSize : ''}`}
+                  aria-pressed={selectedVariant?.size === size}
+                  onClick={() => chooseSize(size)}
+                  style={{
+                    opacity: allVariants.some(
+                      (item) =>
+                        item.size === size &&
+                        (item.isActive ?? item.status === 'active') &&
+                        Number(item.stock) > 0
+                    )
+                      ? 1
+                      : 0.45,
+                  }}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <h2 className={productName}>
           <Link
@@ -108,7 +142,9 @@ function ShopProductCard({ product, variants, listView }) {
         </h2>
         {manufacturer && <p className={manufacturerClass}>{manufacturer}</p>}
         <div className={priceLine}>
-          <span className={price}>{stock > 0 ? formatPrice(displayPrice) : 'Hết hàng'}</span>
+          <span className={price}>
+            {stock > 0 ? formatPrice(displayPrice) : 'Hết hàng'}
+          </span>
         </div>
         <Button
           content={stock <= 0 ? 'Hết Hàng' : 'Thêm Giỏ Hàng'}

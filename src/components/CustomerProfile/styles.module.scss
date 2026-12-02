@@ -86,3 +86,41 @@
     .customer-info__content .profile-tab__field small { grid-column: 2; }
   }
 }
+
+:global {
+  .customer-info__payment-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid #ddd;
+    color: #333;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .customer-info__payment-status {
+    padding: 5px 9px;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+  }
+
+  .customer-info__payment-status--paid {
+    background: #000;
+    color: #fff;
+  }
+
+  .customer-info__payment-state a {
+    color: #333;
+    text-underline-offset: 3px;
+  }
+}
+
+:global {
+  .customer-info__order-items > div:not(:has(img)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

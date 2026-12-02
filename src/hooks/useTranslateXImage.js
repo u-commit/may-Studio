@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import useScrollHandling from '@/hoocks/useScrollHanding';
+import useScrollHandling from './useScrollHandling';
 
 const useTranslateXImage = () => {
-  const { scrollPosition, scrollDriction: scrollDirection } = useScrollHandling();
+  const { scrollPosition, scrollDirection } = useScrollHandling();
   const sectionRef = useRef(null);
   const [translateXPosition, setTranslateXPosition] = useState(80);
 

@@ -1,21 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import useSearchOverlay from '../hooks/useSearchOverlay.js';
 import { createPortal } from 'react-dom';
 import { FiSearch, FiX } from 'react-icons/fi';
 import styles from './styles.module.scss';
-import { getProductVariants } from '../../../apis/productVariantsService.js';
-import { getSellingInfo } from '../../../utils/sellingInfo.js';
-
-function getCategoryName(product) {
-  const value = product.category ?? product.categoryName ?? product.type;
-  if (typeof value === 'string') return value;
-  return value?.name ?? value?.title ?? '';
-}
-
-function getProductImage(product) {
-  const image = product.images?.[0] ?? product.imageUrl ?? product.image;
-  return typeof image === 'string' ? image : (image?.url ?? image?.src ?? '');
-}
-
 function SearchOverlay({
   open,
   products,
@@ -25,9 +11,26 @@ function SearchOverlay({
   onClose,
   onSearch,
 }) {
-  const [query, setQuery] = useState(currentSearch);
-  const [category, setCategory] = useState(currentCategory);
-  const [showAllCategories, setShowAllCategories] = useState(false);
+  const {
+    query,
+    setQuery,
+    category,
+    setCategory,
+    showAllCategories,
+    setShowAllCategories,
+    categoryCards,
+    submit,
+    searchTrending,
+    visibleCategories,
+  } = useSearchOverlay({
+    open,
+    products,
+    categories,
+    currentSearch,
+    currentCategory,
+    onClose,
+    onSearch,
+  });
   const {
     overlay,
     closeButton,
@@ -40,62 +43,7 @@ function SearchOverlay({
     categoryImage,
     viewAllButton,
   } = styles;
-  useEffect(() => {
-    if (!open) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, onClose]);
-
-  const categoryCards = useMemo(() => {
-    const variants = getProductVariants(products);
-    const variantsById = new Map();
-    variants.forEach((variant) => variantsById.set(String(variant.productId), [...(variantsById.get(String(variant.productId)) ?? []), variant]));
-    const sellableProducts = products.filter((product) => product.status !== 'draft' && getSellingInfo(variantsById.get(String(product.id))).inStock);
-    const items = [
-      {
-        name: 'Tất cả',
-        value: 'all',
-        count: sellableProducts.length,
-        image: getProductImage(sellableProducts[0] ?? {}),
-      },
-    ];
-    categories.forEach((name) => {
-      const categoryProducts = sellableProducts.filter(
-        (product) => getCategoryName(product) === name
-      );
-      items.push({
-        name,
-        value: name,
-        count: categoryProducts.length,
-        image: getProductImage(categoryProducts[0] ?? {}),
-      });
-    });
-    return items;
-  }, [categories, products]);
-
   if (!open) return null;
-
-  function submit(event) {
-    event.preventDefault();
-    onSearch(query, category);
-  }
-
-  function searchTrending(term) {
-    onSearch(term, category);
-  }
-
-  const visibleCategories = showAllCategories
-    ? categoryCards
-    : categoryCards.slice(0, 3);
-
   return createPortal(
     <div
       className={overlay}
@@ -189,5 +137,4 @@ function SearchOverlay({
     document.body
   );
 }
-
 export default SearchOverlay;

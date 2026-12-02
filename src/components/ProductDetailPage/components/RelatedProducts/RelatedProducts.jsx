@@ -1,35 +1,26 @@
-import { useMemo, useRef } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import ShopProductCard from '@components/ShopPage/components/ShopProductCard';
-import { getShopCategoryName, getShopProductId } from '@components/ShopPage/hooks/shopHelpers';
+import { getShopProductId } from '@components/ShopPage/hooks/shopHelpers';
+import useRelatedProducts from '../../hooks/useRelatedProducts';
 import styles from './styles.module.scss';
-const { container, relatedHeading, relatedViewport, relatedTrack, relatedCard, relatedArrow, relatedPrevious, relatedNext } = styles;
+const {
+  container,
+  relatedHeading,
+  relatedViewport,
+  relatedTrack,
+  relatedCard,
+  relatedArrow,
+  relatedPrevious,
+  relatedNext,
+} = styles;
 
 function RelatedProducts({ product, products, variantsByProductId }) {
-  const trackRef = useRef(null);
-  const relatedProducts = useMemo(() => {
-    const currentId = getShopProductId(product);
-    const others = products.filter((item) => getShopProductId(item) !== currentId);
-    const currentCategory = getShopCategoryName(product);
-    const sameCategory = currentCategory
-      ? others.filter((item) => getShopCategoryName(item) === currentCategory)
-      : [];
-    const remaining = others.filter(
-      (item) => !sameCategory.some((related) => getShopProductId(related) === getShopProductId(item))
-    );
-    return [...sameCategory, ...remaining].slice(0, 8);
-  }, [product, products]);
+  const { trackRef, relatedProducts, scroll } = useRelatedProducts(
+    product,
+    products
+  );
 
   if (relatedProducts.length === 0) return null;
-
-  function scroll(direction) {
-    const track = trackRef.current;
-    if (!track) return;
-    track.scrollBy({
-      left: direction * track.clientWidth,
-      behavior: 'smooth',
-    });
-  }
 
   return (
     <section className={container} aria-labelledby='related-products-title'>
@@ -49,7 +40,7 @@ function RelatedProducts({ product, products, variantsByProductId }) {
         )}
         <div className={relatedTrack} ref={trackRef}>
           {relatedProducts.map((item) => (
-            <div className={relatedCard} key={item.id}>
+            <div className={relatedCard} key={getShopProductId(item)}>
               <ShopProductCard
                 product={item}
                 variants={variantsByProductId.get(getShopProductId(item)) ?? []}

@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import useAdminPage from './hooks/useAdminPage.js';
 import AdminSidebar from './AdminSidebar/AdminSidebar';
 import CatalogManager from './CatalogManager/CatalogManager';
 import CustomerList from './CustomerList/CustomerList';
-import useAdminData from './hooks/useAdminData';
-import useAdminCustomers from './hooks/useAdminCustomers';
-import useProductForm from './hooks/useProductForm';
 import AdminHeader from './AdminHeader/AdminHeader';
 import styles from './styles.module.scss';
 const { apiNotice, secondaryButton } = styles;
@@ -12,30 +9,26 @@ import PageHeading from './PageHeading/PageHeading';
 import OverviewDashboard from './OverviewDashboard/OverviewDashboard';
 import ProductsSection from './ProductsSection/ProductsSection';
 import ProductVariants from './ProductVariants/ProductVariants';
-import useVariantCatalog from './ProductVariants/hooks/useVariantCatalog';
-
+import OrdersSection from './OrdersSection/OrdersSection';
 function AdminPage() {
-  const [page, setPage] = useState('overview');
-  const [variantProduct, setVariantProduct] = useState(null);
-
   const {
+    page,
+    setPage,
+    variantProduct,
+    setVariantProduct,
     products,
     productsLoading,
     productsError,
     reloadProducts,
     catalog,
-    saveProduct,
     deleteProduct,
     addCatalogItem,
     renameCatalogItem,
     deleteCatalogItem,
     saveManufacturerDetails,
-  } = useAdminData();
-
-  const { customers, toggleCustomer } = useAdminCustomers();
-  const variantCatalog = useVariantCatalog(products, productsLoading);
-
-  const {
+    customers,
+    toggleCustomer,
+    variantCatalog,
     form,
     editingId,
     formOpen,
@@ -47,25 +40,10 @@ function AdminPage() {
     removeProductImage,
     imageUploading,
     imageError,
-    saveProduct: handleSaveProduct,
-  } = useProductForm({
-    catalog,
-    onSaveProduct: (product, options) => {
-      saveProduct(product, options);
-      if (options.isNew) setVariantProduct(product);
-    },
-    setPage,
-  });
-
-  const pageTitle = {
-    overview: 'Tổng quan',
-    products: 'Sản phẩm',
-    catalog: 'Danh mục',
-    customers: 'Quản lý tài khoản',
-  }[page];
-
+    handleSaveProduct,
+    pageTitle,
+  } = useAdminPage();
   const { adminShell, mainContent, pageContent } = styles;
-
   return (
     <div className={adminShell}>
       <AdminSidebar activePage={page} onNavigate={setPage} />
@@ -158,6 +136,7 @@ function AdminPage() {
               onSaveManufacturerDetails={saveManufacturerDetails}
             />
           )}
+          {page === 'orders' && <OrdersSection />}
           {page === 'customers' && (
             <CustomerList customers={customers} onToggle={toggleCustomer} />
           )}

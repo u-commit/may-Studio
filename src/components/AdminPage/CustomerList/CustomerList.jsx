@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import useCustomerList from '../hooks/useCustomerList.js';
 import { FiSearch, FiSlash, FiUnlock } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
 import InputCommon from '@components/InputCommon/InputCommon';
 import styles from './styles.module.scss';
-
 function CustomerList({ customers, onToggle }) {
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const { search, setSearch, statusFilter, setStatusFilter, visibleCustomers } =
+    useCustomerList({
+      customers,
+    });
   const {
     customerList,
     cardHeading,
@@ -25,21 +26,6 @@ function CustomerList({ customers, onToggle }) {
     customerAvatar,
     emptyState,
   } = styles;
-
-  const visibleCustomers = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase('vi');
-
-    return customers.filter((customer) => {
-      const localPhone = String(customer.phone || '').replace(/^\+84/, '0');
-      const text = [customer.name, customer.displayName, customer.email, customer.phone, localPhone, customer.id]
-        .join(' ').toLocaleLowerCase('vi');
-      const matchesStatus =
-        statusFilter === 'all' ||
-        (statusFilter === 'active' ? customer.active : !customer.active);
-      return (!query || text.includes(query)) && matchesStatus;
-    });
-  }, [customers, search, statusFilter]);
-
   return (
     <section className={customerList}>
       <div className={cardHeading}>
@@ -91,11 +77,23 @@ function CustomerList({ customers, onToggle }) {
                 <td>
                   <div className={customerIdentity}>
                     <span className={customerAvatar}>
-                      {customer.avatarUrl ? <img src={customer.avatarUrl} alt="" /> : <span aria-hidden="true">{customer.name?.trim().charAt(0)?.toLocaleUpperCase('vi') || '?'}</span>}
+                      {customer.avatarUrl ? (
+                        <img src={customer.avatarUrl} alt='' />
+                      ) : (
+                        <span aria-hidden='true'>
+                          {customer.name
+                            ?.trim()
+                            .charAt(0)
+                            ?.toLocaleUpperCase('vi') || '?'}
+                        </span>
+                      )}
                     </span>
                     <div>
                       <strong>{customer.name}</strong>
-                      {customer.displayName && customer.displayName !== customer.name && <small>{customer.displayName}</small>}
+                      {customer.displayName &&
+                        customer.displayName !== customer.name && (
+                          <small>{customer.displayName}</small>
+                        )}
                       {customer.email && <small>{customer.email}</small>}
                     </div>
                   </div>
@@ -143,5 +141,4 @@ function CustomerList({ customers, onToggle }) {
     </section>
   );
 }
-
 export default CustomerList;

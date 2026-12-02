@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
-import { getOrders, ORDER_EVENT } from '../../../utils/orderStore.js';
+import useOrders from '@/hooks/useOrders';
 import styles from './styles.module.scss';
-function OverviewDashboard({ products, customers, variantSummaries = new Map(), onAddProduct }) {
-  const [orders, setOrders] = useState(getOrders);
-  useEffect(() => {
-    const refresh = (event) => setOrders(Array.isArray(event.detail) ? event.detail : getOrders());
-    window.addEventListener(ORDER_EVENT, refresh);
-    return () => window.removeEventListener(ORDER_EVENT, refresh);
-  }, []);
+function OverviewDashboard({
+  products,
+  customers,
+  variantSummaries = new Map(),
+  onAddProduct,
+}) {
+  const { orders } = useOrders();
   const productCount = products.length;
   const activeCustomers = customers.filter(
     (customer) => customer.active
@@ -34,7 +33,8 @@ function OverviewDashboard({ products, customers, variantSummaries = new Map(), 
             {
               products.filter(
                 (product) =>
-                  (variantSummaries.get(String(product.id))?.stock ?? 0) > 0 && (variantSummaries.get(String(product.id))?.stock ?? 0) < 5
+                  (variantSummaries.get(String(product.id))?.stock ?? 0) > 0 &&
+                  (variantSummaries.get(String(product.id))?.stock ?? 0) < 5
               ).length
             }
           </strong>
@@ -44,7 +44,8 @@ function OverviewDashboard({ products, customers, variantSummaries = new Map(), 
         <div className={metricCard}>
           <span>Tổng doanh thu</span>
           <strong>
-            {orders.filter((order) => order.status === 'done')
+            {orders
+              .filter((order) => order.status === 'done')
               .reduce((sum, order) => sum + Number(order.total || 0), 0)
               .toLocaleString('vi-VN')}{' '}
             ₫

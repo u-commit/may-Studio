@@ -10,6 +10,7 @@ function Info() {
         {dataInfo.map((item) => {
           return (
             <InfoCart
+              key={item.title}
               content={item.title}
               description={item.description}
               src={item.src}

@@ -6,11 +6,13 @@
   display: flex;
   background: #f7f9f6;
   color: $ink;
+  font-weight: 500;
 
   *,
   *::before,
   *::after {
     box-sizing: border-box;
+    font-weight: 500;
   }
 
   button,

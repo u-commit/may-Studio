@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import useProductReviews from '../../hooks/useProductReviews.js';
 import { FiStar } from 'react-icons/fi';
 import Button from '@components/Button/Button';
 import styles from './styles.module.scss';
-import { getJSON, setJSON } from '@/utils/storage';
 const {
   container,
   reviewHeading,
@@ -18,47 +17,10 @@ const {
   reviewField,
   reviewSubmit,
 } = styles;
-
-function getStorageKey(productId) {
-  return `may-studio-product-reviews-${productId}`;
-}
-
-function readReviews(productId) {
-  try {
-    const saved = getJSON(getStorageKey(productId), []);
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
 function ProductReviews({ productId, productName }) {
-  const [reviews, setReviews] = useState(() => readReviews(productId));
-  const [rating, setRating] = useState(0);
-
-  function submitReview(event) {
-    event.preventDefault();
-    if (!rating) return;
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const review = {
-      id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`,
-      rating,
-      content: String(formData.get('review') ?? '').trim(),
-      name: String(formData.get('name') ?? '').trim(),
-      createdAt: new Date().toISOString(),
-    };
-    const nextReviews = [review, ...reviews];
-    setReviews(nextReviews);
-    try {
-      setJSON(getStorageKey(productId), nextReviews);
-    } catch {
-      // Keep the submitted review visible for this page session if storage is unavailable.
-    }
-    form.reset();
-    setRating(0);
-  }
-
+  const { reviews, rating, setRating, submitReview } = useProductReviews({
+    productId,
+  });
   return (
     <section className={container} aria-labelledby='product-reviews-title'>
       <h2 id='product-reviews-title' className={reviewHeading}>
@@ -71,14 +33,23 @@ function ProductReviews({ productId, productName }) {
         <div className={reviewList}>
           {reviews.map((review) => (
             <article className={reviewItem} key={review.id}>
-              <div className={reviewStars} aria-label={`${review.rating} trên 5 sao`}>
-                {Array.from({ length: review.rating }, (_, index) => (
-                  <FiStar key={index} aria-hidden='true' />
-                ))}
+              <div
+                className={reviewStars}
+                aria-label={`${review.rating} trên 5 sao`}
+              >
+                {Array.from(
+                  {
+                    length: review.rating,
+                  },
+                  (_, index) => (
+                    <FiStar key={index} aria-hidden='true' />
+                  )
+                )}
               </div>
               <p>{review.content}</p>
               <span>
-                {review.name} · {new Date(review.createdAt).toLocaleDateString('vi-VN')}
+                {review.name} ·{' '}
+                {new Date(review.createdAt).toLocaleDateString('vi-VN')}
               </span>
             </article>
           ))}
@@ -88,12 +59,22 @@ function ProductReviews({ productId, productName }) {
       <h3 className={reviewIntro}>
         HÃY LÀ NGƯỜI ĐẦU TIÊN ĐÁNH GIÁ “{productName}”
       </h3>
-      <p>Email của bạn sẽ không được công khai. Các trường bắt buộc được đánh dấu *.</p>
+      <p>
+        Email của bạn sẽ không được công khai. Các trường bắt buộc được đánh dấu
+        *.
+      </p>
 
       <form className={reviewForm} onSubmit={submitReview}>
         <fieldset className={ratingField}>
-          <legend>Đánh giá của bạn <span>*</span></legend>
-          <div className={ratingStars} role='radiogroup' aria-label='Chọn số sao' aria-required='true'>
+          <legend>
+            Đánh giá của bạn <span>*</span>
+          </legend>
+          <div
+            className={ratingStars}
+            role='radiogroup'
+            aria-label='Chọn số sao'
+            aria-required='true'
+          >
             {[1, 2, 3, 4, 5].map((value) => (
               <button
                 key={value}
@@ -133,5 +114,4 @@ function ProductReviews({ productId, productName }) {
     </section>
   );
 }
-
 export default ProductReviews;

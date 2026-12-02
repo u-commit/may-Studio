@@ -1,23 +1,25 @@
-import { useState } from 'react';
+import useVariantEditForm from '../hooks/useVariantEditForm.js';
 import { FiPlus, FiX } from 'react-icons/fi';
 import Button from '@components/Button/Button.jsx';
-import { validateVariants } from '../../../../utils/variantValidation';
 import Modal from '../Modal/Modal';
 import styles from './styles.module.scss';
-const { actions, addImage, dialog, field, fieldGrid, form, header, imageError: imageErrorClass, imageGrid, imageItem, imageSection, primaryLabel, removeImage, switch: switchClass, switchField } = styles;
-
-const MAX_IMAGE_COUNT = 4;
-const MAX_IMAGE_BYTES = 512 * 1024;
-
-function readImage(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Không đọc được ảnh đã chọn.'));
-    reader.readAsDataURL(file);
-  });
-}
-
+const {
+  actions,
+  addImage,
+  dialog,
+  field,
+  fieldGrid,
+  form,
+  header,
+  imageError: imageErrorClass,
+  imageGrid,
+  imageItem,
+  imageSection,
+  primaryLabel,
+  removeImage,
+  switch: switchClass,
+  switchField,
+} = styles;
 function VariantEditModal({
   variant,
   existingVariants,
@@ -27,81 +29,21 @@ function VariantEditModal({
   onClose,
   onSave,
 }) {
-  const [draft, setDraft] = useState(() => ({
-    ...variant,
-    color: { ...(variant.color ?? {}) },
-    images: [...(variant.images ?? (variant.image ? [variant.image] : []))],
-  }));
-  const [errors, setErrors] = useState({});
-  const [imageError, setImageError] = useState('');
-  const [readingImages, setReadingImages] = useState(false);
-
-  function update(field, value) {
-    setDraft((current) => ({
-      ...current,
-      ...(field === 'color'
-        ? { color: { ...current.color, name: value } }
-        : { [field]: value }),
-    }));
-  }
-
-  async function addImages(event) {
-    const files = [...(event.target.files ?? [])];
-    event.target.value = '';
-    setImageError('');
-    const invalidType = files.some((file) => !file.type.startsWith('image/'));
-    const tooLarge = files.some((file) => file.size > MAX_IMAGE_BYTES);
-    if (invalidType) {
-      setImageError('Chỉ chọn tệp hình ảnh.');
-      return;
-    }
-    if (tooLarge) {
-      setImageError('Mỗi ảnh không được vượt quá 512 KB.');
-      return;
-    }
-    if (draft.images.length + files.length > MAX_IMAGE_COUNT) {
-      setImageError(`Mỗi biến thể được thêm tối đa ${MAX_IMAGE_COUNT} ảnh.`);
-      return;
-    }
-    setReadingImages(true);
-    try {
-      const images = await Promise.all(files.map(readImage));
-      setDraft((current) => ({
-        ...current,
-        images: [...current.images, ...images],
-      }));
-    } catch (error) {
-      setImageError(error.message);
-    } finally {
-      setReadingImages(false);
-    }
-  }
-
-  function save(event) {
-    event.preventDefault();
-    const nextDraft = {
-      ...draft,
-      price: draft.price === '' ? '' : Number(draft.price),
-      salePrice:
-        draft.salePrice === '' || draft.salePrice == null
-          ? null
-          : Number(draft.salePrice),
-      stock: draft.stock === '' ? '' : Number(draft.stock),
-      isActive: Boolean(draft.isActive),
-      status: draft.isActive ? 'active' : 'inactive',
-      image: draft.images[0] ?? '',
-    };
-    const nextErrors = validateVariants(
-      [nextDraft],
-      existingVariants,
-      productId
-    );
-    const rowErrors = nextErrors[nextDraft.id] ?? {};
-    setErrors(rowErrors);
-    if (Object.keys(rowErrors).length) return;
-    onSave(nextDraft);
-  }
-
+  const {
+    draft,
+    setDraft,
+    errors,
+    imageError,
+    readingImages,
+    update,
+    addImages,
+    save,
+  } = useVariantEditForm({
+    variant,
+    existingVariants,
+    productId,
+    onSave,
+  });
   return (
     <Modal
       titleId='variant-edit-title'
@@ -217,10 +159,7 @@ function VariantEditModal({
           <legend>Hình ảnh biến thể</legend>
           <div className={imageGrid}>
             {draft.images.map((image, index) => (
-              <div
-                className={imageItem}
-                key={`${index}-${image.slice(0, 24)}`}
-              >
+              <div className={imageItem} key={`${index}-${image.slice(0, 24)}`}>
                 <img src={image} alt={`Ảnh biến thể ${index + 1}`} />
                 {index === 0 ? (
                   <span className={primaryLabel}>Ảnh chính</span>
@@ -233,7 +172,10 @@ function VariantEditModal({
                       setDraft((current) => {
                         const images = [...current.images];
                         images.unshift(...images.splice(index, 1));
-                        return { ...current, images };
+                        return {
+                          ...current,
+                          images,
+                        };
                       })
                     }
                     content='Đặt làm chính'
@@ -294,5 +236,4 @@ function VariantEditModal({
     </Modal>
   );
 }
-
 export default VariantEditModal;

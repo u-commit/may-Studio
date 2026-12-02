@@ -4,7 +4,6 @@ import {
   PRODUCT_VARIANTS_EVENT,
   PRODUCT_VARIANTS_STORAGE_KEY,
 } from '@/apis/productVariantsService';
-import { syncCart } from '@/utils/cartStore.js';
 
 function getProductId(product) {
   return String(product?.id ?? product?._id ?? product?.productId ?? '');
@@ -28,15 +27,14 @@ function useStorefrontVariants(products) {
             }
           : variant;
       });
-      const refresh = () => {
-        const next = enrichVariants(getProductVariants(products));
-        setVariants(next);
-        syncCart(next);
-      };
+    const refresh = () => {
+      const next = enrichVariants(getProductVariants(products));
+      setVariants(next);
+    };
     const handleVariantChange = (event) => {
       if (Array.isArray(event.detail)) {
-        setVariants(enrichVariants(event.detail));
-        syncCart(enrichVariants(event.detail));
+        const next = enrichVariants(event.detail);
+        setVariants(next);
       } else {
         refresh();
       }

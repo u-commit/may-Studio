@@ -5,6 +5,8 @@ import { useAuth } from '../../../contexts/useAuth';
 import { SideBarContext } from '../../../contexts/SideBarContext.js';
 import styles from './styles.module.scss';
 
+const { profileLink: profileLinkClass } = styles;
+
 function Account() {
   const { user, signOut } = useAuth();
   const { setIsOpen } = useContext(SideBarContext);
@@ -27,14 +29,22 @@ function Account() {
   return (
     <section className={account}>
       <div className={avatar}>
-        {user?.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <FiUser />}
+        {user?.avatarUrl ? <img src={user.avatarUrl} alt='' /> : <FiUser />}
       </div>
       <p className={eyebrow}>TÀI KHOẢN KHÁCH HÀNG</p>
       <h2>{name}</h2>
       {Identifier && <p className={identifier}>{Identifier}</p>}
       <span className={status}>Đang hoạt động</span>
-      {['user', 'customer'].includes(String(user?.role ?? user?.roleName).toLowerCase()) && (
-        <Link className={styles.profileLink} to="/user" onClick={() => setIsOpen(false)}>Xem thông tin khách hàng</Link>
+      {['user', 'customer'].includes(
+        String(user?.role ?? user?.roleName).toLowerCase()
+      ) && (
+        <Link
+          className={profileLinkClass}
+          to='/user'
+          onClick={() => setIsOpen(false)}
+        >
+          Xem thông tin khách hàng
+        </Link>
       )}
       <button className={signOutButton} type='button' onClick={handleSignOut}>
         <FiLogOut /> Đăng xuất

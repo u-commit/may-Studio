@@ -22,6 +22,7 @@ function AdminSidebar({ activePage, onNavigate }) {
           <button
             key={id}
             type='button'
+            aria-current={activePage === id ? 'page' : undefined}
             className={[navItem, activePage === id && navItemActive]
               .filter(Boolean)
               .join(' ')}
