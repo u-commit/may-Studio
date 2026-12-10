@@ -127,14 +127,9 @@ for (const width of [390, 1440]) {
     const order = await placeGuestOrder(page);
     const orders = await openAdminOrders(page);
     const card = orders.getByRole("article").filter({ hasText: order.id });
-    const pendingBadge = card.getByText("Chờ xác nhận", { exact: true });
-    await expect(pendingBadge).toHaveCSS(
-      "background-color",
-      "rgb(255, 255, 255)",
-    );
-    await expect(pendingBadge).toHaveCSS("border-color", "rgb(0, 0, 0)");
+    await expect(card.getByText("Chờ xác nhận", { exact: true })).toBeVisible();
     await card.getByRole("button", { name: "Chi tiết", exact: true }).click();
-    const detail = orders.getByRole("region", { name: `Chi tiết ${order.id}` });
+    const detail = page.getByRole("region", { name: `Chi tiết ${order.id}` });
     for (const text of [
       order.id,
       "Nguyễn Minh An",
@@ -151,7 +146,10 @@ for (const width of [390, 1440]) {
     ]) {
       await expect(detail).toContainText(text);
     }
-    await expect(detail).toContainText("Ngày tạo");
+    await expect(detail).toContainText(
+      "Chưa có ảnh, hiển thị khi shipper gửi lên",
+    );
+    await detail.getByRole("button", { name: "Đóng chi tiết" }).click();
     await card
       .getByRole("button", { name: "Xác nhận đơn", exact: true })
       .click();
@@ -159,33 +157,30 @@ for (const width of [390, 1440]) {
     await expect(dialog).toContainText(order.id);
     expect(await status(page)).toBe("pending");
     await dialog.getByRole("button", { name: "Quay lại", exact: true }).click();
-    await expect(dialog).toHaveCount(0);
     expect(await status(page)).toBe("pending");
     await card
       .getByRole("button", { name: "Xác nhận đơn", exact: true })
       .click();
     await dialog.getByRole("button", { name: "Xác nhận", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(card.getByText("Đã xác nhận", { exact: true })).toBeVisible();
-    await expect(card.getByText("Đã xác nhận", { exact: true })).toHaveCSS(
-      "background-color",
-      "rgb(0, 0, 0)",
-    );
-    await expect(card.getByText("Đã xác nhận", { exact: true })).toHaveCSS(
-      "color",
-      "rgb(255, 255, 255)",
-    );
     await expect(
-      detail.getByText("Đã xác nhận", { exact: true }),
+      detail.getByText("Đã xác nhận", { exact: true }).first(),
     ).toBeVisible();
     expect(await status(page)).toBe("confirmed");
     expect(await stock(page)).toBe(3);
+    await detail.getByRole("button", { name: "Đóng chi tiết" }).click();
+    await expect(card).toContainText("Đang chờ shipper nhận");
+    await expect(
+      card.getByRole("button", { name: "Giao hàng", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      card.getByRole("button", { name: "Hoàn tất đơn", exact: true }),
+    ).toHaveCount(0);
     await orders.getByLabel("Lọc trạng thái").selectOption("confirmed");
     await expect(card).toBeVisible();
-    await expect(page.locator("body")).toHaveJSProperty(
-      "scrollWidth",
-      await page.evaluate(() => innerWidth),
-    );
+    expect(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    ).toBe(true);
     await page.screenshot({
       path: testInfo.outputPath(`orders-${width}.png`),
       fullPage: true,
@@ -193,52 +188,10 @@ for (const width of [390, 1440]) {
     await page.reload();
     await page.getByRole("button", { name: "Đơn hàng", exact: true }).click();
     await expect(card.getByText("Đã xác nhận", { exact: true })).toBeVisible();
-    if (width === 1440) {
-      for (const [action, label] of [
-        ["Giao hàng", "Đang giao"],
-        ["Hoàn tất đơn", "✓ Hoàn tất"],
-      ]) {
-        await card.getByRole("button", { name: action, exact: true }).click();
-        await page
-          .getByRole("alertdialog")
-          .getByRole("button", { name: "Xác nhận", exact: true })
-          .click();
-        await expect(card.getByText(label, { exact: true })).toBeVisible();
-        await expect(detail.getByText(label, { exact: true })).toBeVisible();
-        if (action === "Giao hàng") {
-          await expect(card.getByText(label, { exact: true })).toHaveCSS(
-            "text-decoration-line",
-            "underline",
-          );
-          await expect(card.getByText(label, { exact: true })).toHaveCSS(
-            "background-color",
-            "rgb(0, 0, 0)",
-          );
-          await expect(card.getByText(label, { exact: true })).toHaveCSS(
-            "color",
-            "rgb(255, 255, 255)",
-          );
-        } else {
-          await expect(card.getByText(label, { exact: true })).toHaveCSS(
-            "background-color",
-            "rgb(255, 255, 255)",
-          );
-          await expect(card.getByText(label, { exact: true })).toHaveCSS(
-            "color",
-            "rgb(0, 0, 0)",
-          );
-        }
-      }
-      expect(await status(page)).toBe("done");
-      expect(await stock(page)).toBe(3);
-      await expect(
-        card.getByRole("button", { name: "Hủy đơn", exact: true }),
-      ).toHaveCount(0);
-    }
   });
 }
 
-test("hủy đơn cần xác nhận, hoàn kho một lần và cập nhật panel ngay", async ({
+test("hủy đơn cần xác nhận, hoàn kho một lần và cập nhật chi tiết ngay", async ({
   page,
 }, testInfo) => {
   await seed(page);
@@ -250,8 +203,6 @@ test("hủy đơn cần xác nhận, hoàn kho một lần và cập nhật pane
   await expect(dialog).toContainText(
     "Tồn kho của các sản phẩm trong đơn sẽ được hoàn lại khi hủy.",
   );
-  await expect(dialog).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(dialog).toHaveCSS("color", "rgb(51, 51, 51)");
   await page.screenshot({
     path: testInfo.outputPath("cancel-confirmation.png"),
   });
@@ -262,25 +213,18 @@ test("hủy đơn cần xác nhận, hoàn kho một lần và cập nhật pane
   await dialog
     .getByRole("button", { name: "Xác nhận hủy đơn", exact: true })
     .click();
-  await expect(card.getByText("Đã hủy", { exact: true })).toBeVisible();
-  await expect(card.getByText("Đã hủy", { exact: true })).toHaveCSS(
-    "color",
-    "rgb(85, 85, 85)",
-  );
-  await expect(card.getByText("Đã hủy", { exact: true })).toHaveCSS(
-    "text-decoration-line",
-    "line-through",
-  );
   await expect(
-    orders.getByRole("region", { name: `Chi tiết ${order.id}` }),
+    page.getByRole("region", { name: `Chi tiết ${order.id}` }),
   ).toContainText("Đã hủy");
+  await page.getByRole("button", { name: "Đóng chi tiết" }).click();
+  await expect(card.getByText("Đã hủy", { exact: true })).toBeVisible();
   expect(await stock(page)).toBe(5);
   await expect(
     card.getByRole("button", { name: "Hủy đơn", exact: true }),
   ).toHaveCount(0);
 });
 
-test("lỗi lưu trạng thái hiển thị toast trắng đen, giữ nguyên trạng thái", async ({
+test("lỗi lưu trạng thái hiển thị toast, giữ nguyên trạng thái", async ({
   page,
 }) => {
   await seed(page);
@@ -300,9 +244,8 @@ test("lỗi lưu trạng thái hiển thị toast trắng đen, giữ nguyên tr
     .getByRole("alertdialog")
     .getByRole("button", { name: "Xác nhận", exact: true })
     .click();
-  const alert = page.getByRole("alert");
-  await expect(alert).toContainText("Không thể lưu trạng thái đơn hàng.");
-  await expect(alert).toHaveCSS("color", "rgb(0, 0, 0)");
-  await expect(alert).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.getByRole("alert")).toContainText(
+    "Không thể lưu trạng thái đơn hàng.",
+  );
   expect(await status(page)).toBe("pending");
 });

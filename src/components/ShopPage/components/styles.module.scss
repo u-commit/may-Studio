@@ -29,6 +29,7 @@
   &:hover .imageActions,
   &:focus-within .imageActions {
     opacity: 1;
+    pointer-events: auto;
     transform: translateX(0);
   }
 }
@@ -43,10 +44,11 @@
   flex-direction: column;
   background: #fff;
   opacity: 0;
+  pointer-events: none;
   transform: translateX(8px);
   transition: opacity .2s ease, transform .2s ease;
 
-  button {
+  button, a {
     display: grid;
     width: 40px;
     height: 40px;
@@ -58,7 +60,7 @@
     font-size: 20px;
   }
 
-  button:hover { background: #f2f3f1; }
+  button:hover, a:hover { background: #f2f3f1; }
 }
 
 .imagePlaceholder {

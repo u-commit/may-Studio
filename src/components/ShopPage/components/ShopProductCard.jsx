@@ -26,6 +26,7 @@ const {
   sizeOptions,
 } = styles;
 function ShopProductCard({ product, variants, listView }) {
+  const productHref = `/product/${encodeURIComponent(product.id)}`;
   const {
     image,
     displayPrice,
@@ -46,7 +47,7 @@ function ShopProductCard({ product, variants, listView }) {
     <article className={`${productCard} ${listView ? listCard : ''}`}>
       <div className={productImage}>
         <Link
-          to={`/product/${encodeURIComponent(product.id)}`}
+          to={productHref}
           className={productImageLink}
           aria-label={`Xem chi tiết ${product.name}`}
         >
@@ -71,9 +72,9 @@ function ShopProductCard({ product, variants, listView }) {
           <button type='button' aria-label='So sánh'>
             <TfiReload />
           </button>
-          <button type='button' aria-label='Xem nhanh'>
+          <Link to={productHref} aria-label={`Xem nhanh ${product.name}`}>
             <LiaEyeSolid />
-          </button>
+          </Link>
         </div>
       </div>
       <div className={productInfo}>
@@ -134,7 +135,7 @@ function ShopProductCard({ product, variants, listView }) {
         </div>
         <h2 className={productName}>
           <Link
-            to={`/product/${encodeURIComponent(product.id)}`}
+            to={productHref}
             className={productNameLink}
           >
             {product.name}

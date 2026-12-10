@@ -1,0 +1,78 @@
+@use '@styles/variable.scss' as *;
+.card {
+  min-width: 0;
+  padding: $variant-space-5;
+  border: 1px solid $line;
+  border-radius: $variant-radius-lg;
+  background: $variant-surface;
+  overflow-wrap: anywhere;
+  header {
+    display: flex;
+    gap: $variant-space-2;
+    justify-content: space-between;
+    align-items: start;
+    strong {
+      font-size: 13px;
+    }
+    span {
+      border-radius: $variant-radius-pill;
+      background: $variant-assigned-soft;
+      color: $variant-assigned;
+      padding: $variant-space-1 $variant-space-2;
+      font-size: 12px;
+    }
+  }
+  h2 {
+    font-size: 20px;
+    margin-block: $variant-space-5 $variant-space-3;
+  }
+  p,
+  a {
+    display: flex;
+    gap: $variant-space-2;
+    align-items: start;
+    line-height: 1.6;
+    svg {
+      flex-shrink: 0;
+      margin-top: $variant-space-1;
+    }
+  }
+  p {
+    color: $muted;
+  }
+  a {
+    width: fit-content;
+  }
+  button {
+    min-height: 48px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: $variant-space-2;
+    border: 0;
+    border-radius: $variant-radius-md;
+    padding: $variant-space-3;
+    background: $variant-accent;
+    color: $white_color;
+    &:hover {
+      background: $variant-accent-hover;
+    }
+  }
+}
+.amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $variant-space-3;
+  border-top: 1px solid $line;
+  padding-block: $variant-space-4;
+  span {
+    color: $muted;
+    font-size: 13px;
+  }
+  strong {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,20 +1,30 @@
-@import '@styles/mixin.scss';
-@import '@styles/variable.scss';
+@use '@styles/variable.scss' as *;
 .topbar {
-  height: 60px;
+  min-height: 64px;
   display: flex;
+  gap: $variant-space-4;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid $line;
-  padding: 0 30px;
-  background: $white_color;
-  color: $muted;
-  font-size: 15px;
-  font-weight: 500;
+  padding: $variant-space-2 $variant-space-7;
+  background: $topbar;
+  color: $white_color;
+  font-size: 14px;
+  strong {
+    font-size: 16px;
+  }
+  a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    &:focus-visible {
+      outline-color: $aqua-splash;
+    }
+  }
 }
-.topbar strong {
-  color: $topbar;
-}
-.topbar a {
-  color: $topbar;
+@media (max-width: $variant-breakpoint-mobile) {
+  .topbar {
+    padding-inline: $variant-space-4;
+  }
 }

@@ -2,11 +2,13 @@
 $color-primary: theme.$variant-accent;
 $color-hover: theme.$variant-accent-hover;
 $color-text: theme.$ink;
-$color-muted: theme.$thr_color;
+$color-muted: theme.$muted;
 $color-border: theme.$line;
-$color-input: #879188;
+$color-input: theme.$muted;
 $color-surface: theme.$variant-surface;
 $color-soft: theme.$variant-background;
-$color-success: theme.$variant-accent-soft;
+$color-success: theme.$variant-success-soft;
 $color-error: theme.$variant-danger;
 $color-overlay: theme.$variant-overlay;
+$color-assigned: theme.$variant-assigned;
+$color-assigned-soft: theme.$variant-assigned-soft;

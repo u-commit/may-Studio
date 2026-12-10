@@ -2,6 +2,11 @@ import { lazy } from 'react';
 
 const routes = [
   {
+    path: '/shipper',
+    component: lazy(() => import('@components/ShipperPage/ShipperPage')),
+    role: 'shipper',
+  },
+  {
     path: '/',
     component: lazy(() => import('@components/HomePage/HomePage')),
   },
@@ -9,15 +14,25 @@ const routes = [
     path: '/shop',
     component: lazy(() => import('@components/ShopPage/ShopPage')),
   },
-  { path: '/cart', component: lazy(() => import('@components/CartPage/CartPage')) },
-  { path: '/checkout', component: lazy(() => import('@components/CheckoutPage/CheckoutPage')) },
+  {
+    path: '/cart',
+    component: lazy(() => import('@components/CartPage/CartPage')),
+  },
+  {
+    path: '/checkout',
+    component: lazy(() => import('@components/CheckoutPage/CheckoutPage')),
+  },
   {
     path: '/product/:productId',
-    component: lazy(() => import('@components/ProductDetailPage/ProductDetailPage')),
+    component: lazy(
+      () => import('@components/ProductDetailPage/ProductDetailPage')
+    ),
   },
   {
     path: '/user',
-    component: lazy(() => import('@components/CustomerProfile/CustomerProfile')),
+    component: lazy(
+      () => import('@components/CustomerProfile/CustomerProfile')
+    ),
     role: 'user',
   },
   {
@@ -26,7 +41,9 @@ const routes = [
   },
   {
     path: '/forgot-password',
-    component: lazy(() => import('@components/ForgotPasswordPage/ForgotPasswordPage')),
+    component: lazy(
+      () => import('@components/ForgotPasswordPage/ForgotPasswordPage')
+    ),
   },
   {
     path: '/blog',

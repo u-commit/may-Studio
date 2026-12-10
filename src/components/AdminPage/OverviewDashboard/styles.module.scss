@@ -1,47 +1,191 @@
-@import '@styles/mixin.scss';
-@import '@styles/variable.scss';
-
-.metricCard {
-  @include flex_box_custom(center, flex-start, 8px);
-  min-height: 124px;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid $line;
-  border-radius: 9px;
-  padding: 15px;
-  background: #fff;
-  text-align: left;
+@use '@styles/variable.scss' as *;
+.dashboard {
+  display: grid;
+  gap: $variant-space-6;
 }
 .metricGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: $variant-space-4;
 }
 .metricCard {
-  @include flex_box_custom(center, flex-start, 8px);
-  min-height: 124px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 132px;
+  min-width: 0;
   flex-direction: column;
+  gap: $variant-space-3;
   border: 1px solid $line;
-  border-radius: 9px;
-  padding: 15px;
-  background: $white_color;
+  border-radius: $variant-radius-lg;
+  padding: $variant-space-5;
+  background: $variant-surface;
   text-align: left;
+  color: $ink;
+  span {
+    color: $muted;
+    font-size: 14px;
+  }
+  strong {
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  small {
+    color: $muted;
+    font-size: 12px;
+  }
 }
 button.metricCard {
+  cursor: pointer;
+  &:hover {
+    border-color: $variant-accent;
+  }
+}
+.dispatchGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $variant-space-4;
+  .metricCard {
+    min-height: 100px;
+    background: $variant-accent-soft;
+    border-color: $variant-accent-soft;
+    strong,
+    span {
+      color: $variant-accent;
+    }
+  }
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: $variant-space-6;
+}
+.panel {
+  min-width: 0;
+  border: 1px solid $line;
+  border-radius: $variant-radius-lg;
+  padding: $variant-space-5;
+  background: $variant-surface;
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+  }
+  > header {
+    display: flex;
+    gap: $variant-space-2;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  button {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: $variant-accent;
+    cursor: pointer;
+  }
+}
+.empty {
+  color: $muted;
+  padding-block: $variant-space-6;
+  line-height: 1.6;
+}
+.chart {
   width: 100%;
-  color: $ink;
+  height: auto;
+  margin-top: $variant-space-6;
+  overflow: visible;
+  text {
+    fill: $muted;
+    font:
+      12px system-ui,
+      sans-serif;
+  }
+  .grid {
+    stroke: $line;
+  }
+  .bar {
+    fill: $aqua-splash;
+  }
 }
-.metricCard span {
-  color: $four_color;
-  font-size: 15px;
-  font-weight: 500;
+.revenueTable {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-top: $variant-space-3;
+  summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: $variant-accent;
+  }
+  table {
+    width: 100%;
+    min-width: 260px;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: $variant-space-2;
+    text-align: left;
+    border-bottom: 1px solid $line;
+    font-size: 13px;
+  }
 }
-.metricCard strong {
-  color: #324236;
-  font-weight: 500;
-  font-size: 24px;
+.recent {
+  list-style: none;
+  padding: 0;
+  margin: $variant-space-3 0 0;
+  li + li {
+    border-top: 1px solid $line;
+  }
+  button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: $variant-space-2;
+    padding: $variant-space-4 0;
+    width: 100%;
+    text-align: left;
+    color: $ink;
+  }
+  strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    margin-top: $variant-space-1;
+    color: $muted;
+  }
+  b {
+    font-weight: 600;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
 }
-.metricCard small {
-  color: $four_color;
-  font-size: 12px;
+@media (max-width: 1100px) {
+  .metricGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: $variant-breakpoint-mobile) {
+  .metricGrid,
+  .dispatchGrid {
+    gap: $variant-space-3;
+  }
+  .metricCard {
+    padding: $variant-space-4;
+    min-height: 128px;
+  }
+  .panel {
+    padding: $variant-space-4;
+  }
 }

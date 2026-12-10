@@ -1,0 +1,123 @@
+@use '@styles/variable.scss' as *;
+.page {
+  min-height: 100vh;
+  padding: $variant-space-4;
+  background: $variant-background;
+  color: $ink;
+  font-family: system-ui, sans-serif;
+  button,
+  a {
+    min-height: 44px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid $variant-accent;
+    outline-offset: 3px;
+  }
+  a {
+    color: $variant-accent;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+.header,
+.intro,
+.tabs,
+.list,
+.success {
+  max-width: 960px;
+  margin-inline: auto;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $variant-space-3;
+  a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  button {
+    border: 1px solid $line;
+    border-radius: $variant-radius-sm;
+    background: $variant-surface;
+    color: $ink;
+    padding-inline: $variant-space-3;
+  }
+}
+.intro {
+  display: flex;
+  gap: $variant-space-4;
+  align-items: center;
+  padding-block: $variant-space-6;
+  > svg {
+    width: 36px;
+    height: 36px;
+    color: $variant-accent;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+  p {
+    margin-bottom: 0;
+    color: $muted;
+  }
+}
+.tabs {
+  display: flex;
+  gap: $variant-space-2;
+  border-bottom: 1px solid $line;
+  button {
+    flex: 1;
+    border: 0;
+    border-radius: $variant-radius-md $variant-radius-md 0 0;
+    padding: $variant-space-3 $variant-space-2;
+    background: $variant-surface;
+    color: $muted;
+    &[aria-selected='true'] {
+      background: $aqua-splash;
+      color: $aqua-on;
+      font-weight: 700;
+    }
+    span {
+      margin-left: $variant-space-1;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+.list {
+  display: grid;
+  gap: $variant-space-4;
+  padding-block: $variant-space-5;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: $variant-space-7 $variant-space-3;
+  h2 {
+    font-size: 20px;
+  }
+  p {
+    color: $muted;
+  }
+  > svg {
+    width: 40px;
+    height: 40px;
+    color: $variant-accent;
+  }
+}
+.success {
+  display: flex;
+  align-items: center;
+  gap: $variant-space-2;
+  padding: $variant-space-4;
+  box-sizing: border-box;
+  background: $variant-success-soft;
+  color: $variant-success;
+  border-radius: $variant-radius-md;
+}

@@ -164,13 +164,8 @@ function ProductDetailPage() {
       <MyHeader products={products} transparent={false} />
       <MainLayout>
         <div className={container}>
-          {slow && <p>Máy chủ đang khởi động, vui lòng chờ...</p>}
-          {stale && <p>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button onClick={retry}>Tải lại</button></p>}
-          {loading ? (
-            <p>Đang tải thông tin sản phẩm...</p>
-          ) : error ? (
-            <p role='alert'>{error.message} <button onClick={retry}>Thử lại</button></p>
-          ) : product ? (
+          {slow && !product && <p>Máy chủ đang khởi động, vui lòng chờ...</p>}
+          {product ? (
             <ProductDetailContent
               key={product.id}
               product={product}
@@ -178,6 +173,10 @@ function ProductDetailPage() {
               products={products}
               variantsByProductId={variantsByProductId}
             />
+          ) : loading ? (
+            <p role='status'>Đang tải thông tin sản phẩm...</p>
+          ) : error || stale ? (
+            <p role='alert'>{error?.message || 'Chưa thể kiểm tra sản phẩm này.'} <button onClick={retry}>Thử lại</button></p>
           ) : (
             <p role='status'>Không tìm thấy sản phẩm này.</p>
           )}

@@ -176,6 +176,9 @@ for (const width of [390, 1440]) {
     ).toBeVisible();
     await expect(qr).toBeVisible();
     await page.goto(page.url() + '&paymentStatus=paid');
+    await expect(main.getByRole('heading', { name: 'Đơn hàng chờ thanh toán' })).toBeVisible();
+    await expect(qr).toBeVisible();
+    await expect.poll(() => qr.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(
       main.getByRole('heading', { name: 'Thanh toán thành công', exact: true })
     ).toHaveCount(0);

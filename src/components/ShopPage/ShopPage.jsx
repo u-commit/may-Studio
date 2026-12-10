@@ -45,7 +45,7 @@ function ShopPage() {
     visibleProducts,
     loadError,
     loading,
-    stale, slow, retry,
+    slow, retry,
     filters, setFilter,
     sizes,
     onHeaderSearch,
@@ -137,7 +137,6 @@ function ShopPage() {
             </div>
           </div>
 
-          {stale && <p className={message}>Đang hiển thị dữ liệu đã lưu, có thể chưa mới nhất <button type='button' onClick={retry}>Tải lại</button></p>}
           {loadError && (
             <p className={message} role='alert'>
               {loadError} <button type='button' onClick={retry}>Thử lại</button>

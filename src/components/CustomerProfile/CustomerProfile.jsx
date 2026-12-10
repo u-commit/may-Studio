@@ -1,4 +1,5 @@
 import useCustomerOrders from './hooks/useCustomerOrders.js';
+import OrderDeliveryDetails from '@components/OrderDeliveryDetails/OrderDeliveryDetails';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -21,6 +22,7 @@ import './styles.module.scss';
 const orderStatusLabels = {
   pending: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
+  assigned: 'Shipper đã nhận đơn',
   shipping: 'Đang giao',
   done: 'Hoàn tất',
   cancelled: 'Đã hủy',
@@ -126,6 +128,11 @@ function CustomerOrders({ user }) {
                         ? 'Xem xác nhận thanh toán'
                         : 'Xem mã QR thanh toán'}
                   </Link>
+                </div>
+              )}
+              {order.status === 'done' && (
+                <div className='customer-info__delivery'>
+                  <OrderDeliveryDetails order={order} showTimeline={false} />
                 </div>
               )}
             </article>

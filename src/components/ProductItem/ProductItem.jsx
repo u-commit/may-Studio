@@ -107,9 +107,9 @@ function ProductItem({
           <div className={boxIcon}>
             <TfiReload />
           </div>
-          <div className={boxIcon}>
+          <Link to={productHref} className={boxIcon} aria-label={`Xem nhanh ${name}`}>
             <LiaEyeSolid />
-          </div>
+          </Link>
         </div>
       </div>
       <div className={title}>

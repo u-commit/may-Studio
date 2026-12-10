@@ -17,7 +17,11 @@ import {
   normalizePhone,
 } from '../../../../utils/customerValidation';
 import { addRegisteredCustomer } from '../../../../utils/customerStore';
-import { DEMO_ADMIN_CREDENTIALS } from '../../../../config/auth';
+import {
+  DEMO_ADMIN_CREDENTIALS,
+  DEMO_SHIPPER_CREDENTIALS,
+} from '../../../../config/auth';
+import { login as demoLogin } from '../../../../apis/authService';
 import { useAuth } from '../../../../contexts/useAuth';
 import { SideBarContext } from '../../../../contexts/SideBarContext.js';
 import { ToastContext } from '../../../../contexts/ToastContext.js';
@@ -139,7 +143,10 @@ export default function useLogin() {
       try {
         if (isRegister) {
           if (
-            values.email.trim().toLowerCase() === DEMO_ADMIN_CREDENTIALS.email
+            [
+              DEMO_ADMIN_CREDENTIALS.email,
+              DEMO_SHIPPER_CREDENTIALS.email,
+            ].includes(values.email.trim().toLowerCase())
           ) {
             throw new Error(
               'Email quản trị được dành riêng, vui lòng dùng email khác để đăng ký.'
@@ -196,6 +203,16 @@ export default function useLogin() {
           return;
         }
         const normalizedEmail = values.email.trim().toLowerCase();
+        if (normalizedEmail === DEMO_SHIPPER_CREDENTIALS.email) {
+          const response = await demoLogin({
+            email: normalizedEmail,
+            password: values.password,
+          });
+          signIn(response.payload);
+          setIsOpen(false);
+          navigate('/shipper');
+          return;
+        }
         if (normalizedEmail === DEMO_ADMIN_CREDENTIALS.email) {
           if (values.password !== DEMO_ADMIN_CREDENTIALS.password) {
             throw new Error('Email hoặc mật khẩu quản trị không đúng.');

@@ -1,0 +1,77 @@
+@use '@styles/variable.scss' as *;
+.capture {
+  width: min(100%, 520px);
+  padding: $variant-space-5;
+  color: $ink;
+  background: $variant-surface;
+  border-radius: $variant-radius-lg;
+  box-sizing: border-box;
+  h2 {
+    margin-top: 0;
+    font-size: 22px;
+  }
+  p {
+    line-height: 1.5;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $variant-space-2;
+    min-height: 44px;
+    padding: $variant-space-3;
+    border: 1px solid $line;
+    border-radius: $variant-radius-md;
+    background: $variant-surface;
+    color: $ink;
+    font: inherit;
+    cursor: pointer;
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    &:focus-visible {
+      outline: 3px solid $variant-accent;
+      outline-offset: 2px;
+    }
+  }
+  button.primary {
+    background: $variant-accent;
+    color: $white_color;
+    border-color: $variant-accent;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $variant-space-2;
+    justify-content: flex-end;
+    margin-top: $variant-space-5;
+  }
+}
+.frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: $variant-accent-soft;
+  border: 1px dashed $variant-accent;
+  border-radius: $variant-radius-md;
+  margin-block: $variant-space-4;
+  overflow: hidden;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  > svg {
+    width: 48px;
+    height: 48px;
+    color: $variant-accent;
+  }
+}
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}

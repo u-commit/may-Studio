@@ -1,6 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import useAdminOrders from '../useAdminOrders';
-import { ORDER_STORAGE_KEY } from '../../../../utils/orderStore';
+import {
+  ORDER_STORAGE_KEY,
+  acceptOrderByShipper,
+  startDelivery,
+  completeDelivery,
+} from '../../../../utils/orderStore';
 import { PRODUCT_VARIANTS_STORAGE_KEY } from '../../../../apis/productVariantsService';
 
 function seedOrder() {
@@ -21,14 +26,30 @@ function seedOrder() {
   );
 }
 
-test('xác nhận, giao và hoàn tất cập nhật chi tiết và bộ lọc', () => {
+test('admin xác nhận và nhận cập nhật giao hàng từ shipper qua sự kiện', () => {
   seedOrder();
   const onError = jest.fn();
   const { result } = renderHook(() => useAdminOrders({ onError }));
-  for (const status of ['confirmed', 'shipping', 'done']) {
-    act(() => result.current.setConfirmation({ id: 'DH-1', status }));
-    expect(result.current.confirmationOrder.status).not.toBe(status);
-    act(() => result.current.confirmAction());
+  act(() =>
+    result.current.setConfirmation({ id: 'DH-1', status: 'confirmed' })
+  );
+  act(() => result.current.confirmAction());
+  const actions = [
+    () => {},
+    () => acceptOrderByShipper('DH-1', { id: 'SP-0217', name: 'Nam' }),
+    () => startDelivery('DH-1', 'SP-0217'),
+    () =>
+      completeDelivery('DH-1', 'SP-0217', {
+        image: 'data:image/png;base64,aGVsbG8=',
+      }),
+  ];
+  for (const [index, status] of [
+    'confirmed',
+    'assigned',
+    'shipping',
+    'done',
+  ].entries()) {
+    act(actions[index]);
     expect(result.current.selected.status).toBe(status);
     expect(result.current.confirmation).toBeNull();
     act(() => result.current.setFilter(status));

@@ -8,15 +8,23 @@ import {
   ORDER_STORAGE_KEY,
   placeOrder,
   updateOrderStatus,
+  acceptOrderByShipper,
+  startDelivery,
+  completeDelivery,
 } from '../orderStore';
 import { PRODUCT_VARIANTS_STORAGE_KEY } from '@/apis/productVariantsService';
 
 const customer = { name: 'Mai', phone: '0912345678', address: 'Hà Nội' };
-const statuses = ['pending', 'confirmed', 'shipping', 'done', 'cancelled'];
+const statuses = [
+  'pending',
+  'confirmed',
+  'assigned',
+  'shipping',
+  'done',
+  'cancelled',
+];
 const validTransitions = {
   pending: 'confirmed',
-  confirmed: 'shipping',
-  shipping: 'done',
 };
 
 beforeEach(() => {
@@ -52,13 +60,27 @@ describe('chuyển trạng thái đơn hàng', () => {
     const listener = jest.fn();
     window.addEventListener(ORDER_EVENT, listener);
     try {
-      for (const status of ['confirmed', 'shipping', 'done']) {
-        const result = updateOrderStatus('DH-TEST', status);
+      const actions = [
+        () => updateOrderStatus('DH-TEST', 'confirmed'),
+        () => acceptOrderByShipper('DH-TEST', { id: 'SP-0217', name: 'Nam' }),
+        () => startDelivery('DH-TEST', 'SP-0217'),
+        () =>
+          completeDelivery('DH-TEST', 'SP-0217', {
+            image: 'data:image/png;base64,aGVsbG8=',
+          }),
+      ];
+      for (const [index, status] of [
+        'confirmed',
+        'assigned',
+        'shipping',
+        'done',
+      ].entries()) {
+        const result = actions[index]();
         expect(result).toMatchObject({ ok: true, order: { status } });
         expect(getOrders()[0].status).toBe(status);
         expect(listener.mock.lastCall[0].detail[0].status).toBe(status);
       }
-      expect(listener).toHaveBeenCalledTimes(3);
+      expect(listener).toHaveBeenCalledTimes(4);
       expect(
         getJSON(PRODUCT_VARIANTS_STORAGE_KEY, []).map((item) => item.stock)
       ).toEqual([3, 5]);
@@ -99,7 +121,7 @@ describe('chuyển trạng thái đơn hàng', () => {
 });
 
 describe('hủy đơn và hoàn tồn kho', () => {
-  test.each(['pending', 'confirmed', 'shipping'])(
+  test.each(['pending', 'confirmed', 'assigned', 'shipping'])(
     'hoàn đúng tồn kho một lần khi hủy đơn %s',
     (status) => {
       setJSON(ORDER_STORAGE_KEY, [{ ...getOrders()[0], status }]);
@@ -198,7 +220,10 @@ describe('xác nhận nhận tiền SePay thủ công', () => {
     expect(
       updateOrderStatus('DH-TEST', 'confirmed', { paymentReceived: true }).ok
     ).toBe(false);
-    expect(updateOrderStatus('DH-TEST', 'shipping').ok).toBe(true);
+    expect(
+      acceptOrderByShipper('DH-TEST', { id: 'SP-0217', name: 'Nam' }).ok
+    ).toBe(true);
+    expect(startDelivery('DH-TEST', 'SP-0217').ok).toBe(true);
     expect(getOrders()[0].paymentStatus).toBe('paid');
   });
 

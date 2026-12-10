@@ -87,6 +87,7 @@ function AdminPage() {
               variantSummaries={variantCatalog.summaries}
               customers={customers}
               onAddProduct={startAddProduct}
+              onViewOrders={() => setPage('orders')}
             />
           )}
           {page === 'products' && (
