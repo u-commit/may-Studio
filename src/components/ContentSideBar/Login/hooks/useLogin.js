@@ -251,7 +251,7 @@ export default function useLogin() {
         });
         setIsOpen(false);
         toast('Đăng nhập thành công.');
-        navigate('/user');
+        navigate('/', { replace: true });
       } catch (error) {
         if (error.status && error.message) {
           formik.setStatus(error.message);

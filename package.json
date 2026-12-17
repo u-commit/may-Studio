@@ -25,6 +25,7 @@
     "react-icons": "^5.7.0",
     "react-router-dom": "^7.18.4",
     "react-toastify": "^11.1.0",
+    "write-excel-file": "^2.3.10",
     "yup": "^1.7.1"
   },
   "devDependencies": {

@@ -27,7 +27,7 @@
   width: 25px;
   height: 25px;
   border: 1px solid #c9c9c9;
-  border-radius: 50%;
+  @include radius_common(50%);
   padding: 0;
   background: var(--product-color, #eee);
   cursor: pointer;
@@ -78,9 +78,7 @@
 .purchaseAction { width: 100%; min-width: 0; margin-top: 10px; }
 
 .purchaseDivider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  @include flex_box_custom(null, center, 12px);
   margin: 4px 0;
   color: $thr_color;
   font-size: 11px;

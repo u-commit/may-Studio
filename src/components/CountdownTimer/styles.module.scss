@@ -1,8 +1,9 @@
+@use '@styles/mixin.scss' as mixin;
 @import '@styles/variable.scss';
 .box {
   background-color: white;
   padding: 10px;
-  border-radius: 4px;
+  @include mixin.radius_common(4px);
   margin-top: 150px;
 }
 

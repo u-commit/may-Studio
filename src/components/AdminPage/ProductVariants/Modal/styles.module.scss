@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @import '@styles/variable.scss';
 
 .backdrop {
@@ -15,7 +16,7 @@
   max-height: $variant-dialog-max-height;
   overflow: auto;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-xl;
+  @include mixin.radius_common($variant-radius-xl);
   background: $variant-surface;
   box-shadow: $variant-dialog-shadow;
   color: $ink;
@@ -33,6 +34,6 @@
 
   .dialog {
     max-height: $variant-dialog-max-height;
-    border-radius: $variant-radius-lg;
+    @include mixin.radius_common($variant-radius-lg);
   }
 }

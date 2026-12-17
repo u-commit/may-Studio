@@ -1,3 +1,4 @@
+import FinancePanel from './FinancePanel';
 import useOverviewOrders from '../hooks/useOverviewOrders';
 import styles from './styles.module.scss';
 import badges from '../OrdersSection/styles.module.scss';
@@ -17,10 +18,7 @@ function OverviewDashboard({
   onAddProduct,
   onViewOrders,
 }) {
-  const { orders, revenue, waiting, shipping, recent, dailyRevenue } =
-    useOverviewOrders();
-  const chartDays = dailyRevenue.slice(-7);
-  const maximum = Math.max(1, ...chartDays.map(([, total]) => total));
+  const { orders, revenue, recent } = useOverviewOrders();
   const productCount = products.length;
   const activeCustomers = customers.filter(
     (customer) => customer.active
@@ -61,105 +59,8 @@ function OverviewDashboard({
           <small>{orders.length} đơn hàng</small>
         </div>
       </div>
-      <div className={styles.dispatchGrid}>
-        <button type='button' className={metricCard} onClick={onViewOrders}>
-          <span>Đơn chờ shipper nhận</span>
-          <strong>{waiting}</strong>
-          <small>Đã xác nhận, chưa có shipper</small>
-        </button>
-        <button type='button' className={metricCard} onClick={onViewOrders}>
-          <span>Đang giao</span>
-          <strong>{shipping}</strong>
-          <small>Shipper đã bắt đầu giao</small>
-        </button>
-      </div>
       <div className={styles.panels}>
-        <section className={styles.panel} aria-label='Doanh thu theo ngày'>
-          <h2>Doanh thu theo ngày</h2>
-          {!chartDays.length ? (
-            <p className={styles.empty}>
-              Chưa có đơn hoàn tất để hiển thị doanh thu.
-            </p>
-          ) : (
-            <>
-              <p>7 ngày có doanh thu gần nhất · Chỉ tính đơn hoàn tất</p>
-              <svg
-                className={styles.chart}
-                viewBox='0 0 520 250'
-                role='img'
-                aria-labelledby='revenue-chart-title'
-              >
-                <title id='revenue-chart-title'>
-                  Doanh thu theo ngày, đơn vị đồng. Chi tiết trong bảng bên
-                  dưới.
-                </title>
-                {[0, 0.5, 1].map((ratio) => (
-                  <g key={ratio}>
-                    <line
-                      className={styles.grid}
-                      x1='72'
-                      y1={210 - ratio * 170}
-                      x2='510'
-                      y2={210 - ratio * 170}
-                    />
-                    <text x='64' y={214 - ratio * 170} textAnchor='end'>
-                      {Math.round((maximum * ratio) / 1000).toLocaleString(
-                        'vi-VN'
-                      )}
-                      k
-                    </text>
-                  </g>
-                ))}
-                {chartDays.map(([day, total], index) => {
-                  const slot = 438 / chartDays.length;
-                  const height = (total / maximum) * 170;
-                  return (
-                    <g key={day}>
-                      <rect
-                        className={styles.bar}
-                        x={72 + index * slot + slot * 0.2}
-                        y={210 - height}
-                        width={slot * 0.6}
-                        height={height}
-                        rx='4'
-                      >
-                        <title>
-                          {day}: {money(total)}
-                        </title>
-                      </rect>
-                      <text
-                        x={72 + index * slot + slot / 2}
-                        y='234'
-                        textAnchor='middle'
-                      >
-                        {day.slice(8)}/{day.slice(5, 7)}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-              <details className={styles.revenueTable}>
-                <summary>Xem bảng doanh thu</summary>
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope='col'>Ngày</th>
-                      <th scope='col'>Doanh thu</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {dailyRevenue.map(([day, total]) => (
-                      <tr key={day}>
-                        <td>{day.split('-').reverse().join('/')}</td>
-                        <td>{money(total)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </details>
-            </>
-          )}
-        </section>
+        <FinancePanel orders={orders} />
         <section className={styles.panel} aria-label='Đơn gần đây'>
           <header>
             <h2>Đơn gần đây</h2>

@@ -21,41 +21,56 @@ async function logout(page) {
   await expect(page.getByText('Sign In', { exact: true })).toBeVisible();
 }
 
+async function openProfileFromHome(page) {
+  await expect(page).toHaveURL('/');
+  await button(page, 'Tài khoản khách hàng').click();
+  await page.getByRole('link', { name: 'Xem thông tin khách hàng' }).click();
+  await expect(page).toHaveURL('/user');
+}
+
 async function readTrialCode(page) {
-  const message = page.getByText(/Mã OTP \(chỉ để thử\): \d{6}/).last();
+  const message = page.getByText(/(?:Mã OTP \(chỉ để thử\)|Mã thử nghiệm): \d{6}/).last();
   await expect(message).toBeVisible();
   return (await message.innerText()).match(/\d{6}/)[0];
 }
+
+test('khách đăng nhập từ trang tài khoản sẽ về trang chủ', async ({ page }) => {
+  await login(page, 'demo@shop.vn', 'Demo1234');
+  await expect(page).toHaveURL('/');
+  await expect(button(page, 'Tài khoản khách hàng')).toBeVisible();
+});
 
 test('nên quản lý đúng tài khoản đăng ký khi khách sửa hồ sơ và admin đóng hoặc mở lại', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto('/');
   await page.getByText('Sign In', { exact: true }).click();
   await button(page, 'Chưa có tài khoản? Đăng ký').click();
+  await page.locator('#firstName').fill('Mai');
+  await page.locator('#lastName').fill('Linh');
+  await page.locator('#phone').fill('0901234567');
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(password);
   await page.locator('#cfmpassword').fill(password);
   await button(page, 'Tạo tài khoản').click();
-  await page.locator('#fullName').fill('Mai Linh');
   await page.locator('#code').fill(await readTrialCode(page));
   await button(page, 'Xác minh và tạo tài khoản').click();
   await expect(button(page, 'Đăng nhập')).toBeVisible();
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(password);
   await button(page, 'Đăng nhập').click();
-  await expect(page).toHaveURL(/\/user$/);
+  await openProfileFromHome(page);
 
   const name = page.getByRole('textbox', { name: 'Họ tên', exact: true });
   await name.fill('Mai Thảo Linh');
   await button(page, 'Lưu hồ sơ').click();
-  await expect(page.getByText('Đã lưu hồ sơ.', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mai Thảo Linh', exact: true })).toBeVisible();
   await page.reload();
   await expect(name).toHaveValue('Mai Thảo Linh');
   await name.fill('Thay đổi tạm');
   await button(page, 'Hủy').click();
   await expect(name).toHaveValue('Mai Thảo Linh');
 
-  await button(page, 'Thêm số điện thoại').click();
+  await button(page, 'Đổi số điện thoại').click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Số điện thoại mới').fill('0987654321');
   await button(dialog, 'Gửi mã').click();
@@ -94,6 +109,6 @@ test('nên quản lý đúng tài khoản đăng ký khi khách sửa hồ sơ v
   await expect(row).toContainText('Đang hoạt động');
   await logout(page);
   await login(page, '0987654321', password);
-  await expect(page).toHaveURL(/\/user$/);
+  await openProfileFromHome(page);
   await expect(name).toHaveValue('Mai Thảo Linh');
 });

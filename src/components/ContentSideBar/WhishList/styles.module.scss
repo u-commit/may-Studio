@@ -10,7 +10,6 @@
 
   .boxIcon {
     @include flex_box_custom(center, center, 10px);
-    display: flex;
     flex-direction: column;
   }
 }

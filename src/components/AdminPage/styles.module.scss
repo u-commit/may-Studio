@@ -60,7 +60,7 @@
   gap: 12px;
   margin: -8px 0 16px;
   border: 1px solid $line;
-  border-radius: 8px;
+  @include radius_common(8px);
   padding: 12px 14px;
   background: $variant-warning-soft;
   color: $variant-warning;

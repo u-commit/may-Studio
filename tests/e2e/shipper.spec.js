@@ -98,6 +98,38 @@ async function adminOrders(page) {
 const stored = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("may-studio-orders"))[0]);
 
+test("báo cáo thu chi theo năm, lưu khoản chi và tải Excel", async ({ page }, testInfo) => {
+  await page.clock.setFixedTime(new Date("2026-12-11T09:00:00Z"));
+  await seed(page, "done");
+  await page.goto("/admin");
+  const panel = page.getByRole("region", { name: "Thu chi theo tháng" });
+  await expect(panel).toContainText("500.000 ₫");
+  await expect(page.getByRole("button", { name: /Đơn chờ shipper nhận|Shipper đã bắt đầu giao/ })).toHaveCount(0);
+  async function add(date, amount, description) {
+    await panel.getByRole("button", { name: "Ghi khoản chi" }).click();
+    await panel.getByLabel("Ngày chi").fill(date);
+    await panel.getByLabel("Nội dung chi").fill(description);
+    await panel.getByLabel("Số tiền (đồng)").fill(amount);
+    await panel.getByRole("button", { name: "Lưu khoản chi" }).click();
+  }
+  await add("2025-11-25", "60000", "Hộp giấy");
+  await expect(panel.getByLabel("Năm báo cáo")).toHaveValue("2025");
+  await expect(panel).toContainText("60.000 ₫");
+  await expect(panel).not.toContainText("500.000 ₫");
+  await add("2026-12-10", "25000", "Phí giao hàng");
+  await page.reload();
+  await expect(panel.getByLabel("Năm báo cáo")).toHaveValue("2026");
+  await panel.getByText("Xem bảng thu chi").click();
+  const december = panel.getByRole("row", { name: /12\/2026/ });
+  await expect(december).toContainText("500.000 ₫");
+  await expect(december).toContainText("25.000 ₫");
+  const downloaded = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Xuất Excel" }).click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe("thu-chi-2026.xlsx");
+  await file.saveAs(testInfo.outputPath("thu-chi-2026.xlsx"));
+});
+
 for (const width of [390, 1440]) {
   test(`admin xác nhận → shipper giao có ảnh → admin và khách xem ảnh (${width}px)`, async ({
     page,
@@ -106,8 +138,8 @@ for (const width of [390, 1440]) {
     await seed(page);
     await page.goto("/admin");
     await expect(
-      page.getByRole("region", { name: "Doanh thu theo ngày" }),
-    ).toContainText("Chưa có đơn hoàn tất");
+      page.getByRole("region", { name: "Thu chi theo tháng" }),
+    ).toContainText("Chưa có giao dịch");
     await page.getByRole("button", { name: "Xem đơn DH-SHIPPER" }).click();
     await page
       .getByRole("button", { name: "Xác nhận đơn", exact: true })
@@ -209,7 +241,7 @@ for (const width of [390, 1440]) {
     await page.getByRole("button", { name: "Tổng quan", exact: true }).click();
     await expect(
       page
-        .getByRole("region", { name: "Doanh thu theo ngày" })
+        .getByRole("region", { name: "Thu chi theo tháng" })
         .getByRole("img"),
     ).toBeVisible();
     await page.screenshot({

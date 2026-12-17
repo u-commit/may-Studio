@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 .page {
   min-height: 100vh;
   background: #fff;
@@ -6,10 +7,7 @@
 
 .accountHeading {
   min-height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
+  @include mixin.flex_box_custom(center, center, 9px);
   background: #f5f5f5;
   color: #111;
   font-size: 13px;
@@ -24,8 +22,7 @@
 }
 
 .content {
-  display: flex;
-  justify-content: center;
+  @include mixin.flex_box_custom(center, null, null);
   padding: 44px 24px 100px;
 }
 
@@ -66,7 +63,7 @@
   height: 44px;
   box-sizing: border-box;
   border: 1.5px solid #d8d8d8;
-  border-radius: 6px;
+  @include mixin.radius_common(6px);
   padding: 0 12px;
   color: #111;
   background: #fafafa;
@@ -134,7 +131,7 @@
   width: 100% !important;
   min-width: 0 !important;
   height: 44px !important;
-  border-radius: 6px !important;
+  @include mixin.radius_common(6px !important);
   font-family: 'Roboto Mono', sans-serif !important;
   font-size: 13px !important;
   font-weight: 600 !important;

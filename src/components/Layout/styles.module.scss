@@ -1,8 +1,8 @@
+@use '@styles/mixin.scss' as mixin;
 .wrapLayout {
   width: 100%;
   min-width: 0;
-  display: flex;
-  justify-content: center;
+  @include mixin.flex_box_custom(center, null, null);
 }
 .container {
   width: min(1250px, 100%);

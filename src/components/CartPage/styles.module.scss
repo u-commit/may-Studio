@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @import '@styles/variable.scss';
 
 .cartTop {
@@ -17,10 +18,7 @@
 }
 
 .steps {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
+  @include mixin.flex_box_custom(center, center, 24px);
   width: min(880px, 100%);
   color: $seconddary_color;
   font-size: 18px;
@@ -38,7 +36,7 @@
       height: 28px;
       place-items: center;
       border: 1px solid #ddd;
-      border-radius: 50%;
+      @include mixin.radius_common(50%);
       font-size: 15px;
     }
   }
@@ -139,9 +137,7 @@
   }
 
   .productCell {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
+    @include mixin.flex_box_custom(null, flex-start, 16px);
     min-width: 250px;
     padding-left: 0;
     text-align: left;
@@ -249,10 +245,7 @@
 }
 
 .cartActions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  @include mixin.flex_box_custom(space-between, center, 20px);
   padding-top: 16px;
   font-size: 12px;
 
@@ -266,7 +259,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border-radius: 0;
+    @include mixin.radius_common(0);
     font-family: inherit;
     font-size: 12px;
   }
@@ -291,10 +284,7 @@
     margin: 24px 0;
 
     > div {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
+      @include mixin.flex_box_custom(space-between, baseline, 16px);
       font-size: 14px;
       color: $thr_color;
     }
@@ -316,7 +306,7 @@
     height: auto;
     min-height: 44px;
     padding: 10px 12px;
-    border-radius: 0;
+    @include mixin.radius_common(0);
     font-family: inherit;
     font-size: 12px;
     font-weight: 500;
@@ -330,10 +320,7 @@
 }
 
 .storageNote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  @include mixin.flex_box_custom(center, center, 12px);
   margin-top: 32px;
   padding: 20px;
   border: 1px solid #ddd;
@@ -471,10 +458,9 @@
     }
 
     .productCell {
-      display: flex;
+      @include mixin.flex_box_custom(null, null, 12px);
       grid-column: 1 / -1;
       min-width: 0;
-      gap: 12px;
 
       &::before {
         content: none;

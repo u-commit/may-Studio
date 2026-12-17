@@ -5,7 +5,7 @@
   min-width: 0;
   overflow: hidden;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-lg;
+  @include radius_common($variant-radius-lg);
   background: $variant-surface;
   box-shadow: $variant-row-shadow;
 }
@@ -29,9 +29,7 @@
 }
 
 .toolbar {
-  display: flex;
-  align-items: center;
-  gap: $variant-space-2;
+  @include flex_box_custom(null, center, $variant-space-2);
   border-top: $variant-border-width solid $line;
   padding: $variant-space-3 $variant-space-5;
 }
@@ -39,11 +37,9 @@
 .searchBox {
   width: min(100%, $variant-search-max-width);
   height: 42px;
-  display: flex;
-  align-items: center;
-  gap: $variant-space-2;
+  @include flex_box_custom(null, center, $variant-space-2);
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-sm;
+  @include radius_common($variant-radius-sm);
   padding: 0 $variant-space-3;
   color: $muted;
 
@@ -72,7 +68,7 @@
   min-width: $variant-filter-min-width;
   height: 42px;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-sm;
+  @include radius_common($variant-radius-sm);
   padding: 0 $variant-space-3;
   background: $variant-surface;
   color: $muted;
@@ -136,9 +132,7 @@
 
 .productCell {
   min-width: $variant-product-cell-min-width;
-  display: flex;
-  align-items: center;
-  gap: $variant-space-3;
+  @include flex_box_custom(null, center, $variant-space-3);
   white-space: normal;
 }
 
@@ -149,7 +143,7 @@
   place-items: center;
   flex: 0 0 $variant-product-thumb-width;
   overflow: hidden;
-  border-radius: $variant-radius-sm;
+  @include radius_common($variant-radius-sm);
   background: $variant-background;
   color: $muted;
   font-size: $variant-font-2xs;
@@ -175,7 +169,7 @@
 
 .status {
   display: inline-block;
-  border-radius: $variant-radius-pill;
+  @include radius_common($variant-radius-pill);
   padding: $variant-space-1 $variant-space-2;
   font-size: $variant-font-xs;
   font-weight: 500;
@@ -198,9 +192,7 @@
 }
 
 .rowActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $variant-space-1;
+  @include flex_box_custom(flex-end, null, $variant-space-1);
 }
 
 .rowButton {
@@ -209,7 +201,7 @@
   height: $variant-row-button-size;
   display: inline-grid;
   place-items: center;
-  border-radius: $variant-radius-sm;
+  @include radius_common($variant-radius-sm);
   padding: 0;
 }
 

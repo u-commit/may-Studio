@@ -1,21 +1,19 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .card {
   min-width: 0;
   padding: $variant-space-5;
   border: 1px solid $line;
-  border-radius: $variant-radius-lg;
+  @include mixin.radius_common($variant-radius-lg);
   background: $variant-surface;
   overflow-wrap: anywhere;
   header {
-    display: flex;
-    gap: $variant-space-2;
-    justify-content: space-between;
-    align-items: start;
+    @include mixin.flex_box_custom(space-between, start, $variant-space-2);
     strong {
       font-size: 13px;
     }
     span {
-      border-radius: $variant-radius-pill;
+      @include mixin.radius_common($variant-radius-pill);
       background: $variant-assigned-soft;
       color: $variant-assigned;
       padding: $variant-space-1 $variant-space-2;
@@ -28,9 +26,7 @@
   }
   p,
   a {
-    display: flex;
-    gap: $variant-space-2;
-    align-items: start;
+    @include mixin.flex_box_custom(null, start, $variant-space-2);
     line-height: 1.6;
     svg {
       flex-shrink: 0;
@@ -46,12 +42,9 @@
   button {
     min-height: 48px;
     width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: $variant-space-2;
+    @include mixin.flex_box_custom(center, center, $variant-space-2);
     border: 0;
-    border-radius: $variant-radius-md;
+    @include mixin.radius_common($variant-radius-md);
     padding: $variant-space-3;
     background: $variant-accent;
     color: $white_color;
@@ -61,10 +54,7 @@
   }
 }
 .amount {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $variant-space-3;
+  @include mixin.flex_box_custom(space-between, center, $variant-space-3);
   border-top: 1px solid $line;
   padding-block: $variant-space-4;
   span {

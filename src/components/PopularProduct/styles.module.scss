@@ -16,10 +16,8 @@
   padding: 0 24px;
 }
 .container.searchResultsFew {
-  display: flex;
-  justify-content: flex-start;
+  @include flex_box_custom(flex-start, null, 28px 18px);
   flex-wrap: wrap;
-  gap: 28px 18px;
 }
 .container.searchResultsFew > * {
   width: min(100%, 300px);

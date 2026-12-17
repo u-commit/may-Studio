@@ -34,7 +34,7 @@
     width: 35px;
     height: 35px;
     background-color: #fff;
-    border-radius: 50%;
+    @include radius_common(50%);
     transition: all 0.3s ease;
     cursor: pointer;
     &:hover {

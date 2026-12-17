@@ -7,9 +7,7 @@
 }
 
 .breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  @include flex_box_custom(null, center, 12px);
   padding: 18px 0 14px;
   color: #777f78;
   font-size: 13px;
@@ -60,10 +58,7 @@
 }
 
 .shopHeading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 18px;
+  @include flex_box_custom(space-between, end, 18px);
   margin-bottom: 20px;
 
   h2 {
@@ -105,7 +100,7 @@
   height: 42px;
   padding: 0 12px;
   border: 1px solid #e1e5e0;
-  border-radius: 4px;
+  @include radius_common(4px);
   background: #fff;
   color: #727a73;
   transition: border-color 160ms ease, box-shadow 160ms ease;
@@ -137,7 +132,7 @@
   height: 42px;
   padding: 0 30px 0 12px;
   border: 1px solid #e1e5e0;
-  border-radius: 4px;
+  @include radius_common(4px);
   background-color: #fff;
   color: #414941;
   font: inherit;
@@ -151,7 +146,7 @@
   height: 42px;
   padding: 0 12px;
   border: 1px solid #e1e5e0;
-  border-radius: 4px;
+  @include radius_common(4px);
   outline: 0;
   background: #fff;
   color: #414941;
@@ -220,7 +215,7 @@
   min-height: 38px;
   padding: 0 22px;
   border: 1px solid #252925;
-  border-radius: 5px;
+  @include radius_common(5px);
   background: #fff;
   color: #252925;
   font-size: 11px;

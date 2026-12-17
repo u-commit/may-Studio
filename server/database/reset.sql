@@ -1,0 +1,24 @@
+-- Chỉ dùng từ db:reset -- --confirm. Giữ nguyên bảng, login, quyền và sequence.
+IF DB_NAME() <> N'MayStudio' THROW 51000, N'Sai database.', 1;
+DELETE FROM dbo.bang_chung_giao_hang;
+DELETE FROM dbo.lich_su_don_hang;
+DELETE FROM dbo.chi_tiet_don_hang;
+DELETE FROM dbo.don_hang;
+DELETE FROM dbo.khoan_chi;
+DELETE FROM dbo.danh_gia;
+DELETE FROM dbo.anh_bien_the;
+DELETE FROM dbo.bien_the_san_pham;
+DELETE FROM dbo.anh_san_pham;
+DELETE FROM dbo.san_pham;
+DELETE FROM dbo.kich_co;
+DELETE FROM dbo.mau_sac;
+DELETE FROM dbo.nha_san_xuat;
+DELETE FROM dbo.danh_muc;
+DELETE FROM dbo.quyen_dang_ky;
+DELETE FROM dbo.yeu_cau_otp;
+DELETE FROM dbo.phien_dang_nhap;
+DELETE FROM dbo.dia_chi;
+DELETE FROM dbo.nguoi_dung;
+DELETE FROM dbo.phuong_xa;
+DELETE FROM dbo.quan_huyen;
+DELETE FROM dbo.tinh_thanh;

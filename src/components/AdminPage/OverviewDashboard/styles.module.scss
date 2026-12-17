@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .dashboard {
   display: grid;
@@ -9,15 +10,12 @@
   gap: $variant-space-4;
 }
 .metricCard {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  @include mixin.flex_box_custom(center, flex-start, $variant-space-3);
   min-height: 132px;
   min-width: 0;
   flex-direction: column;
-  gap: $variant-space-3;
   border: 1px solid $line;
-  border-radius: $variant-radius-lg;
+  @include mixin.radius_common($variant-radius-lg);
   padding: $variant-space-5;
   background: $variant-surface;
   text-align: left;
@@ -43,29 +41,15 @@ button.metricCard {
     border-color: $variant-accent;
   }
 }
-.dispatchGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $variant-space-4;
-  .metricCard {
-    min-height: 100px;
-    background: $variant-accent-soft;
-    border-color: $variant-accent-soft;
-    strong,
-    span {
-      color: $variant-accent;
-    }
-  }
-}
 .panels {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: $variant-space-6;
 }
 .panel {
   min-width: 0;
   border: 1px solid $line;
-  border-radius: $variant-radius-lg;
+  @include mixin.radius_common($variant-radius-lg);
   padding: $variant-space-5;
   background: $variant-surface;
   h2 {
@@ -74,11 +58,8 @@ button.metricCard {
     font-weight: 650;
   }
   > header {
-    display: flex;
-    gap: $variant-space-2;
+    @include mixin.flex_box_custom(space-between, center, $variant-space-2);
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
   }
   button {
     min-height: 44px;
@@ -96,6 +77,7 @@ button.metricCard {
 .chart {
   width: 100%;
   height: auto;
+  max-height: 330px;
   margin-top: $variant-space-6;
   overflow: visible;
   text {
@@ -107,8 +89,103 @@ button.metricCard {
   .grid {
     stroke: $line;
   }
-  .bar {
-    fill: $aqua-splash;
+  polyline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  circle {
+    fill: currentColor;
+    stroke: white;
+    stroke-width: 1.5;
+  }
+  .expense polyline {
+    stroke-dasharray: 6 4;
+  }
+}
+.income {
+  color: #315bdd;
+}
+.expense {
+  color: #aa512e;
+}
+.tools,
+.expenseForm {
+  @include mixin.flex_box_custom(null, center, 8px);
+  flex-wrap: wrap;
+  select,
+  input,
+  button {
+    font: inherit;
+    font-size: 14px;
+    border: 1px solid $line;
+    @include mixin.radius_common(8px);
+    background: white;
+    padding: 8px 12px;
+    min-height: 42px;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:last-child {
+    background: $variant-accent;
+    color: white;
+  }
+}
+.expenseForm {
+  align-items: end;
+  margin-top: 16px;
+  padding: 14px;
+  @include mixin.radius_common;
+  background: $variant-accent-soft;
+  label {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 145px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+.financeTotals {
+  @include mixin.flex_box_custom(null, null, 16px 48px);
+  flex-wrap: wrap;
+  margin: 20px 0 0;
+  dt {
+    @include mixin.flex_box_custom(null, center, 8px);
+    font-size: 14px;
+  }
+  dt::before {
+    content: '';
+    width: 18px;
+    border-top: 3px solid currentColor;
+  }
+  .expense dt::before {
+    border-top-style: dashed;
+  }
+  dd {
+    margin: 4px 0 0;
+    color: $ink;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.financeNote {
+  color: $muted;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+@media (max-width: 600px) {
+  .chart text {
+    font-size: 18px;
   }
 }
 .revenueTable {
@@ -118,8 +195,7 @@ button.metricCard {
   summary {
     cursor: pointer;
     min-height: 44px;
-    display: flex;
-    align-items: center;
+    @include mixin.flex_box_custom(null, center, null);
     color: $variant-accent;
   }
   table {
@@ -177,8 +253,7 @@ button.metricCard {
   }
 }
 @media (max-width: $variant-breakpoint-mobile) {
-  .metricGrid,
-  .dispatchGrid {
+  .metricGrid {
     gap: $variant-space-3;
   }
   .metricCard {

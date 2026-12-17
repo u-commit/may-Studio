@@ -1,14 +1,12 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .orders {
   display: grid;
   gap: $variant-space-5;
   color: $ink;
   > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include mixin.flex_box_custom(space-between, center, $variant-space-4);
     flex-wrap: wrap;
-    gap: $variant-space-4;
     h2 {
       margin: 0;
       font-size: 20px;
@@ -25,7 +23,7 @@
     max-width: 100%;
     padding: $variant-space-2 $variant-space-3;
     border: 1px solid $line;
-    border-radius: $variant-radius-md;
+    @include mixin.radius_common($variant-radius-md);
     background: $variant-surface;
     color: $ink;
   }
@@ -49,7 +47,7 @@
   min-width: 0;
   padding: $variant-space-5;
   border: 1px solid $line;
-  border-radius: $variant-radius-lg;
+  @include mixin.radius_common($variant-radius-lg);
   background: $variant-surface;
   overflow-wrap: anywhere;
   p {
@@ -64,11 +62,8 @@
   }
 }
 .actions {
-  display: flex;
-  justify-content: flex-end;
+  @include mixin.flex_box_custom(flex-end, center, $variant-space-2);
   flex-wrap: wrap;
-  align-items: center;
-  gap: $variant-space-2;
   grid-column: 1 / -1;
 }
 .badge {
@@ -76,7 +71,7 @@
   align-items: center;
   width: fit-content;
   padding: $variant-space-2 $variant-space-3;
-  border-radius: $variant-radius-pill;
+  @include mixin.radius_common($variant-radius-pill);
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
@@ -155,11 +150,9 @@
   }
 }
 .warning {
-  display: flex;
-  align-items: start;
-  gap: $variant-space-2;
+  @include mixin.flex_box_custom(null, start, $variant-space-2);
   padding: $variant-space-3;
-  border-radius: $variant-radius-md;
+  @include mixin.radius_common($variant-radius-md);
   background: $variant-warning-soft;
   color: $variant-warning;
   line-height: 1.6;

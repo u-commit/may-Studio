@@ -35,7 +35,7 @@ export function useLoginForm(onSuccess) {
     sidebar?.setIsOpen(false);
     if (user.role === 'admin') navigate('/admin');
     else if (onSuccess) onSuccess();
-    else navigate('/user');
+    else navigate('/', { replace: true });
   }
   async function send() {
     const next = await action.run(() => api.register({ method, [method]: form.identifier }));

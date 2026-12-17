@@ -32,6 +32,7 @@ export default defineConfig([
   },
   {
     files: [
+      'server/**/*.js',
       '**/*.config.{js,cjs}',
       '**/*.test.{js,jsx}',
       'tests/**/*.{js,cjs}',

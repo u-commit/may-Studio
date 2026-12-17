@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @use '../../assets/styles/variables' as *;
 @use '../../assets/styles/mixins' as *;
 
@@ -11,9 +12,7 @@
     font-family: 'Roboto Mono', monospace;
   }
   .customer-info__path {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    @include mixin.flex_box_custom(null, center, 8px);
     margin: 0 0 22px;
     color: $color-muted;
     font-size: 14px;
@@ -28,16 +27,11 @@
     gap: 14px;
   }
   .customer-info__sidebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    @include mixin.flex_box_custom(space-between, center, 14px);
     min-width: 0;
   }
   .customer-info__summary {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    @include mixin.flex_box_custom(null, center, 12px);
     min-width: 0;
   }
   .customer-info__summary > div {
@@ -72,14 +66,12 @@
     gap: 6px;
   }
   .customer-info__sidebar nav button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    @include mixin.flex_box_custom(null, center, 8px);
     width: 100%;
     min-height: 42px;
     padding: 10px 12px;
     border: 0;
-    border-radius: 6px;
+    @include mixin.radius_common(6px);
     background: transparent;
     color: #111;
     font: inherit;
@@ -138,10 +130,8 @@
     gap: 4px;
   }
   .customer-info__row dd {
-    display: flex;
+    @include mixin.flex_box_custom(null, center, 8px);
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
     margin: 0;
     overflow-wrap: anywhere;
   }
@@ -188,9 +178,7 @@
     border-color: #222;
   }
   .customer-info__error {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    @include mixin.flex_box_custom(null, center, 8px);
     color: $color-error;
   }
   .customer-info__empty {
@@ -226,14 +214,11 @@
   .customer-info__order {
     overflow: hidden;
     border: 1px solid $color-border;
-    border-radius: 8px;
+    @include mixin.radius_common(8px);
   }
   .customer-info__order-head,
   .customer-info__order footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
+    @include mixin.flex_box_custom(space-between, center, 14px);
     padding: 14px 16px;
     background: #fafafa;
   }
@@ -251,7 +236,7 @@
   .customer-info__status {
     flex: none;
     padding: 5px 9px;
-    border-radius: 20px;
+    @include mixin.radius_common(20px);
     background: #eee;
     font-size: 12px;
   }
@@ -294,20 +279,18 @@
     font-size: 13px;
   }
   .customer-info__payment-method {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    @include mixin.flex_box_custom(null, center, 14px);
     margin-top: 22px;
     padding: 18px;
     border: 1px solid $color-border;
-    border-radius: 8px;
+    @include mixin.radius_common(8px);
   }
   .customer-info__payment-method > span {
     @include flex-center;
     width: 44px;
     height: 44px;
     flex: none;
-    border-radius: 50%;
+    @include mixin.radius_common(50%);
     background: #f2f2f2;
     font-size: 20px;
   }
@@ -401,11 +384,8 @@
 
 :global {
   .customer-info__payment-state {
-    display: flex;
+    @include mixin.flex_box_custom(space-between, center, 12px);
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
     padding: 14px 16px;
     border-top: 1px solid #ddd;
     color: #333;

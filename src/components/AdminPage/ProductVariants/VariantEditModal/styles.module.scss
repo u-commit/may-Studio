@@ -51,7 +51,7 @@
     min-width: 0;
     height: $variant-control-height;
     border: $variant-border-width solid $line;
-    border-radius: $variant-radius-md;
+    @include radius_common($variant-radius-md);
     padding: 0 $variant-space-3;
     background: $variant-surface;
     color: $ink;
@@ -80,10 +80,9 @@
 .switch {
   width: $variant-switch-width;
   height: $variant-switch-height;
-  display: flex;
-  align-items: center;
+  @include flex_box_custom(null, center, null);
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-pill;
+  @include radius_common($variant-radius-pill);
   padding: $variant-space-1;
   background: $muted;
 
@@ -96,7 +95,7 @@
   i {
     width: $variant-switch-knob-size;
     height: $variant-switch-knob-size;
-    border-radius: $variant-radius-pill;
+    @include radius_common($variant-radius-pill);
     background: $variant-surface;
   }
 
@@ -120,9 +119,8 @@
 }
 
 .imageGrid {
-  display: flex;
+  @include flex_box_custom(null, null, $variant-space-3);
   flex-wrap: wrap;
-  gap: $variant-space-3;
 }
 
 .imageItem,
@@ -140,7 +138,7 @@
   width: $variant-edit-image-size;
   height: $variant-edit-image-size;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-md;
+  @include radius_common($variant-radius-md);
   object-fit: cover;
 }
 
@@ -162,7 +160,7 @@
 .addImage {
   align-content: center;
   border: $variant-border-width dashed $muted;
-  border-radius: $variant-radius-md;
+  @include radius_common($variant-radius-md);
   color: $muted;
   cursor: pointer;
   font-size: $variant-font-xs;

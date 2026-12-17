@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .details {
   margin-top: $variant-space-6;
@@ -24,9 +25,7 @@
   gap: $variant-space-4;
   padding: 0;
   li {
-    display: flex;
-    align-items: start;
-    gap: $variant-space-3;
+    @include mixin.flex_box_custom(null, start, $variant-space-3);
   }
   small {
     display: block;
@@ -42,7 +41,7 @@
   flex: 0 0 24px;
   height: 24px;
   border: 1px solid $line;
-  border-radius: 50%;
+  @include mixin.radius_common(50%);
   display: grid;
   place-items: center;
 }
@@ -62,7 +61,7 @@
   width: min(100%, 360px);
   padding: 0;
   border: 1px solid $line;
-  border-radius: $variant-radius-md;
+  @include mixin.radius_common($variant-radius-md);
   overflow: hidden;
   background: $variant-surface;
   color: $variant-accent;
@@ -75,10 +74,7 @@
   }
   span {
     min-height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: $variant-space-2;
+    @include mixin.flex_box_custom(center, center, $variant-space-2);
   }
   &:focus-visible {
     outline: 3px solid $variant-accent;
@@ -102,7 +98,7 @@
     background: $variant-accent;
     color: $white_color;
     border: 0;
-    border-radius: $variant-radius-sm;
+    @include mixin.radius_common($variant-radius-sm);
     cursor: pointer;
   }
 }

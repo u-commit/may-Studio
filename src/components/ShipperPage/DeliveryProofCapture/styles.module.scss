@@ -1,10 +1,11 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .capture {
   width: min(100%, 520px);
   padding: $variant-space-5;
   color: $ink;
   background: $variant-surface;
-  border-radius: $variant-radius-lg;
+  @include mixin.radius_common($variant-radius-lg);
   box-sizing: border-box;
   h2 {
     margin-top: 0;
@@ -21,7 +22,7 @@
     min-height: 44px;
     padding: $variant-space-3;
     border: 1px solid $line;
-    border-radius: $variant-radius-md;
+    @include mixin.radius_common($variant-radius-md);
     background: $variant-surface;
     color: $ink;
     font: inherit;
@@ -41,10 +42,8 @@
     border-color: $variant-accent;
   }
   footer {
-    display: flex;
+    @include mixin.flex_box_custom(flex-end, null, $variant-space-2);
     flex-wrap: wrap;
-    gap: $variant-space-2;
-    justify-content: flex-end;
     margin-top: $variant-space-5;
   }
 }
@@ -54,7 +53,7 @@
   aspect-ratio: 4 / 3;
   background: $variant-accent-soft;
   border: 1px dashed $variant-accent;
-  border-radius: $variant-radius-md;
+  @include mixin.radius_common($variant-radius-md);
   margin-block: $variant-space-4;
   overflow: hidden;
   img {

@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @import '@styles/variable.scss';
 
 @keyframes fadeIn {
@@ -32,7 +33,7 @@
   .loginError {
     margin: 0 0 16px;
     padding: 10px 12px;
-    border-radius: 6px;
+    @include mixin.radius_common(6px);
     background: #fff5f5;
     border: 1px solid #f0d0cf;
     color: #c0392b;
@@ -60,9 +61,8 @@
 
   // ── Actions ────────────────────────────────────────────
   .actions {
-    display: flex;
+    @include mixin.flex_box_custom(null, null);
     flex-direction: column;
-    gap: 10px;
     margin-top: 6px;
   }
 
@@ -71,16 +71,14 @@
     width: 100% !important;
     min-width: 0 !important;
     height: 44px !important;
-    border-radius: 6px !important;
+    @include mixin.radius_common(6px !important);
     font-family: 'Roboto Mono', sans-serif !important;
     font-size: 13.5px !important;
   }
 
   // ── Divider ────────────────────────────────────────────
   .divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    @include mixin.flex_box_custom(null, center);
 
     &::before,
     &::after {
@@ -116,9 +114,7 @@
   }
 
   .remember {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    @include mixin.flex_box_custom(null, center, 6px);
     margin: 12px 0 4px;
     font-size: 13px;
   }

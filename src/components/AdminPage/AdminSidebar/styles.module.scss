@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .sidebar {
   position: sticky;
@@ -13,8 +14,7 @@
   color: $variant-surface;
 }
 .brand {
-  display: flex;
-  align-items: center;
+  @include mixin.flex_box_custom(null, center, null);
   min-height: 44px;
   padding: $variant-space-2;
   margin-bottom: $variant-space-7;
@@ -32,11 +32,9 @@
 }
 .navItem {
   min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: $variant-space-3;
+  @include mixin.flex_box_custom(null, center, $variant-space-3);
   border: 1px solid transparent;
-  border-radius: $variant-radius-md;
+  @include mixin.radius_common($variant-radius-md);
   padding: $variant-space-3;
   background: transparent;
   color: $variant-surface;
@@ -62,9 +60,7 @@
   outline-offset: 3px;
 }
 .sidebarFooter {
-  display: flex;
-  align-items: center;
-  gap: $variant-space-3;
+  @include mixin.flex_box_custom(null, center, $variant-space-3);
   margin-top: auto;
   border-top: 1px solid $topbar;
   padding-top: $variant-space-5;
@@ -82,7 +78,7 @@
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  @include mixin.radius_common(50%);
   background: $aqua-splash;
   color: $aqua-on;
 }

@@ -1,3 +1,4 @@
+@use '@styles/mixin.scss' as mixin;
 @use '@styles/variable.scss' as *;
 .page {
   min-height: 100vh;
@@ -32,26 +33,21 @@
   margin-inline: auto;
 }
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $variant-space-3;
+  @include mixin.flex_box_custom(space-between, center, $variant-space-3);
   a {
     font-weight: 700;
     text-decoration: none;
   }
   button {
     border: 1px solid $line;
-    border-radius: $variant-radius-sm;
+    @include mixin.radius_common($variant-radius-sm);
     background: $variant-surface;
     color: $ink;
     padding-inline: $variant-space-3;
   }
 }
 .intro {
-  display: flex;
-  gap: $variant-space-4;
-  align-items: center;
+  @include mixin.flex_box_custom(null, center, $variant-space-4);
   padding-block: $variant-space-6;
   > svg {
     width: 36px;
@@ -68,13 +64,12 @@
   }
 }
 .tabs {
-  display: flex;
-  gap: $variant-space-2;
+  @include mixin.flex_box_custom(null, null, $variant-space-2);
   border-bottom: 1px solid $line;
   button {
     flex: 1;
     border: 0;
-    border-radius: $variant-radius-md $variant-radius-md 0 0;
+    @include mixin.radius_common($variant-radius-md $variant-radius-md 0 0);
     padding: $variant-space-3 $variant-space-2;
     background: $variant-surface;
     color: $muted;
@@ -112,12 +107,10 @@
   }
 }
 .success {
-  display: flex;
-  align-items: center;
-  gap: $variant-space-2;
+  @include mixin.flex_box_custom(null, center, $variant-space-2);
   padding: $variant-space-4;
   box-sizing: border-box;
   background: $variant-success-soft;
   color: $variant-success;
-  border-radius: $variant-radius-md;
+  @include mixin.radius_common($variant-radius-md);
 }

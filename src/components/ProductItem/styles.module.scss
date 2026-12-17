@@ -97,8 +97,7 @@
   font-weight: 400;
 }
 .priceBlock {
-  display: flex;
-  align-items: baseline;
+  @include flex_box_custom(null, baseline, null);
   flex-wrap: wrap;
 }
 .originalPrice {
@@ -121,16 +120,14 @@
 }
 .colorOptions,
 .sizeOptions {
-  display: flex;
+  @include flex_box_custom(null, center, 6px);
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
 }
 .colorOption {
   width: 20px;
   height: 20px;
   border: 1px solid #d9dfd8;
-  border-radius: 50%;
+  @include radius_common(50%);
   padding: 0;
   background: var(--swatch-color, #d9dfd8);
   cursor: pointer;
@@ -143,7 +140,7 @@
   min-width: 29px;
   min-height: 25px;
   border: 1px solid #e1e6df;
-  border-radius: 3px;
+  @include radius_common(3px);
   padding: 2px 6px;
   background: #fff;
   color: #647267;
@@ -161,10 +158,8 @@
   outline-offset: 2px;
 }
 .variantMeta {
-  display: flex;
+  @include flex_box_custom(space-between, null, 5px 10px);
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 5px 10px;
 }
 .inStock {
   color: #526e54;

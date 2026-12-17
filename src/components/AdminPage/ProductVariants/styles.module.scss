@@ -39,7 +39,7 @@
   place-items: center;
   overflow: hidden;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-md;
+  @include radius_common($variant-radius-md);
   background: $variant-background;
   color: $muted;
 }
@@ -83,12 +83,10 @@
 .searchBox {
   min-width: $variant-search-min-width;
   height: $variant-control-height;
-  display: flex;
+  @include flex_box_custom(null, center, $variant-space-2);
   flex: 1 1 $variant-search-flex-basis;
-  align-items: center;
-  gap: $variant-space-2;
   border: $variant-border-width solid $line;
-  border-radius: $variant-radius-md;
+  @include radius_common($variant-radius-md);
   padding: 0 $variant-space-3;
   color: $muted;
 
@@ -119,7 +117,7 @@
   button {
     min-width: 0;
     height: $variant-filter-button-height;
-    border-radius: $variant-radius-pill;
+    @include radius_common($variant-radius-pill);
     padding: 0 $variant-space-3;
     font-size: $variant-font-xs;
   }
@@ -136,7 +134,7 @@
 .notice {
   @include flex_box_custom(space-between, center, $variant-space-3);
   border: $variant-border-width solid $variant-danger-soft;
-  border-radius: $variant-radius-md;
+  @include radius_common($variant-radius-md);
   padding: $variant-space-3;
   background: $variant-background;
   color: $variant-danger;
@@ -234,9 +232,7 @@
   min-width: 0;
   color: $ink;
   font-size: $variant-font-sm;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include variant_ellipsis;
 }
 
 .skuValue {
@@ -244,20 +240,16 @@
 }
 
 .colorValue {
-  display: flex;
+  @include flex_box_custom(null, center, $variant-space-2);
   min-width: 0;
-  align-items: center;
-  gap: $variant-space-2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include variant_ellipsis;
 
   i {
     width: $variant-space-4;
     height: $variant-space-4;
     flex: 0 0 auto;
     border: $variant-border-width solid $line;
-    border-radius: $variant-radius-pill;
+    @include radius_common($variant-radius-pill);
     background: var(--swatch-color);
   }
 }
@@ -272,7 +264,7 @@
 .statusBadge {
   display: inline-flex;
   align-items: center;
-  border-radius: $variant-radius-pill;
+  @include radius_common($variant-radius-pill);
   padding: $variant-space-1 $variant-space-2;
   font-size: $variant-font-xs;
   font-weight: 500;

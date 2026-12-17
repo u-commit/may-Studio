@@ -49,7 +49,7 @@
   .boxInput input {
     height: 42px;
     padding: 10px 12px;
-    border-radius: 6px;
+    @include radius_common(6px);
   }
 
   .boxInput:has(.boxIcon) input { padding-right: 44px; }

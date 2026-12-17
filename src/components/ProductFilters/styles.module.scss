@@ -8,10 +8,8 @@
 }
 
 .categoryBrowser {
-  display: flex;
-  align-items: center;
+  @include flex_box_custom(null, center, 7px);
   flex-wrap: wrap;
-  gap: 7px;
   color: $four_color;
   font-size: 35px;
 }
@@ -23,7 +21,7 @@
 .categoryActive {
   min-height: 29px;
   border: 1px solid #e1e6df;
-  border-radius: 5px;
+  @include radius_common(5px);
   padding: 0 12px;
   background: #fff;
   color: #647267;

@@ -38,9 +38,9 @@ test('nên hiển thị biểu mẫu thanh toán ban đầu khi giỏ hàng có 
     localStorage.setItem('may-studio-cart', JSON.stringify([{ id: 'v1', variantId: 'v1', productId: 'p1', quantity: 1, name: 'Áo' }]));
   });
   await page.goto('/checkout');
-  await expect(page.getByRole('heading', { name: 'Thanh toán' })).toBeVisible();
-  for (const label of ['Họ tên', 'Số điện thoại', 'Địa chỉ', 'Ghi chú']) {
-    await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Tiến trình mua hàng' })).toContainText('Thanh toán');
+  for (const label of [/^Họ và tên đệm/, /^Tên \*/, /^Số điện thoại/, /^Địa chỉ đường/, /^Ghi chú đơn hàng/]) {
+    await expect(page.getByRole('textbox', { name: label })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Đặt hàng' })).toBeVisible();
 });

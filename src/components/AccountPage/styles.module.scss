@@ -1,3 +1,4 @@
+  @use '@styles/mixin.scss' as mixin;
 .page {
   min-height: 100vh;
   background: #fff;
@@ -6,10 +7,7 @@
 
 .heading {
   min-height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
+  @include mixin.flex_box_custom(center, center, 9px);
   background: #f5f5f5;
   color: #111;
   font-size: 13px;
@@ -20,8 +18,7 @@
 .heading svg { width: 16px; height: 16px; }
 
 .content {
-  display: flex;
-  justify-content: center;
+  @include mixin.flex_box_custom(center, null, null);
   padding: 44px 24px 100px;
 }
 
