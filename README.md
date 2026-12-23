@@ -1,100 +1,221 @@
-# React + Vite
+# MÂY Studio — Hướng dẫn Cài đặt, Kết nối Database & Chạy Website
 
-## Shipper và ảnh xác nhận giao hàng
+Tài liệu duy nhất hướng dẫn cách chạy website **MÂY Studio** (Frontend React + Vite) và thiết lập kết nối **Backend API + SQL Server** trên máy Windows.
 
-Mở `/shipper` sau khi đăng nhập bằng tài khoản demo **shipper@gmail.com / 123456** (Trần Văn Nam, SP-0217). Admin demo: **admin@gmail.com / 123456**.
+---
 
-Luồng đơn: **Chờ xác nhận → Đã xác nhận → Shipper đã nhận đơn → Đang giao → Hoàn tất**. Admin xác nhận đơn/nhận tiền và có thể hủy đơn chưa hoàn tất để hoàn tồn kho. Shipper nhận đơn, bắt đầu giao rồi chụp/chọn ảnh mới được xác nhận đã giao. Đơn SePay phải được xác nhận đã thanh toán trước khi hoàn tất. Ảnh được nén bằng canvas, cạnh dài tối đa 1280px, data URL tối đa 512 KB; vị trí là tùy chọn. Nếu hết dung lượng, đơn vẫn ở trạng thái đang giao để thử lại với ảnh nhỏ hơn.
+## 1. Yêu cầu môi trường & Cấu trúc thư mục
 
-Admin xem dòng thời gian, shipper và ảnh (có thể phóng to) trong chi tiết đơn. Khách đăng nhập chỉ thấy đơn của mình và ảnh của đơn đã hoàn tất. Tổng quan dùng đơn thật để tính doanh thu và hiển thị đơn gần đây; không có dữ liệu mẫu.
+- **Node.js `>= 22.16`** (kiểm tra bằng `node -v`)
+- **SQL Server trên Windows** (`MSSQLSERVER` hoặc `SQLEXPRESS`) — *chỉ bắt buộc khi chạy phần Backend + Database*
+- **`sqlcmd`** nằm trên `PATH` (ODBC SQL Server Command Line Utilities) và quyền **`sysadmin`** (Windows Authentication) để khởi tạo DB lần đầu
 
-**Dữ liệu chỉ lưu trong trình duyệt bằng localStorage**, đồng bộ sự kiện trong tab và giữa các tab cùng trình duyệt/cùng origin. Không chia sẻ đơn hay ảnh giữa điện thoại và máy tính; xóa dữ liệu trình duyệt sẽ mất dữ liệu. Quyền demo chỉ phục vụ trình diễn, chưa phải xác thực an toàn phía server.
+Cấu trúc dự án:
+- Thư mục gốc (**Frontend** React + Vite): `may-Studio-main/`
+- Thư mục **Backend API & SQL Server**: `may-Studio-main/server/`
 
-Các `TODO(server)`: upload ảnh lên object storage và chỉ lưu URL; khóa nhận đơn đồng thời; xác thực shipper và phân quyền thao tác phía server; xác minh thời gian/vị trí; dùng API/transaction cho lưu đơn và tồn kho; xác thực webhook SePay để xác nhận thanh toán.
+> **Lưu ý kiến trúc hiện tại**: Frontend mặc định chạy ở chế độ mock (`VITE_USE_MOCK=true`), lưu giỏ hàng, đơn hàng, tồn kho và ảnh giao hàng bằng `localStorage` trong trình duyệt. Backend trong `server/` hiện ở **Giai đoạn 2** (đã có schema 22 bảng SQL Server, seed dữ liệu, import sản phẩm và endpoint `GET /api/v1/health`, chưa có các route nghiệp vụ `/auth/*`, `/orders`, `/me`, ...). Bạn có thể chạy **riêng Frontend** để trải nghiệm giao diện ngay, hoặc chạy **cả Frontend + Backend + SQL Server** theo hướng dẫn bên dưới.
 
-Kiểm thử: `npm run lint`, `npm test`, `npm run build`, `npx playwright test tests/e2e/orders.spec.js tests/e2e/shipper.spec.js`.
+---
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 2. Chạy nhanh Website (Frontend)
 
-Currently, two official plugins are available:
+Mở PowerShell tại thư mục gốc dự án (`may-Studio-main`):
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+# 1. Cài đặt thư viện (chỉ cần chạy lần đầu nếu chưa có node_modules)
+npm install
 
-## React Compiler
+# 2. Khởi động website
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Mở trình duyệt tại: **`http://localhost:5173`**
 
-## Expanding the ESLint configuration
+### Tài khoản demo đăng nhập
+| Vai trò | Email | Mật khẩu | Ghi chú |
+| --- | --- | --- | --- |
+| **Admin** | `admin@gmail.com` | `123456` | Quản trị tổng quan, sản phẩm, xác nhận đơn & thanh toán |
+| **Shipper** | `shipper@gmail.com` | `123456` | Mở `/shipper` sau khi đăng nhập (Trần Văn Nam, mã `SP-0217`) |
+| **Khách hàng** | `demo@shop.vn` | `Demo1234` | Tài khoản khách hàng mẫu (kèm 2 địa chỉ trong DB seed) |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+---
 
-## Giỏ hàng và chuyển khoản SePay
+## 3. Kết nối Database (SQL Server) & Chạy Backend API
 
-Chạy `npm run dev`. Đơn hàng, tồn kho và giỏ hàng lưu bằng localStorage; dữ liệu chỉ chia sẻ trong cùng một trình duyệt. Không có backend hoặc cơ sở dữ liệu.
+### Bước 1: Chuẩn bị SQL Server (Mixed Mode + TCP/IP + Cổng tĩnh)
 
-Tài khoản nhận tiền công khai được cấu hình tại `src/config/sepay.js`. Chọn SePay rồi bấm **Đặt đơn chờ thanh toán** sẽ tạo đơn local ở trạng thái `pending` và mở bước **Trạng thái đơn hàng**. QR `qronly`, ngân hàng, chủ tài khoản, số tài khoản, số tiền và nội dung chuyển khoản chỉ hiển thị tại bước này. Đường dẫn có mã đơn giúp mở lại trạng thái sau khi tải lại trang. QR dùng tổng tiền đã chốt của đơn, không đánh dấu đã nhận tiền từ ảnh QR, nút bấm hoặc chuyển hướng trình duyệt.
+Node.js (`mssql` / driver `tedious`) bắt buộc kết nối qua **TCP/IP** bằng **SQL Server Authentication**.
 
-Chưa có kết nối tự động đối soát khoản chuyển tiền. `TODO(server)`: chuyển tạo mã đơn, xác thực số tiền và nhận webhook SePay sang server khi có backend; giữ các thay đổi trạng thái đơn tại `orderStore.js`. Không đặt API key hoặc webhook secret trong frontend. Không cần thêm thư viện để hiển thị QR.
+1. **Kiểm tra SQL Server đang chạy trên máy**:
+   ```powershell
+   Get-Service -Name '*SQL*' | Format-Table Name, DisplayName, Status -AutoSize
+   ```
+   - Nếu đang chạy instance mặc định **`MSSQLSERVER`**: dùng cổng **`1433`**.
+   - Nếu đang chạy **`SQLEXPRESS`**: đặt cổng tĩnh **`14330`** (hoặc cổng tùy chọn) và điền khớp vào `DB_PORT`.
 
-Kiểm tra giao diện: `npx playwright test tests/e2e/cart.spec.js tests/e2e/sepay.spec.js`. Test SePay chặn yêu cầu ảnh và dùng ảnh giả lập có nhãn kiểm thử; không chuyển tiền hoặc gọi SePay API. Kiểm thử tiện ích QR: `npx jest --runInBand src/utils/__tests__/sepayPayment.test.js`.
+2. **Bật Mixed Mode** (nếu chưa bật):
+   - Mở **SSMS**, kết nối vào `localhost` (hoặc `localhost\SQLEXPRESS`) bằng **Windows Authentication**.
+   - Chuột phải tên Server → **Properties** → **Security** → chọn **SQL Server and Windows Authentication mode** → **OK**.
 
-Để kiểm thử xác nhận tiền sau khi có backend: bật **Test mode** trong my.sepay.vn, dùng tài khoản/VA thử nghiệm và **Mô phỏng giao dịch**; đây là bước chưa triển khai trong bản local hiện tại.
+3. **Bật TCP/IP và cổng tĩnh**:
+   - **Cách nhanh (PowerShell Run as Administrator)** — dùng cho `MSSQLSERVER` (SQL Server 2022):
+     ```powershell
+     Set-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQLServer\SuperSocketNetLib\Tcp' -Name 'Enabled' -Value 1
+     Restart-Service -Name 'MSSQLSERVER' -Force
+     ```
+   - **Cách bằng giao diện (dùng cho mọi instance)**:
+     1. Nhấn `Win + R`, gõ `SQLServerManager16.msc` (với SQL Server 2022) và chạy bằng quyền **Administrator**.
+     2. Vào **SQL Server Network Configuration** → **Protocols for MSSQLSERVER** (hoặc **SQLEXPRESS**) → chuột phải **TCP/IP** → **Enable**.
+     3. Nhấp đúp **TCP/IP** → tab **IP Addresses** → kéo xuống mục **IPAll**:
+        - **TCP Dynamic Ports**: xóa trống (xóa cả số `0` nếu có).
+        - **TCP Port**: đặt `1433` (cho `MSSQLSERVER`) hoặc `14330` (cho `SQLEXPRESS`).
+     4. Vào **SQL Server Services** → chuột phải **SQL Server (MSSQLSERVER)** (hoặc **SQLEXPRESS**) → **Restart**.
 
-Tài liệu: https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code
+4. **Kiểm tra SQL Server đã mở TCP và Mixed Mode chưa** (thay `1433` bằng cổng của bạn nếu khác):
+   ```powershell
+   sqlcmd -S tcp:localhost,1433 -E -C -I -b -f 65001 -W -Q "SELECT @@SERVERNAME AS instance, CONVERT(INT,SERVERPROPERTY('IsIntegratedSecurityOnly')) AS windows_only, CONNECTIONPROPERTY('local_tcp_port') AS port"
+   ```
+   Đạt yêu cầu khi `windows_only = 0` và `port = 1433` (đúng cổng bạn đặt).
 
-Admin kiểm tra ngân hàng rồi vào **Đơn hàng → Xác nhận đã nhận tiền → Đã kiểm tra và nhận đủ tiền**. Xác nhận tiền đi qua `updateOrderStatus`; đơn chuyển sang `confirmed`, trạng thái thanh toán là `paid` và có thời gian xác nhận thủ công. Trang trạng thái của khách cập nhật **Thanh toán thành công** qua sự kiện localStorage, kể cả ở tab khác trong cùng trình duyệt. Tài khoản khách → **Đơn hàng** cũng hiển thị kết quả và liên kết xem QR/xác nhận. Đây là xác nhận thủ công, chưa tự nhận giao dịch SePay; hủy đơn đã trả tiền không tự hoàn tiền.
+---
 
-<details>
-<summary>Danh sách tệp triển khai shipper và giao diện Admin</summary>
+### Bước 2: Cài thư viện Backend & cấu hình `server/.env`
 
-Tệp thêm mới:
+Mở PowerShell, di chuyển vào thư mục `server`:
 
-- `src/components/AdminPage/hooks/useOverviewOrders.js`
-- `src/components/OrderDeliveryDetails/OrderDeliveryDetails.jsx`
-- `src/components/OrderDeliveryDetails/styles.module.scss`
-- `src/components/ShipperPage/DeliveryProofCapture/DeliveryProofCapture.jsx`
-- `src/components/ShipperPage/DeliveryProofCapture/styles.module.scss`
-- `src/components/ShipperPage/ShipperOrderCard/ShipperOrderCard.jsx`
-- `src/components/ShipperPage/ShipperOrderCard/styles.module.scss`
-- `src/components/ShipperPage/ShipperPage.jsx`
-- `src/components/ShipperPage/hooks/useDeliveryProof.js`
-- `src/components/ShipperPage/hooks/useShipperOrders.js`
-- `src/components/ShipperPage/styles.module.scss`
-- `tests/e2e/shipper.spec.js`
+```powershell
+cd server
+npm ci
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+```
 
-Tệp sửa (bao gồm cập nhật fixture kiểm thử cho hợp đồng đăng ký hiện có):
+Mở file `server/.env` và điền thông tin khớp với SQL Server trên máy bạn:
 
-- `README.md`
-- `src/Routes/Routes.js`
-- `src/apis/__tests__/customerService.test.js`
-- `src/apis/__tests__/mockHandlers.test.js`
-- `src/apis/authService.js`
-- `src/apis/mock/mockHandlers.js`
-- `src/assets/styles/_variable.scss`
-- `src/assets/styles/variables.scss`
-- `src/components/AdminPage/AdminHeader/styles.module.scss`
-- `src/components/AdminPage/AdminPage.jsx`
-- `src/components/AdminPage/AdminSidebar/styles.module.scss`
-- `src/components/AdminPage/OrdersSection/OrdersSection.jsx`
-- `src/components/AdminPage/OrdersSection/styles.module.scss`
-- `src/components/AdminPage/OverviewDashboard/OverviewDashboard.jsx`
-- `src/components/AdminPage/OverviewDashboard/styles.module.scss`
-- `src/components/AdminPage/PageHeading/PageHeading.jsx`
-- `src/components/AdminPage/PageHeading/styles.module.scss`
-- `src/components/AdminPage/hooks/__tests__/useAdminOrders.test.js`
-- `src/components/AdminPage/styles.module.scss`
-- `src/components/ContentSideBar/Login/hooks/useLogin.js`
-- `src/components/CustomerProfile/CustomerProfile.jsx`
-- `src/components/CustomerProfile/styles.module.scss`
-- `src/components/ProtectedRoute.jsx`
-- `src/config/auth.js`
-- `src/utils/__tests__/orderStore.test.js`
-- `src/utils/imageUpload.js`
-- `src/utils/orderStore.js`
-- `src/utils/orderStore.test.js`
-- `tests/e2e/orders.spec.js`
+```env
+DB_SERVER=localhost
+DB_PORT=1433
+DB_NAME=MayStudio
+DB_USER=maystudio_app
+DB_PASSWORD=MatKhauManh@2026
+DB_ENCRYPT=true
+DB_TRUST_CERT=true
+PORT=3000
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:4186
+OTP_DEBUG=true
+```
 
-Các thay đổi có sẵn tại `src/components/CheckoutPage/styles.module.scss` và `tests/e2e/sepay.spec.js` được giữ nguyên.
+| Biến | Ghi chú |
+| --- | --- |
+| `DB_SERVER` | Dùng `localhost`. Khi nối qua cổng TCP cố định, **không** ghép thêm `\SQLEXPRESS`. |
+| `DB_PORT` | `1433` cho `MSSQLSERVER`, hoặc `14330` nếu bạn cấu hình `SQLEXPRESS` ở cổng `14330`. |
+| `DB_USER` | Giữ `maystudio_app`. **Không dùng `sa`** (hệ thống chặn `sa`). |
+| `DB_PASSWORD` | Mật khẩu mạnh theo chính sách Windows (chữ hoa, chữ thường, số, ký tự đặc biệt), 1 dòng, không chứa `$(`, bọc trong dấu nháy kép nếu có `#`. |
+| `DB_PROVISION_SERVER` | *(Tùy chọn)* Mặc định `provision.js` kết nối `lpc:localhost`. Nếu bạn dùng named instance như `SQLEXPRESS`, thêm dòng `DB_PROVISION_SERVER=lpc:localhost\SQLEXPRESS` vào `server/.env`. |
 
-</details>
+> Không commit `server/.env` lên Git (đã có trong `.gitignore`).
+
+---
+
+### Bước 3: Khởi tạo Database, Seed dữ liệu & Import sản phẩm (chạy 1 lần đầu)
+
+Vẫn trong thư mục `server`, chạy lần lượt:
+
+```powershell
+# 1. Tạo DB MayStudio, login/user maystudio_app, 22 bảng và sequence
+npm run db:provision
+
+# 2. Seed địa giới hành chính và tài khoản mẫu (admin, shipper, demo)
+npm run db:setup
+
+# 3. Import sản phẩm & biến thể (tự dùng 3 sản phẩm mẫu nếu nguồn ngoài không phản hồi)
+npm run db:import-products
+```
+
+| Lệnh bổ sung | Tác dụng |
+| --- | --- |
+| `npm run db:import-products -- --preview` | Chỉ xem trước số sản phẩm/biến thể từ nguồn mà không ghi vào DB. |
+| `npm run db:reset -- --confirm` | **Cẩn thận:** Xóa toàn bộ dữ liệu trong 22 bảng và seed lại (giữ nguyên schema/login). Cần chạy lại `db:import-products` sau khi reset. Không dùng để sửa lỗi kết nối. |
+
+---
+
+### Bước 4: Chạy Backend & Kiểm tra kết nối
+
+Từ những lần sau, bạn chỉ cần chạy 2 cửa sổ PowerShell song song:
+
+- **Terminal 1 (Backend API)** tại `may-Studio-main/server`:
+  ```powershell
+  npm start
+  # Hoặc npm run dev để tự reload khi sửa code
+  ```
+- **Terminal 2 (Frontend Web)** tại `may-Studio-main`:
+  ```powershell
+  npm run dev
+  ```
+
+Kiểm tra kết nối DB tại **`http://localhost:3000/api/v1/health`** hoặc chạy PowerShell:
+```powershell
+Invoke-RestMethod http://localhost:3000/api/v1/health
+```
+- **HTTP 200** với `{"ok": true, "database": "connected"}`: kết nối SQL Server thành công.
+- **HTTP 503** với `database: unavailable`: SQL Server chưa sẵn sàng hoặc sai cấu hình (đổi `.env` xong cần chạy lại `npm start`).
+
+### Xem Database bằng SSMS
+Mở **SSMS** → Server name: `localhost` (hoặc `.`; dùng `localhost\SQLEXPRESS` nếu cài Express) → đăng nhập bằng **Windows Authentication** hoặc **SQL Server Authentication** (`maystudio_app` + mật khẩu trong `server/.env`) → mở **Databases → MayStudio → Tables** (22 bảng tiếng Việt không dấu).
+
+---
+
+## 4. Hướng dẫn các luồng tính năng chính trên Website
+
+### 4.1. Luồng đơn hàng, Shipper & Ảnh xác nhận giao hàng
+- Đăng nhập Shipper (`shipper@gmail.com / 123456`) rồi mở `/shipper`.
+- Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Shipper đã nhận đơn → Đang giao → Hoàn tất**.
+- **Admin** xác nhận đơn / xác nhận đã nhận tiền và có thể hủy đơn chưa hoàn tất để hoàn tồn kho; xem dòng thời gian, shipper và phóng to ảnh giao hàng trong chi tiết đơn.
+- **Shipper** nhận đơn, bắt đầu giao rồi chụp/chọn ảnh mới được xác nhận đã giao. Ảnh được nén bằng canvas (cạnh dài tối đa `1280px`, data URL tối đa `512 KB`), vị trí là tùy chọn.
+- **Khách hàng** đăng nhập chỉ thấy đơn của mình và ảnh của đơn đã hoàn tất.
+- **Lưu ý dữ liệu trình duyệt**: Dữ liệu giỏ hàng, đơn hàng và ảnh hiện lưu trong `localStorage`, đồng bộ giữa các tab cùng trình duyệt/cùng origin, không chia sẻ giữa điện thoại và máy tính; xóa dữ liệu trình duyệt sẽ mất dữ liệu.
+
+### 4.2. Giỏ hàng & Chuyển khoản SePay
+- Tài khoản nhận tiền công khai cấu hình tại `src/config/sepay.js`.
+- Chọn **SePay** rồi bấm **Đặt đơn chờ thanh toán** để tạo đơn ở trạng thái `pending` và mở bước **Trạng thái đơn hàng** (hiển thị QR `qronly`, thông tin ngân hàng, số tiền và nội dung chuyển khoản; đường dẫn có mã đơn giúp mở lại sau khi tải lại trang).
+- **Xác nhận thanh toán thủ công**: Bản local chưa tự đối soát webhook SePay. Admin kiểm tra giao dịch ngân hàng rồi vào **Đơn hàng → Xác nhận đã nhận tiền → Đã kiểm tra và nhận đủ tiền** để chuyển đơn sang `confirmed` / `paid` (đơn SePay phải được xác nhận đã thanh toán trước khi shipper hoàn tất; hủy đơn đã trả tiền không tự hoàn tiền).
+- Tài liệu tạo QR SePay: https://developer.sepay.vn/vi/tien-ich-khac/tao-qr-code
+
+### 4.3. Các hạng mục `TODO(server)` khi nối API thật
+- Chuyển lưu đơn, tồn kho, tạo mã đơn và xác thực số tiền sang API/transaction phía server.
+- Upload ảnh giao hàng lên object storage và chỉ lưu URL; khóa nhận đơn đồng thời; xác thực & phân quyền Admin/Shipper phía server; xác minh thời gian/vị trí.
+- Nhận và xác thực webhook SePay phía server (không đặt API key hoặc webhook secret trong frontend).
+
+---
+
+## 5. Kiểm thử & Build
+
+```powershell
+# Tại thư mục gốc may-Studio-main (Frontend)
+npm run lint
+npm test
+npm run build
+
+# Kiểm thử E2E bằng Playwright
+npx playwright test tests/e2e/orders.spec.js tests/e2e/shipper.spec.js
+npx playwright test tests/e2e/cart.spec.js tests/e2e/sepay.spec.js
+
+# Kiểm thử tiện ích QR SePay
+npx jest --runInBand src/utils/__tests__/sepayPayment.test.js
+
+# Tại thư mục server (Backend - không yêu cầu đang kết nối DB)
+cd server
+npm test
+```
+
+---
+
+## 6. Khắc phục sự cố thường gặp
+
+| Mã lỗi / Triệu chứng | Nguyên nhân | Cách xử lý |
+| --- | --- | --- |
+| `ESOCKET` / `ETIMEOUT` | Dịch vụ SQL Server đang dừng, chưa bật TCP/IP, sai `DB_PORT`, hoặc chưa restart service. | Chạy `Test-NetConnection localhost -Port 1433`. Nếu `TcpTestSucceeded` là `False`, làm lại **Bước 1** (bật TCP/IP, tắt Dynamic Ports, đặt cổng tĩnh và Restart SQL Server). |
+| `ELOGIN` | Chưa bật Mixed Mode, sai `DB_PASSWORD`, hoặc login chưa ánh xạ user trong `MayStudio`. | Kiểm tra `windows_only = 0` ở Bước 1. Thử đăng nhập trực tiếp: `sqlcmd -S tcp:localhost,1433 -U maystudio_app -C -b -I -f 65001 -d MayStudio -Q "SELECT DB_NAME(), USER_NAME()"` để đối chiếu mật khẩu. |
+| `DB_CONFIG` | `DB_PASSWORD` đang trống trong `server/.env` hoặc `DB_USER` đang đặt là `sa`. | Điền `DB_PASSWORD` hợp lệ, giữ `DB_USER=maystudio_app` trong `server/.env` và khởi động lại Node. |
+| `db:provision` lỗi kết nối | Sai tên instance SQL Server hoặc thiếu quyền `sysadmin`. | Nếu dùng `SQLEXPRESS`, thêm `DB_PROVISION_SERVER=lpc:localhost\SQLEXPRESS` vào `server/.env`. Nếu dùng `MSSQLSERVER`, giữ mặc định `lpc:localhost`. |
+| `EREQUEST` | Chưa chạy `db:provision` trước khi chạy `db:setup`, hoặc thiếu quyền ghi bảng. | Chạy lại `npm run db:provision` trước rồi chạy `npm run db:setup`. |

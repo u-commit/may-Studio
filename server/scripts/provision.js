@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-const { DB_PASSWORD: password = '' } = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'));
+const { DB_PASSWORD: password = '', DB_PROVISION_SERVER: server = 'lpc:localhost' } = parseEnv(readFileSync(new URL('../.env', import.meta.url), 'utf8'));
 if (/[\r\n\0]|\$\(/.test(password)) {
   throw new Error('Mật khẩu SQLCMD phải nằm trên một dòng và không chứa ký hiệu mở biến SQLCMD.');
 }
@@ -11,7 +11,7 @@ const files = ['00_create_db_login.sql', '01_schema.sql', '02_shipper_accounts.s
 const directory = fileURLToPath(new URL('../database/', import.meta.url));
 for (const file of files) {
   const result = spawnSync('sqlcmd.exe', [
-    '-S', 'lpc:LAPTOP-G5O79VR4\\SQLEXPRESS', '-E', '-C', '-b', '-I', '-f', '65001', '-l', '10', '-i', file,
+    '-S', server, '-E', '-C', '-b', '-I', '-f', '65001', '-l', '10', '-i', file,
   ], {
     cwd: directory,
     windowsHide: true,
