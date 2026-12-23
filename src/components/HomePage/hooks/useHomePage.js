@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import useProducts from '@/hooks/useProducts';
 import useStorefrontVariants from '../../ProductItem/useStorefrontVariants';
 import { getSellingInfo } from '@/utils/sellingInfo';
+/** Lấy danh mục tên. */
 function getCategoryName(product) {
   const category = product.category ?? product.categoryName ?? product.type;
   if (typeof category === 'string') return category;
   return category?.name ?? category?.title ?? '';
 }
+/** Quản lý trạng thái và thao tác home trang cho component. */
 export default function useHomePage() {
   const { products: listProducts, loading, slow } = useProducts();
   const [search, setSearch] = useState('');
@@ -44,6 +46,7 @@ export default function useHomePage() {
   }, [listProducts, search, category]);
   const hasSearch = Boolean(search.trim());
   const showFeaturedBanner = category === 'all' && !hasSearch;
+  /** Thực hiện chức năng apply tìm kiếm. */
   function applySearch(nextSearch, nextCategory) {
     setSearch(nextSearch);
     setCategory(nextCategory);

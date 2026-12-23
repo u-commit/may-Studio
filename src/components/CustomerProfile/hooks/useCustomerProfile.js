@@ -4,10 +4,12 @@ import * as api from '../../../apis/customerService';
 import { AuthContext } from '../../../contexts/authContext';
 import { avatarError, codeError, contactError, nameError } from '../../../utils/customerValidation';
 
+/** Quản lý trạng thái và thao tác yêu cầu cho component. */
 export function useRequest() {
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  /** Thực hiện chức năng run. */
   async function run(work, success) {
     if (lock.current) return;
     lock.current = true;
@@ -27,6 +29,7 @@ export function useRequest() {
   }
   return { busy, error, run, clearError: () => setError('') };
 }
+/** Quản lý trạng thái và thao tác resource cho component. */
 export function useResource(load) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -39,12 +42,15 @@ export function useResource(load) {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [load, attempt]);
+  /** Thử lại. */
   const retry = () => { setError(''); setLoading(true); setAttempt(n => n + 1); };
   return { data, setData, loading, error, retry };
 }
+/** Quản lý trạng thái và thao tác khách hàng hồ sơ cho component. */
 export function useCustomerProfile() {
   const resource = useResource(api.getProfile);
   const action = useRequest();
+  /** Cập nhật. */
   const update = (work, message) => action.run(async () => {
     const patch = await work();
     resource.setData(user => ({ ...user, ...patch }));
@@ -60,6 +66,7 @@ export function useCustomerProfile() {
 }
 
 // Show the signed-in customer's existing details while fetching the latest profile.
+/** Quản lý trạng thái và thao tác editable khách hàng hồ sơ cho component. */
 export function useEditableCustomerProfile(user) {
   const { session, syncCustomerProfile } = useContext(AuthContext);
   const model = useCustomerProfile();
@@ -71,6 +78,7 @@ export function useEditableCustomerProfile(user) {
   return { ...model, profile: { ...user, ...latest } };
 }
 
+/** Quản lý trạng thái và thao tác ảnh đại diện editor cho component. */
 export function useAvatarEditor() {
   const [source, setSource] = useState('');
   const [offset, setOffset] = useState(50);
@@ -79,6 +87,7 @@ export function useAvatarEditor() {
   const canvasRef = useRef(null);
   const changeOffset = useCallback((value) => { setReady(false); setOffset(value); }, []);
   const reset = useCallback(() => { setSource(''); setOffset(50); setError(''); setReady(false); }, []);
+  /** Chọn. */
   function select(file) {
     reset();
     const issue = avatarError(file);
@@ -104,6 +113,7 @@ export function useAvatarEditor() {
     image.src = source;
     return () => { active = false; };
   }, [source, offset]);
+  /** Lưu. */
   async function save(upload) {
     const blob = await new Promise(resolve => canvasRef.current.toBlob(resolve, 'image/png'));
     if (!blob) { setError('Không thể cắt ảnh. Vui lòng thử lại.'); return; }
@@ -112,6 +122,7 @@ export function useAvatarEditor() {
   return { source, offset, setOffset: changeOffset, ready, error, canvasRef, select, reset, save };
 }
 
+/** Quản lý trạng thái và thao tác contact verification cho component. */
 export function useContactVerification(method, model, onClose) {
   const [value, setValue] = useState('');
   const [code, setCode] = useState('');
@@ -126,6 +137,7 @@ export function useContactVerification(method, model, onClose) {
   }, [challenge]);
   const seconds = challenge ? Math.max(0, Math.ceil((Date.parse(challenge.resendAvailableAt) - now) / 1000)) : 0;
   const expired = challenge && now >= Date.parse(challenge.expiresAt);
+  /** Gửi. */
   async function send() {
     const error = contactError(method, value);
     setIssue(error);
@@ -133,6 +145,7 @@ export function useContactVerification(method, model, onClose) {
     const next = await model.send(method, value, 'customer-verification');
     if (next) { setNow(Date.now()); setChallenge(next); setCode(''); }
   }
+  /** Gửi. */
   async function submit(e) {
     e.preventDefault();
     if (!challenge) return send();
@@ -143,6 +156,7 @@ export function useContactVerification(method, model, onClose) {
   return { value, setValue, code, setCode, challenge, issue, label, seconds, expired, send, submit };
 }
 
+/** Quản lý trạng thái và thao tác hồ sơ biểu mẫu cho component. */
 export function useProfileForm(profile) {
   const [fullName, setName] = useState(profile.fullName);
   const [displayName, setDisplay] = useState(profile.displayName || '');

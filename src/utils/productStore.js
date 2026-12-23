@@ -1,6 +1,7 @@
 export const PRODUCT_CHANGES_STORAGE_KEY = 'may-studio-product-changes';
 export const PRODUCT_CHANGES_EVENT = 'may-studio:products-updated';
 
+/** Đọc changes. */
 function readChanges() {
   try {
     const value = getJSON(PRODUCT_CHANGES_STORAGE_KEY, null);
@@ -14,16 +15,19 @@ function readChanges() {
   }
 }
 
+/** Lấy mã định danh. */
 function getId(product) {
   return String(product?.id ?? product?._id ?? '');
 }
 
+/** Ghi changes. */
 function writeChanges(changes) {
   if (!setJSON(PRODUCT_CHANGES_STORAGE_KEY, changes)) return false;
   window.dispatchEvent(new Event(PRODUCT_CHANGES_EVENT));
   return true;
 }
 
+/** Thực hiện chức năng apply sản phẩm changes. */
 export function applyProductChanges(products) {
   const changes = readChanges();
   const deletedIds = new Set(changes.deletedIds);
@@ -38,6 +42,7 @@ export function applyProductChanges(products) {
   return [...addedProducts, ...currentProducts];
 }
 
+/** Lưu sản phẩm change. */
 export function saveProductChange(product, { isNew = false } = {}) {
   const id = getId(product);
   if (!id) return;
@@ -56,6 +61,7 @@ export function saveProductChange(product, { isNew = false } = {}) {
   writeChanges(changes);
 }
 
+/** Xóa sản phẩm change. */
 export function deleteProductChange(id) {
   const productId = String(id);
   const changes = readChanges();

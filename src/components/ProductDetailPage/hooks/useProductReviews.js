@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { getJSON, setJSON } from '@/utils/storage';
+/** Lấy storage key. */
 function getStorageKey(productId) {
   return `may-studio-product-reviews-${productId}`;
 }
+/** Đọc các đánh giá. */
 function readReviews(productId) {
   try {
     const saved = getJSON(getStorageKey(productId), []);
@@ -11,9 +13,11 @@ function readReviews(productId) {
     return [];
   }
 }
+/** Quản lý trạng thái và thao tác sản phẩm các đánh giá cho component. */
 export default function useProductReviews({ productId }) {
   const [reviews, setReviews] = useState(() => readReviews(productId));
   const [rating, setRating] = useState(0);
+  /** Gửi đánh giá. */
   function submitReview(event) {
     event.preventDefault();
     if (!rating) return;

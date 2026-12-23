@@ -3,10 +3,12 @@ import cors from 'cors';
 import { config } from './config.js';
 import { ping } from './db.js';
 
+/** Thực hiện chức năng failure. */
 function failure(res, status, code, message) {
   return res.status(status).json({ message, error: { code, message, details: {} } });
 }
 
+/** Tạo app. */
 export function createApp(checkDatabase = ping) {
   const app = express();
   app.disable('x-powered-by');

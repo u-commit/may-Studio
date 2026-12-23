@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import useOrders from '@/hooks/useOrders';
 import { cancelOrder, updateOrderStatus } from '@/utils/orderStore';
 
+/** Quản lý trạng thái và thao tác quản trị viên danh sách đơn hàng cho component. */
 export default function useAdminOrders({ onError }) {
   const { orders, refreshOrders } = useOrders();
   const [filter, setFilter] = useState('all');
@@ -22,6 +23,7 @@ export default function useAdminOrders({ onError }) {
     [orders, filter]
   );
 
+  /** Thực hiện xử lý confirm action. */
   const confirmAction = () => {
     if (!confirmation) return;
 

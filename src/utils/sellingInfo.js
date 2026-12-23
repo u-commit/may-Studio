@@ -1,4 +1,6 @@
+/** Lấy selling info. */
 export function getSellingInfo(variants = []) {
+  /** Thực hiện xử lý trạng thái hoạt động. */
   const active = (Array.isArray(variants) ? variants : []).filter((variant) => Boolean(variant?.isActive ?? variant?.status === 'active'));
   const prices = active.map((variant) => {
     const salePrice = Number(variant.salePrice);

@@ -5,11 +5,78 @@
   flex-direction: column;
   padding: 30px 20px 0 20px;
   height: 95%;
-  .boxContent {
-  }
+  min-height: 0;
+  overflow: hidden;
 
   .boxIcon {
     @include flex_box_custom(center, center, 10px);
     flex-direction: column;
+    padding-top: 12px;
   }
+
+  .itemsList {
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+    padding: 18px 0;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 24px;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e9e9e5;
+  }
+
+  .itemImage {
+    width: 76px;
+    height: 92px;
+    object-fit: cover;
+    background: #f4f4f1;
+    color: #777;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+  }
+
+  .itemInfo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .itemName {
+    color: inherit;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .itemDetails {
+    color: #777d77;
+    font-size: 12px;
+  }
+
+  .itemActions {
+    margin-top: 4px;
+    :global(button) { min-height: 34px; font-size: 12px; }
+  }
+
+  .removeButton {
+    align-self: start;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #7c837c;
+    font-size: 22px;
+    cursor: pointer;
+  }
+}
+
+.emptyState {
+  padding: 30px 12px;
+  color: #7c837c;
+  text-align: center;
+  font-size: 13px;
 }

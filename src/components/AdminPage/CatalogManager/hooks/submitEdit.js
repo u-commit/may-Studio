@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 
+/** Quản lý trạng thái và thao tác submit edit cho component. */
 export default function useSubmitEdit({
   editing,
   editValue,

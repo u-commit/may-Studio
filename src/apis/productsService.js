@@ -7,9 +7,12 @@ const CACHE_TTL = 60_000;
 const PRODUCT_REQUEST_TIMEOUT = 65_000;
 const memoryCache = new Map();
 const pending = new Map();
+/** Thực hiện xử lý bộ nhớ đệm key. */
 const cacheKey = (params) => JSON.stringify(Object.fromEntries(Object.entries(params ?? {}).sort(([a], [b]) => a.localeCompare(b))));
+/** Kiểm tra sản phẩm dữ liệu gửi lên. */
 const isProductPayload = (data) => Array.isArray(data) || Array.isArray(data?.contents) || Array.isArray(data?.products) || Array.isArray(data?.data?.contents) || Array.isArray(data?.data?.products) || Array.isArray(data?.data);
 
+/** Đọc bộ nhớ đệm. */
 function readCache(key) {
   const memory = memoryCache.get(key);
   if (memory) return memory;
@@ -20,20 +23,24 @@ function readCache(key) {
   return entry;
 }
 
+/** Lấy cached danh sách sản phẩm. */
 export function getCachedProducts(params) {
   const entry = readCache(cacheKey(params));
   return entry && { data: entry.data, stale: Date.now() - entry.savedAt >= CACHE_TTL };
 }
 
+/** Đăng ký lắng nghe. */
 function subscribe(request, signal) {
   if (!signal) return request;
   return new Promise((resolve, reject) => {
+    /** Thực hiện xử lý abort. */
     const abort = () => reject(normalizeApiError({ code: 'ERR_CANCELED' }));
     signal.addEventListener('abort', abort, { once: true });
     request.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
 }
 
+/** Lấy sản phẩm. */
 const getProduct = async (params = {}, { force = false, signal } = {}) => {
   if (signal?.aborted) throw normalizeApiError({ code: 'ERR_CANCELED' });
   const key = cacheKey(params);

@@ -11,6 +11,7 @@ import {
   MAX_IMAGE_BYTES,
   readImage,
 } from '@/utils/imageUpload';
+/** Tạo draft. */
 function createDraft(product) {
   return {
     id: 'new-' + createVariantId(),
@@ -32,6 +33,7 @@ function createDraft(product) {
     skuEdited: false,
   };
 }
+/** Quản lý trạng thái và thao tác biến thể batch biểu mẫu cho component. */
 export default function useVariantBatchForm({
   product,
   colors,
@@ -57,6 +59,7 @@ export default function useVariantBatchForm({
       : color
   );
   const isReadingImages = Object.values(readingRows).some(Boolean);
+  /** Cập nhật row. */
   function updateRow(id, field, value) {
     setRows((current) =>
       current.map((row) => {
@@ -106,10 +109,12 @@ export default function useVariantBatchForm({
     });
     setFormError('');
   }
+  /** Thêm row. */
   function addRow() {
     setRows((current) => [...current, createDraft(product)]);
     setFormError('');
   }
+  /** Xóa row. */
   function removeRow(id) {
     setRows((current) => current.filter((row) => row.id !== id));
     setErrors((current) => {
@@ -127,6 +132,7 @@ export default function useVariantBatchForm({
       return next;
     });
   }
+  /** Thêm images. */
   async function addImages(id, event) {
     const files = [...(event.target.files ?? [])];
     event.target.value = '';
@@ -186,6 +192,7 @@ export default function useVariantBatchForm({
       }));
     }
   }
+  /** Xóa hình ảnh. */
   function removeImage(id, index) {
     setRows((current) =>
       current.map((row) => {
@@ -201,6 +208,7 @@ export default function useVariantBatchForm({
       })
     );
   }
+  /** Gửi. */
   function submit(event) {
     event.preventDefault();
     setFormError('');
@@ -236,6 +244,7 @@ export default function useVariantBatchForm({
     }
     onAdd(candidates);
   }
+  /** Thêm matrix. */
   function addMatrix() {
     const matrixRows = createVariantMatrix(
       product,

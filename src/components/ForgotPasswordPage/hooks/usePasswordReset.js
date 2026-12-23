@@ -7,6 +7,7 @@ import {
 import { contactError, passwordError } from '../../../utils/customerValidation';
 import { SideBarContext } from '../../../contexts/SideBarContext.js';
 import { useContext } from 'react';
+/** Quản lý trạng thái và thao tác mật khẩu reset cho component. */
 export default function usePasswordReset() {
   const navigate = useNavigate();
   const { setIsOpen, setType } = useContext(SideBarContext);
@@ -21,6 +22,7 @@ export default function usePasswordReset() {
   const [isError, setIsError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [complete, setComplete] = useState(false);
+  /** Gửi code. */
   async function sendCode(event) {
     event?.preventDefault();
     if (busy) return;
@@ -50,6 +52,7 @@ export default function usePasswordReset() {
       setBusy(false);
     }
   }
+  /** Gửi. */
   async function submit(event) {
     event.preventDefault();
     if (!challenge || busy) return;
@@ -90,6 +93,7 @@ export default function usePasswordReset() {
       setBusy(false);
     }
   }
+  /** Thực hiện chức năng open login. */
   function openLogin() {
     setType('login');
     setIsOpen(false);

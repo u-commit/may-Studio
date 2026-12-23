@@ -3,6 +3,7 @@ import { getJSON } from '@/utils/storage';
 
 // Individual keys let two admin tabs record expenses without overwriting each other.
 const prefix = 'may-studio-expense:';
+/** Đọc các khoản chi. */
 function readExpenses() {
   let keys;
   try {
@@ -23,9 +24,11 @@ function readExpenses() {
     );
 }
 
+/** Quản lý trạng thái và thao tác các khoản chi cho component. */
 export default function useExpenses() {
   const [expenses, setExpenses] = useState(readExpenses);
   useEffect(() => {
+    /** Đồng bộ. */
     const sync = (event) => {
       if (event.key === null || event.key?.startsWith(prefix))
         setExpenses(readExpenses());
@@ -33,6 +36,7 @@ export default function useExpenses() {
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
+  /** Thêm khoản chi. */
   function addExpense(entry) {
     const key =
       prefix +

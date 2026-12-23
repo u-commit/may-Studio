@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { closePool } from '../src/db.js';
 
+/** Đọc câu lệnh SQL. */
 export const readSql = name => readFile(new URL('../database/' + name, import.meta.url), 'utf8');
 
 const messages = {
@@ -11,6 +12,7 @@ const messages = {
   EREQUEST: 'Kiểm tra schema, dữ liệu và quyền ghi trong MayStudio.',
 };
 
+/** Thực hiện chức năng run. */
 export async function run(work) {
   try {
     await work();

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+/** Tính time left. */
 function calculateTimeLeft(targetDate) {
   const difference = new Date(targetDate).getTime() - Date.now();
   if (!(difference > 0)) return {};
@@ -12,6 +13,7 @@ function calculateTimeLeft(targetDate) {
   };
 }
 
+/** Quản lý trạng thái và thao tác countdown cho component. */
 export default function useCountdown(targetDate) {
   const [timeLeft, setTimeLeft] = useState(() => calculateTimeLeft(targetDate));
 

@@ -1,6 +1,9 @@
 import useProductPurchase from '../../hooks/useProductPurchase.js';
 import Button from '@components/Button/Button';
+import { CiHeart } from 'react-icons/ci';
 import { getColorHex } from '@/apis/productVariantsService';
+import useWishlist from '@/hooks/useWishlist';
+import { toggleWishlistItem } from '@/utils/wishlistStore';
 import styles from './styles.module.scss';
 const {
   cartActions,
@@ -48,9 +51,34 @@ function ProductPurchasePanel({ product, details }) {
     product,
     details,
   });
+  const { items: wishlistItems } = useWishlist();
+  const productId = String(product.id ?? product._id ?? '');
+  const isFavorite = wishlistItems.some((item) => String(item.productId) === productId);
+
   return (
     <section className={container}>
-      <h1 className={productName}>{product.name}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <h1 className={productName}>{product.name}</h1>
+        <button
+          type='button'
+          onClick={() => toggleWishlistItem({
+            productId,
+            name: product.name,
+            image: selectedVariant?.image || product.images?.[0] || '',
+            variantId: selectedVariant?.id ?? '',
+            price: displayPrice,
+            stock,
+            color: selectedVariant?.color?.name ?? '',
+            size: selectedVariant?.size ?? '',
+            sku: selectedVariant?.sku ?? '',
+          })}
+          aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+          aria-pressed={isFavorite}
+          style={{ border: 0, background: 'transparent', cursor: 'pointer', fontSize: 26, color: isFavorite ? '#c45b65' : 'inherit' }}
+        >
+          <CiHeart />
+        </button>
+      </div>
       <p className={productPrice}>
         {regularPrice > displayPrice && <del>{formatPrice(regularPrice)} </del>}
         {formatPrice(displayPrice)}

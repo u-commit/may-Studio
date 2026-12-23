@@ -1,3 +1,4 @@
+/** Thực hiện chức năng local day. */
 export function localDay(date) {
   return [
     date.getFullYear(),
@@ -6,6 +7,7 @@ export function localDay(date) {
   ].join('-');
 }
 
+/** Thực hiện chức năng tài chính danh sách bản ghi. */
 export function financeEntries(orders, expenses) {
   const entries = expenses.map(({ date, description, amount }) => ({
     date,
@@ -36,6 +38,7 @@ export function financeEntries(orders, expenses) {
   return entries.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** Thực hiện chức năng yearly báo cáo. */
 export function yearlyReport(entries, year) {
   const months = Array.from({ length: 12 }, (_, i) => ({
     month: i + 1,

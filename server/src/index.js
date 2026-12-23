@@ -10,6 +10,7 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 
+/** Dừng. */
 function stop() {
   server.close(() => closePool().catch(() => { process.exitCode = 1; }));
 }

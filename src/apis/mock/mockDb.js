@@ -2,11 +2,13 @@ import { emailError, normalizeEmail, normalizePhone, phoneError } from '../../ut
 
 const storageKey = 'may-studio-customer-db-v1';
 // Băm đơn giản chỉ dành cho dữ liệu giả trong trình duyệt.
+/** Thực hiện chức năng mock hash. */
 export function mockHash(value) {
   let hash = 2166136261;
   for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   return (hash >>> 0).toString(16);
 }
+/** Đặt lại mock db. */
 export function resetMockDb() {
   const user = { id: 'demo', fullName: 'Nguyễn Minh An', displayName: 'Minh An', email: 'demo@shop.vn',
     phone: '+84912345678', avatarUrl: null, passwordHash: mockHash('demo:Demo1234') };
@@ -19,7 +21,9 @@ export function resetMockDb() {
   saveDb(db);
   return db;
 }
+/** Lưu db. */
 export function saveDb(db) { localStorage.setItem(storageKey, JSON.stringify(db)); }
+/** Đọc db. */
 export function readDb() {
   const stored = localStorage.getItem(storageKey);
   return stored ? JSON.parse(stored) : resetMockDb();
@@ -27,6 +31,7 @@ export function readDb() {
 
 // Older storefront sessions keep their original login in username even after
 // the customer edits the email/phone displayed on their local profile.
+/** Thực hiện chức năng storefront hồ sơ. */
 export function storefrontProfile(db, account) {
   const sourceId = String(account.id ?? account._id ?? '').trim();
   const login = normalizeEmail(account.username || account.email || account.phone);

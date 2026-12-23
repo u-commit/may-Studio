@@ -15,6 +15,7 @@ const contract = {
   setDefaultAddress: ['PUT', '/me/addresses/:id/default'], getLocations: ['GET', '/locations'],
   createOrder: ['POST', '/orders'], listOrders: ['GET', '/orders'],
 };
+/** Gửi yêu cầu. */
 async function request(op, body, token, id) {
   const [method, template] = contract[op];
   if (!__CUSTOMER_API_URL__) throw new Error('Chưa cấu hình địa chỉ API.');
@@ -34,6 +35,7 @@ async function request(op, body, token, id) {
   if (!response.ok) throw Object.assign(new Error(data.error?.message || 'Yêu cầu thất bại.'), data.error, { status: response.status });
   return data;
 }
+/** Thực hiện chức năng call. */
 async function call(op, body, id, toastContainerId) {
   const token = getJSON(SESSION_KEY, null)?.token;
   try {
@@ -59,27 +61,48 @@ async function call(op, body, id, toastContainerId) {
     throw Object.assign(new Error(reason.message === 'Failed to fetch' ? 'Không thể kết nối. Vui lòng thử lại.' : reason.message), { status: 0 });
   }
 }
+/** Đăng ký. */
 export const register = data => call('register', data);
+/** Xác minh mã OTP. */
 export const verifyOtp = data => call('verifyOtp', data);
+/** Đăng nhập. */
 export const login = data => call('login', data);
+/** Gửi yêu cầu mật khẩu reset. */
 export const requestPasswordReset = identifier => call('requestPasswordReset', { identifier });
+/** Đặt lại mật khẩu. */
 export const resetPassword = data => call('resetPassword', data);
+/** Lấy hồ sơ. */
 export const getProfile = () => call('getProfile');
+/** Cập nhật hồ sơ. */
 export const updateProfile = data => call('updateProfile', data);
+/** Thực hiện xử lý upload ảnh đại diện. */
 export const uploadAvatar = avatar => call('uploadAvatar', { avatar });
+/** Thực hiện xử lý change email. */
 export const changeEmail = (email, toastContainerId) => call('changeEmail', { email }, undefined, toastContainerId);
+/** Xác minh email. */
 export const verifyEmail = data => call('verifyEmail', data);
+/** Thực hiện xử lý change số điện thoại. */
 export const changePhone = (phone, toastContainerId) => call('changePhone', { phone }, undefined, toastContainerId);
+/** Xác minh số điện thoại. */
 export const verifyPhone = data => call('verifyPhone', data);
+/** Lấy locations. */
 export const getLocations = () => call('getLocations');
+/** Liệt kê danh sách địa chỉ. */
 export const listAddresses = () => call('listAddresses');
+/** Tạo địa chỉ. */
 export const createAddress = data => call('createAddress', data);
+/** Cập nhật địa chỉ. */
 export const updateAddress = (id, data) => call('updateAddress', data, id);
+/** Xóa địa chỉ. */
 export const deleteAddress = id => call('deleteAddress', undefined, id);
+/** Cập nhật default địa chỉ. */
 export const setDefaultAddress = id => call('setDefaultAddress', undefined, id);
+/** Tạo đơn hàng. */
 export const createOrder = data => call('createOrder', data);
+/** Liệt kê danh sách đơn hàng. */
 export const listOrders = () => call('listOrders');
 
+/** Liệt kê registered profiles for quản trị viên. */
 export async function listRegisteredProfilesForAdmin() {
   if (!__CUSTOMER_USE_MOCK__) return [];
   const { items } = await call('listRegisteredProfilesForAdmin');
@@ -88,6 +111,7 @@ export async function listRegisteredProfilesForAdmin() {
 
 // The current storefront uses /login and /register on its existing backend.
 // Locally, use the same customer records as the profile and administration screens.
+/** Thực hiện chức năng storefront login. */
 export async function storefrontLogin(credentials) {
   if (!__CUSTOMER_USE_MOCK__) {
     const legacy = await import('./authService');
@@ -96,6 +120,7 @@ export async function storefrontLogin(credentials) {
   return login({ identifier: credentials.username, password: credentials.password });
 }
 
+/** Thực hiện chức năng storefront register. */
 export async function storefrontRegister(credentials) {
   if (!__CUSTOMER_USE_MOCK__) {
     const legacy = await import('./authService');

@@ -1,6 +1,7 @@
 export const MAX_IMAGE_COUNT = 4;
 export const MAX_IMAGE_BYTES = 512 * 1024;
 
+/** Đọc hình ảnh. */
 export function readImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -10,6 +11,7 @@ export function readImage(file) {
   });
 }
 
+/** Thực hiện chức năng compress hình ảnh. */
 export async function compressImage(
   file,
   { maxSize = 1280, quality = 0.7 } = {}

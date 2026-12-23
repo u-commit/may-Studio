@@ -7,6 +7,8 @@ import { CiHeart } from 'react-icons/ci';
 import { TfiReload } from 'react-icons/tfi';
 import { SideBarContext } from '@/contexts/SideBarContext.js';
 import { addCartItem } from '@/utils/cartStore';
+import useWishlist from '@/hooks/useWishlist';
+import { toggleWishlistItem } from '@/utils/wishlistStore';
 function formatPrice(value) {
   const amount = Number(value);
   return Number.isFinite(amount) ? `${amount.toLocaleString('vi-VN')} ₫` : '—';
@@ -32,6 +34,7 @@ function ProductItem({
     Price,
   } = styles;
   const { setIsOpen, setType } = useContext(SideBarContext);
+  const { items: wishlistItems } = useWishlist();
   const activeVariants = variants.filter(
     (variant) => variant.status === 'active'
   );
@@ -52,6 +55,8 @@ function ProductItem({
   const displayPrice =
     salePrice > 0 ? salePrice : (Number(selectedVariant?.price) || 0);
   const stock = Math.max(0, Number(selectedVariant?.stock) || 0);
+  const productId = String(details.id ?? details._id ?? details.productId ?? '');
+  const isFavorite = wishlistItems.some((item) => String(item.productId) === productId);
 
   function addToCart() {
     const productId = String(
@@ -101,9 +106,25 @@ function ProductItem({
           >
             <LiaShoppingBagSolid />
           </button>
-          <div className={boxIcon}>
-            <CiHeart />
-          </div>
+          <button
+            type='button'
+            className={boxIcon}
+            onClick={() => toggleWishlistItem({
+              productId,
+              name,
+              image,
+              variantId: selectedVariant?.id ?? '',
+              price: displayPrice,
+              stock,
+              color: selectedVariant?.color?.name ?? details.color ?? '',
+              size: selectedVariant?.size ?? '',
+              sku: selectedVariant?.sku ?? details.sku ?? '',
+            })}
+            aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
+            aria-pressed={isFavorite}
+          >
+            <CiHeart style={isFavorite ? { color: '#c45b65', fill: '#c45b65' } : undefined} />
+          </button>
           <div className={boxIcon}>
             <TfiReload />
           </div>

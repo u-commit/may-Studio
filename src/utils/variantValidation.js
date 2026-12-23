@@ -1,8 +1,10 @@
+/** Chuẩn hóa. */
 const normalize = (value) =>
   String(value ?? '')
     .trim()
     .toLocaleLowerCase('vi');
 
+/** Kiểm tra tính hợp lệ của các biến thể. */
 export function validateVariants(variants, existingVariants = [], productId) {
   const errors = {};
   const skuOwners = new Map();
@@ -67,6 +69,7 @@ export function validateVariants(variants, existingVariants = [], productId) {
   return errors;
 }
 
+/** Kiểm tra có biến thể errors. */
 export function hasVariantErrors(errors) {
   return Object.keys(errors).length > 0;
 }

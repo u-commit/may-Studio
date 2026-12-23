@@ -5,6 +5,7 @@ import {
   MAX_IMAGE_BYTES,
   readImage,
 } from '@/utils/imageUpload';
+/** Quản lý trạng thái và thao tác biến thể edit biểu mẫu cho component. */
 export default function useVariantEditForm({
   variant,
   existingVariants,
@@ -21,6 +22,7 @@ export default function useVariantEditForm({
   const [errors, setErrors] = useState({});
   const [imageError, setImageError] = useState('');
   const [readingImages, setReadingImages] = useState(false);
+  /** Cập nhật. */
   function update(field, value) {
     setDraft((current) => ({
       ...current,
@@ -36,6 +38,7 @@ export default function useVariantEditForm({
           }),
     }));
   }
+  /** Thêm images. */
   async function addImages(event) {
     const files = [...(event.target.files ?? [])];
     event.target.value = '';
@@ -67,6 +70,7 @@ export default function useVariantEditForm({
       setReadingImages(false);
     }
   }
+  /** Lưu. */
   function save(event) {
     event.preventDefault();
     const nextDraft = {

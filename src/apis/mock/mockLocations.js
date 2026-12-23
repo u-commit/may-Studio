@@ -1,3 +1,4 @@
+/** Thực hiện xử lý district. */
 const district = (id, name, wards) => ({ id, name, wards: wards.map(([id, name]) => ({ id, name })) });
 export const locations = [
   { id: 'hn', name: 'Hà Nội', districts: [
@@ -12,6 +13,7 @@ export const locations = [
     district('hai-chau', 'Hải Châu', [['thach-thang', 'Thạch Thang'], ['hoa-thuan', 'Hòa Thuận Tây']]),
   ] },
 ];
+/** Mô tả địa chỉ. */
 export function describeAddress(value) {
   const province = locations.find(item => item.id === value.provinceId);
   const district = province?.districts.find(item => item.id === value.districtId);

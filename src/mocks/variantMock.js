@@ -5,6 +5,7 @@ const productSamples = [
   { productId: 'MAY004', productName: 'Chân váy chữ A' },
 ];
 
+/** Thực hiện chức năng biến thể. */
 function variant(
   id,
   productIndex,
@@ -62,6 +63,7 @@ export const MOCK_VARIANTS = [
   variant('MAY004-02', 3, 'Đen', 'M', 'MAY004-B-M', 430000, null, 6, true),
 ];
 
+/** Thực hiện chức năng clone các biến thể. */
 export function cloneVariants(variants) {
   return variants.map((item) => ({
     ...item,

@@ -11,6 +11,7 @@ import { removeProductVariants } from '../../../apis/productVariantsService';
 import { isVariantOptionUsed, renameVariantOption } from '../../../apis/productVariantsService';
 import { getJSON, setJSON } from '../../../utils/storage.js';
 
+/** Đọc saved. */
 function readSaved(key, fallback) {
   try {
     return getJSON(key, fallback);
@@ -19,6 +20,7 @@ function readSaved(key, fallback) {
   }
 }
 
+/** Quản lý trạng thái và thao tác quản trị viên dữ liệu cho component. */
 function useAdminData() {
   const { products, setProducts, loading: productsLoading, error: productsError, retry } = useProducts();
 
@@ -40,10 +42,12 @@ function useAdminData() {
     setJSON(STORAGE_KEYS.catalog, catalog);
   }, [catalog]);
 
+  /** Thực hiện chức năng reload danh sách sản phẩm. */
   function reloadProducts() {
     retry();
   }
 
+  /** Lưu sản phẩm. */
   function saveProduct(product, { isNew }) {
     saveProductChange(product, { isNew });
 
@@ -54,6 +58,7 @@ function useAdminData() {
     );
   }
 
+  /** Xóa sản phẩm. */
   function deleteProduct(id) {
     const product = products.find((item) => item.id === id);
 
@@ -71,6 +76,7 @@ function useAdminData() {
     }
   }
 
+  /** Thêm catalog mục. */
   function addCatalogItem(type, rawValue) {
     const value = rawValue.trim();
     if (!value) return;
@@ -106,6 +112,7 @@ function useAdminData() {
     });
   }
 
+  /** Thực hiện chức năng rename catalog mục. */
   function renameCatalogItem(type, oldValue, newValueInput) {
     const newValue = newValueInput.trim();
 
@@ -170,6 +177,7 @@ function useAdminData() {
     });
   }
 
+  /** Xóa catalog mục. */
   function deleteCatalogItem(type, value) {
     const field = PRODUCT_FIELD_BY_CATALOG[type];
 
@@ -207,6 +215,7 @@ function useAdminData() {
     });
   }
 
+  /** Lưu nhà sản xuất thông tin chi tiết. */
   function saveManufacturerDetails(name, details) {
     setCatalog((current) => ({
       ...current,
@@ -217,6 +226,7 @@ function useAdminData() {
     }));
   }
 
+  /** Lưu màu sắc detail. */
   function saveColorDetail(name, hex) {
     setCatalog((current) => ({ ...current, colorDetails: { ...(current.colorDetails ?? {}), [name]: hex } }));
   }

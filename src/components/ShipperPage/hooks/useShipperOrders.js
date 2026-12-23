@@ -7,6 +7,7 @@ import {
   getShipperOrders,
 } from '@/utils/orderStore';
 
+/** Quản lý trạng thái và thao tác shipper danh sách đơn hàng cho component. */
 export default function useShipperOrders(shipper, onError) {
   const { orders, refreshOrders } = useOrders();
   const [tab, setTab] = useState('available');
@@ -23,6 +24,7 @@ export default function useShipperOrders(shipper, onError) {
   const captureOrder = getShipperOrders(shipper.id).find(
     (order) => order.id === captureId && order.status === 'shipping'
   );
+  /** Thực hiện thao tác. */
   function act(action, ...args) {
     const result = action(...args);
     refreshOrders();

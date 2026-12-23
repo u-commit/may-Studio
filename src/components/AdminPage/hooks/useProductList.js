@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+/** Quản lý trạng thái và thao tác sản phẩm danh sách cho component. */
 export default function useProductList({ products }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');

@@ -1,4 +1,10 @@
-import { FiBox, FiGrid, FiLayers, FiShoppingBag, FiUsers } from 'react-icons/fi';
+import {
+  FiBox,
+  FiGrid,
+  FiLayers,
+  FiShoppingBag,
+  FiUsers,
+} from 'react-icons/fi';
 import { CUSTOMER_STORAGE_KEY } from '../../utils/customerStore';
 
 export const STORAGE_KEYS = {
@@ -77,7 +83,13 @@ export const INITIAL_CATALOG = {
   },
   colors: ['Trắng kem', 'Vàng bơ', 'Nâu đất', 'Xanh sage', 'Đen'],
   sizes: ['S', 'M', 'L', 'XL', 'Freesize'],
-  colorDetails: { 'Trắng kem': '#f3eee4', 'Vàng bơ': '#ead69b', 'Nâu đất': '#92725d', 'Xanh sage': '#a8b7a0', Đen: '#000000' },
+  colorDetails: {
+    'Trắng kem': '#f3eee4',
+    'Vàng bơ': '#ead69b',
+    'Nâu đất': '#92725d',
+    'Xanh sage': '#a8b7a0',
+    Đen: '#000000',
+  },
 };
 
 export const BLANK_PRODUCT = {

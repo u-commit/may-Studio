@@ -1,5 +1,6 @@
 const memory = new Map();
 
+/** Thực hiện chức năng local storage available. */
 function localStorageAvailable() {
   try {
     return typeof window !== 'undefined' && window.localStorage;
@@ -8,6 +9,7 @@ function localStorageAvailable() {
   }
 }
 
+/** Lấy mục. */
 export function getItem(key) {
   try {
     const storage = localStorageAvailable();
@@ -17,6 +19,7 @@ export function getItem(key) {
   }
 }
 
+/** Cập nhật mục. */
 export function setItem(key, value) {
   const previous = getItem(key);
   try {
@@ -31,6 +34,7 @@ export function setItem(key, value) {
   }
 }
 
+/** Xóa mục. */
 export function removeItem(key) {
   try {
     const storage = localStorageAvailable();
@@ -42,6 +46,7 @@ export function removeItem(key) {
   }
 }
 
+/** Lấy json. */
 export function getJSON(key, fallback) {
   try {
     const raw = getItem(key);
@@ -51,6 +56,7 @@ export function getJSON(key, fallback) {
   }
 }
 
+/** Cập nhật json. */
 export function setJSON(key, value) {
   try {
     return setItem(key, JSON.stringify(value));
@@ -59,6 +65,7 @@ export function setJSON(key, value) {
   }
 }
 
+/** Đặt lại memory storage. */
 export function resetMemoryStorage() {
   memory.clear();
 }

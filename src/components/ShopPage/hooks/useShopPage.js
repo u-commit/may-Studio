@@ -10,6 +10,7 @@ import {
 } from './shopHelpers';
 import { getSellingInfo } from '@/utils/sellingInfo';
 
+/** Quản lý trạng thái và thao tác shop trang cho component. */
 export default function useShopPage() {
   const { products, loading, error, stale, slow, retry } = useProducts();
   const loadError = error?.message ?? '';
@@ -21,16 +22,21 @@ export default function useShopPage() {
   const sizes = useMemo(() => [...new Set(allVariants.map((variant) => variant.size).filter(Boolean))], [allVariants]);
   const categories = useMemo(() => [...new Set(products.filter((product) => product.status !== 'draft' && getSellingInfo(variantsByProductId.get(String(product.id))).inStock).map(getShopCategoryName).filter(Boolean))], [products, variantsByProductId]);
   const currentFilters = parseShopQuery(searchParams, categories);
+  /** Cập nhật bộ lọc. */
   const setFilter = (changes) => setSearchParams(buildShopQuery({ ...currentFilters, ...changes }));
   const search = currentFilters.search;
   const category = currentFilters.category;
   const sortBy = currentFilters.sortBy;
+  /** Cập nhật tìm kiếm. */
   const setSearch = (value) => setFilter({ search: value });
+  /** Cập nhật danh mục. */
   const setCategory = (value) => setFilter({ category: value });
+  /** Cập nhật thứ tự by. */
   const setSortBy = (value) => setFilter({ sortBy: value });
 
   const visibleProducts = useMemo(() => getVisibleShopProducts(products, variantsByProductId, currentFilters), [products, variantsByProductId, currentFilters]);
 
+  /** Thực hiện chức năng on header tìm kiếm. */
   function onHeaderSearch(query, selectedCategory) {
     setFilter({ search: query, category: selectedCategory });
     document
@@ -38,6 +44,7 @@ export default function useShopPage() {
       ?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  /** Tải more danh sách sản phẩm. */
   function loadMoreProducts() {
     setItemsPerPage((current) => current + 8);
   }

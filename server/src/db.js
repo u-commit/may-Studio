@@ -2,6 +2,7 @@ import sql from 'mssql';
 import { config } from './config.js';
 
 let connecting;
+/** Lấy kết nối SQL. */
 export function getPool() {
   if (!config.db.password || config.db.user.trim().toLowerCase() === 'sa') {
     throw Object.assign(new Error('Kiểm tra DB_USER và DB_PASSWORD trong server/.env.'), { code: 'DB_CONFIG' });
@@ -17,12 +18,14 @@ export function getPool() {
   return connecting;
 }
 
+/** Đóng kết nối SQL. */
 export async function closePool() {
   const pending = connecting;
   connecting = undefined;
   if (pending) await (await pending).close();
 }
 
+/** Thực hiện giao dịch. */
 export async function transaction(work, isolation = sql.ISOLATION_LEVEL.READ_COMMITTED) {
   const tx = new sql.Transaction(await getPool());
   let rolledBack = false;
@@ -38,6 +41,7 @@ export async function transaction(work, isolation = sql.ISOLATION_LEVEL.READ_COM
   }
 }
 
+/** Thực hiện chức năng as vnd. */
 export function asVnd(value) {
   const amount = Number(value);
   if (value == null || value === '' || !Number.isSafeInteger(amount) || amount < 0) {
@@ -46,6 +50,7 @@ export function asVnd(value) {
   return amount;
 }
 
+/** Kiểm tra kết nối. */
 export async function ping() {
   const pool = await getPool();
   const { recordset } = await pool.request().query('SELECT 1 AS ok');

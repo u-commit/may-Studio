@@ -1,33 +1,40 @@
+/** Lấy shop danh mục tên. */
 export function getShopCategoryName(product) {
   const category = product.category ?? product.categoryName ?? product.type;
   if (typeof category === 'string') return category;
   return category?.name ?? category?.title ?? '';
 }
 
+/** Lấy shop sản phẩm mã định danh. */
 export function getShopProductId(product) {
   return String(product?.id ?? product?._id ?? product?.productId ?? '');
 }
 
+/** Lấy trạng thái hoạt động shop các biến thể. */
 export function getActiveShopVariants(variants = []) {
   return variants.filter((variant) => variant.status === 'active');
 }
 
+/** Định dạng shop giá. */
 export function formatShopPrice(value) {
   const amount = Number(value);
   return Number.isFinite(amount) ? `${amount.toLocaleString('vi-VN')} ₫` : '—';
 }
 
+/** Lấy shop starting giá. */
 export function getShopStartingPrice(variants) {
   return getSellingInfo(getActiveShopVariants(variants)).minPrice;
 }
 import { getSellingInfo } from '../../../utils/sellingInfo.js';
 
+/** Thực hiện xử lý safe number. */
 const safeNumber = (value) => {
   if (value == null || value === '') return '';
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : '';
 };
 
+/** Phân tích shop truy vấn. */
 export function parseShopQuery(searchParams, categories = []) {
   const params = searchParams instanceof URLSearchParams ? searchParams : new URLSearchParams(searchParams);
   const requestedCategory = params.get('category') ?? 'all';
@@ -41,6 +48,7 @@ export function parseShopQuery(searchParams, categories = []) {
   };
 }
 
+/** Tạo shop truy vấn. */
 export function buildShopQuery(filters = {}) {
   const params = new URLSearchParams();
   if (filters.category && !['all', '__missing__'].includes(filters.category)) params.set('category', filters.category);
@@ -52,10 +60,12 @@ export function buildShopQuery(filters = {}) {
   return params.toString();
 }
 
+/** Lấy visible shop danh sách sản phẩm. */
 export function getVisibleShopProducts(products, variantsByProductId, filters = {}) {
   const query = String(filters.search ?? '').trim().toLocaleLowerCase('vi');
   const filtered = products.filter((product) => {
     if (product.status === 'draft' || filters.category === '__missing__') return false;
+    /** Thực hiện xử lý các biến thể. */
     const variants = (variantsByProductId.get(getShopProductId(product)) ?? []).filter((variant) => variant.isActive ?? variant.status === 'active');
     const info = getSellingInfo(variants);
     if (filters.category && filters.category !== 'all' && getShopCategoryName(product) !== filters.category) return false;

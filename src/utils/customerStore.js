@@ -4,11 +4,13 @@ import { normalizeEmail, normalizePhone, phoneError } from './customerValidation
 export const CUSTOMER_STORAGE_KEY = 'may-studio-admin-customers';
 export const CUSTOMERS_UPDATED_EVENT = 'may-studio:customers-updated';
 
+/** Lấy registered danh sách khách hàng. */
 export function getRegisteredCustomers() {
   const rows = getJSON(CUSTOMER_STORAGE_KEY, []);
   return Array.isArray(rows) ? rows.filter(row => row && row.id != null) : [];
 }
 
+/** Xóa bản ghi trùng danh sách khách hàng. */
 export function removeDuplicateCustomers() {
   const rows = getRegisteredCustomers();
   const unique = [];
@@ -40,15 +42,18 @@ export function removeDuplicateCustomers() {
   return !changed || writeCustomers(unique);
 }
 
+/** Thực hiện chức năng tài khoản mã định danh. */
 function accountId(account) {
   return String(account?.id ?? account?._id ?? account?.customerId ?? '').trim();
 }
 
+/** Đăng nhập key. */
 function loginKey(account) {
   const value = String(account?.username || account?.email || account?.phone || account?.phoneNumber || '').trim();
   return !phoneError(value) ? normalizePhone(value) : value.toLowerCase();
 }
 
+/** Tìm khách hàng. */
 function findCustomer(rows, account) {
   const id = accountId(account);
   if (id) {
@@ -65,12 +70,14 @@ function findCustomer(rows, account) {
   });
 }
 
+/** Ghi danh sách khách hàng. */
 function writeCustomers(rows) {
   if (!setJSON(CUSTOMER_STORAGE_KEY, rows)) return false;
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(CUSTOMERS_UPDATED_EVENT));
   return true;
 }
 
+/** Thực hiện chức năng directory bản ghi. */
 function directoryEntry(account, existing, previousAccount) {
   if (!account || String(account.role ?? account.roleName).toLowerCase() === 'admin') return null;
   const id = accountId(account);
@@ -95,6 +102,7 @@ function directoryEntry(account, existing, previousAccount) {
   };
 }
 
+/** Thêm registered khách hàng. */
 export function addRegisteredCustomer(account, previousAccount) {
   const rows = getRegisteredCustomers();
   const existing = findCustomer(rows, previousAccount) || findCustomer(rows, account);
@@ -105,6 +113,7 @@ export function addRegisteredCustomer(account, previousAccount) {
   return writeCustomers(rows.map(row => row === existing ? customer : row));
 }
 
+/** Nhập missing danh sách khách hàng. */
 export function importMissingCustomers(accounts) {
   const rows = getRegisteredCustomers();
   let changed = false;
@@ -126,18 +135,22 @@ export function importMissingCustomers(accounts) {
   return !changed || writeCustomers(rows);
 }
 
+/** Kiểm tra khách hàng closed. */
 export function isCustomerClosed(account) {
   if (String(account?.role ?? account?.roleName).toLowerCase() === 'admin') return false;
   return findCustomer(getRegisteredCustomers(), account)?.active === false;
 }
 
+/** Cập nhật khách hàng trạng thái hoạt động. */
 export function setCustomerActive(id, active) {
   const rows = getRegisteredCustomers();
   if (!rows.some(row => String(row.id) === String(id))) return false;
   return writeCustomers(rows.map(row => String(row.id) === String(id) ? { ...row, active } : row));
 }
 
+/** Đăng ký lắng nghe danh sách khách hàng. */
 export function subscribeCustomers(listener) {
+  /** Thực hiện chức năng on storage. */
   function onStorage(event) {
     if (!event.key || event.key === CUSTOMER_STORAGE_KEY) listener();
   }

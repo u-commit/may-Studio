@@ -14,8 +14,10 @@ import { getJSON } from '../utils/storage.js';
 export const USE_MOCK_VARIANT_API = true;
 export const VARIANT_MOCK_DELAY_MS = 80;
 
+/** Thực hiện xử lý wait. */
 const wait = () =>
   new Promise((resolve) => setTimeout(resolve, VARIANT_MOCK_DELAY_MS));
+/** Thực hiện xử lý clone. */
 const clone = (items) =>
   items.map((item) => ({
     ...item,
@@ -26,6 +28,7 @@ const clone = (items) =>
     images: [...(item.images ?? (item.image ? [item.image] : []))],
   }));
 
+/** Chuẩn hóa biến thể. */
 function normalizeVariant(variant) {
   const images = [
     ...(variant.images ?? (variant.image ? [variant.image] : [])),
@@ -68,11 +71,13 @@ function getStoredVariants(products = []) {
   return (Array.isArray(stored) ? stored : []).filter((item) => !productIds.size || productIds.has(String(item.productId))).map(normalizeVariant);
 }
 
+/** Lưu các biến thể. */
 function persistVariants(variants) {
   const normalized = variants.map(normalizeVariant);
   return writeLegacyVariants(normalized);
 }
 
+/** Thực hiện chức năng emit biến thể change. */
 function emitVariantChange(variants) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
@@ -83,17 +88,20 @@ function emitVariantChange(variants) {
   }
 }
 
+/** Lấy mock các biến thể for sản phẩm. */
 function getMockVariantsForProduct(productId) {
   return getStoredVariants().filter(
     (item) => String(item.productId) === String(productId)
   );
 }
 
+/** Thực hiện chức năng mock get all các biến thể. */
 async function mockGetAllVariants(products) {
   await wait();
   return getStoredVariants(products);
 }
 
+/** Lấy sản phẩm các biến thể. */
 export async function getProductVariants(productId, product) {
   if (USE_MOCK_VARIANT_API) {
     void product;
@@ -103,11 +111,13 @@ export async function getProductVariants(productId, product) {
   throw new Error('API biến thể chưa được cung cấp.');
 }
 
+/** Lấy các biến thể for danh sách sản phẩm. */
 export async function getVariantsForProducts(products = []) {
   if (USE_MOCK_VARIANT_API) return mockGetAllVariants(products);
   throw new Error('API biến thể chưa được cung cấp.');
 }
 
+/** Lưu sản phẩm các biến thể. */
 export async function saveProductVariants(
   productId,
   nextVariants,
@@ -139,6 +149,7 @@ export async function saveProductVariants(
   throw new Error('API biến thể chưa được cung cấp.');
 }
 
+/** Tạo biến thể. */
 export async function createVariant(productId, variant, products = []) {
   const current = await getProductVariants(
     productId,
@@ -153,6 +164,7 @@ export async function createVariant(productId, variant, products = []) {
   return created;
 }
 
+/** Cập nhật biến thể. */
 export async function updateVariant(
   productId,
   variantId,
@@ -170,6 +182,7 @@ export async function updateVariant(
   return updated.find((item) => item.id === variantId);
 }
 
+/** Xóa biến thể. */
 export async function deleteVariant(productId, variantId, products = []) {
   const current = await getProductVariants(
     productId,
@@ -182,6 +195,7 @@ export async function deleteVariant(productId, variantId, products = []) {
   );
 }
 
+/** Thực hiện chức năng change biến thể images. */
 async function changeVariantImages(
   productId,
   variantId,
@@ -201,6 +215,7 @@ async function changeVariantImages(
   return updated.find((item) => item.id === variantId);
 }
 
+/** Thêm biến thể hình ảnh. */
 export function addVariantImage(productId, variantId, image, products = []) {
   return changeVariantImages(
     productId,
@@ -210,6 +225,7 @@ export function addVariantImage(productId, variantId, image, products = []) {
   );
 }
 
+/** Xóa biến thể hình ảnh. */
 export function removeVariantImage(
   productId,
   variantId,
@@ -224,6 +240,7 @@ export function removeVariantImage(
   );
 }
 
+/** Cập nhật primary biến thể hình ảnh. */
 export function setPrimaryVariantImage(
   productId,
   variantId,

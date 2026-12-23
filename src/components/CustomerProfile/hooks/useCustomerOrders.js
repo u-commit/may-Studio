@@ -1,5 +1,6 @@
 import useOrders from '@/hooks/useOrders';
 
+/** Quản lý trạng thái và thao tác khách hàng danh sách đơn hàng cho component. */
 export default function useCustomerOrders({ user }) {
   const { orders } = useOrders();
   const userId = String(user?.id ?? user?._id ?? '');

@@ -1,9 +1,11 @@
 export const PRODUCT_VARIANTS_STORAGE_KEY = 'may-studio-product-variants';
 export const PRODUCT_VARIANTS_EVENT = 'may-studio:product-variants-updated';
 // TODO(server): move variant reads and writes to documented backend endpoints when they are available.
+/** Lấy màu sắc hex. */
 export function getColorHex() {
   return '#d9dfd8';
 }
+/** Thực hiện chức năng slug. */
 function slug(value) {
   return String(value ?? '')
     .replace(/[đĐ]/g, (letter) => (letter === 'Đ' ? 'D' : 'd'))
@@ -16,6 +18,7 @@ function slug(value) {
     .replace(/[^A-Z0-9-]+/g, '-')
     .replace(/^-|-$/g, '');
 }
+/** Tạo biến thể SKU. */
 export function createVariantSKU(product, color, size) {
   const ProductCode =
     slug(product?.id ?? product?._id ?? product?.productId) ||
@@ -24,6 +27,7 @@ export function createVariantSKU(product, color, size) {
   return `${ProductCode}-${slug(color)}-${slug(size)}`;
 }
 export const createVarianSKU = createVariantSKU;
+/** Tạo biến thể mã định danh. */
 export function createVariantId() {
   return (
     globalThis?.crypto?.randomUUID?.() ??
@@ -31,6 +35,7 @@ export function createVariantId() {
   );
 }
 
+/** Đọc stored các biến thể. */
 function readStoredVariants() {
   if (typeof window === 'undefined') return [];
   try {
@@ -49,6 +54,7 @@ function readStoredVariants() {
   }
 }
 
+/** Kiểm tra unedited generated seed. */
 function isUneditedGeneratedSeed(variant) {
   const productId = String(variant.productId ?? '');
   const id = String(variant.id ?? '');
@@ -63,6 +69,7 @@ function isUneditedGeneratedSeed(variant) {
   );
 }
 
+/** Lấy sản phẩm các biến thể. */
 export function getProductVariants(products = []) {
   const productsById = new Map(
     products
@@ -115,6 +122,7 @@ export function getProductVariants(products = []) {
     .sort((a, b) => (sizeOrder.indexOf(a.size) < 0 ? Number.MAX_SAFE_INTEGER : sizeOrder.indexOf(a.size)) - (sizeOrder.indexOf(b.size) < 0 ? Number.MAX_SAFE_INTEGER : sizeOrder.indexOf(b.size)));
 }
 
+/** Lưu sản phẩm các biến thể. */
 export function saveProductVariants(variants) {
   if (!Array.isArray(variants)) return false;
   const normalized = variants.map((variant) => ({ ...variant, salePrice: variant.salePrice === '' || variant.salePrice == null || Number(variant.salePrice) <= 0 ? null : Number(variant.salePrice) }));
@@ -123,6 +131,7 @@ export function saveProductVariants(variants) {
   return true;
 }
 
+/** Xóa sản phẩm các biến thể. */
 export function removeProductVariants(productId) {
   const normalizedId = String(productId ?? '');
   const current = readStoredVariants();
@@ -132,13 +141,16 @@ export function removeProductVariants(productId) {
   return next.length === current.length || saveProductVariants(next);
 }
 
+/** Kiểm tra biến thể tùy chọn used. */
 export function isVariantOptionUsed(type, value) {
+  /** Thực hiện xử lý trường dữ liệu matches. */
   const fieldMatches = (variant) => type === 'colors'
     ? String(typeof variant.color === 'string' ? variant.color : variant.color?.name).toLocaleLowerCase('vi') === String(value).toLocaleLowerCase('vi')
     : type === 'sizes' && String(variant.size).toLocaleLowerCase('vi') === String(value).toLocaleLowerCase('vi');
   return readStoredVariants().some(fieldMatches);
 }
 
+/** Thực hiện chức năng rename biến thể tùy chọn. */
 export function renameVariantOption(type, oldValue, newValue) {
   if (!['colors', 'sizes'].includes(type)) return false;
   const variants = readStoredVariants();

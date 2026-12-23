@@ -26,6 +26,7 @@ import { useAuth } from '../../../../contexts/useAuth';
 import { SideBarContext } from '../../../../contexts/SideBarContext.js';
 import { ToastContext } from '../../../../contexts/ToastContext.js';
 import { normalizeApiError } from '../../../../apis/apiError.js';
+/** Đọc login phản hồi. */
 function readLoginResponse(response, identifier) {
   const candidates = [];
   let current = response?.payload ?? response;
@@ -39,6 +40,7 @@ function readLoginResponse(response, identifier) {
     if (!nested || nested === current) break;
     current = nested;
   }
+  /** Tìm giá trị. */
   const findValue = (selector) =>
     candidates.map(selector).find((value) => value != null);
   const token =
@@ -75,6 +77,7 @@ function readLoginResponse(response, identifier) {
     user,
   };
 }
+/** Quản lý trạng thái và thao tác login cho component. */
 export default function useLogin() {
   const [isRegister, setIsRegister] = useState(false);
   const [challenge, setChallenge] = useState(null);
@@ -268,6 +271,7 @@ export default function useLogin() {
       }
     },
   });
+  /** Xử lý toggle. */
   const handleToggle = () => {
     setChallenge(null);
     setIsRegister((prev) => !prev);
@@ -285,6 +289,7 @@ export default function useLogin() {
       touched: {},
     });
   };
+  /** Thực hiện chức năng resend code. */
   async function resendCode() {
     if (pending.current) return;
     pending.current = true;
@@ -303,6 +308,7 @@ export default function useLogin() {
       formik.setSubmitting(false);
     }
   }
+  /** Thực hiện chức năng open mật khẩu reset. */
   function openPasswordReset() {
     setIsOpen(false);
     setType('login');

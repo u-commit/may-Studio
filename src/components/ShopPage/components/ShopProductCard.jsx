@@ -41,6 +41,8 @@ function ShopProductCard({ product, variants, listView }) {
     chooseColor,
     formatPrice,
     addToCart,
+    isFavorite,
+    toggleFavorite,
   } = useShopProductCard(product, variants);
 
   return (
@@ -66,8 +68,8 @@ function ShopProductCard({ product, variants, listView }) {
           >
             <LiaShoppingBagSolid />
           </button>
-          <button type='button' aria-label='Yêu thích'>
-            <CiHeart />
+          <button type='button' onClick={toggleFavorite} aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'} aria-pressed={isFavorite}>
+            <CiHeart style={isFavorite ? { color: '#c45b65', fill: '#c45b65' } : undefined} />
           </button>
           <button type='button' aria-label='So sánh'>
             <TfiReload />

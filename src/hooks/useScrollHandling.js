@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+/** Quản lý trạng thái và thao tác scroll handling cho component. */
 export default function useScrollHandling() {
   const [scroll, setScroll] = useState({
     scrollPosition: 0,
@@ -8,6 +9,7 @@ export default function useScrollHandling() {
 
   useEffect(() => {
     let frame = null;
+    /** Thực hiện xử lý track scroll. */
     const trackScroll = () => {
       if (frame !== null) return;
       frame = window.requestAnimationFrame(() => {

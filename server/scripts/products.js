@@ -9,6 +9,7 @@ const samples = [
   ['SP-003', 'Áo cardigan Sương Mai', 'Cardigan mềm nhẹ cho những ngày thời tiết dịu mát.', 'Áo', 'Nhà Mây', 'Xanh sage', 420],
 ];
 
+/** Thực hiện chức năng sample danh sách sản phẩm. */
 export function sampleProducts() {
   return samples.map(([id, name, description, category, manufacturer, color, price]) => ({
     id, name, description, category, manufacturer, color, price, status: 'active', images: [],
@@ -16,6 +17,7 @@ export function sampleProducts() {
   }));
 }
 
+/** Chuyển đổi danh sách sản phẩm. */
 export function mapProducts(data) {
   const products = normalizeProductList(data);
   if (!products.length || (data.total != null && Number(data.total) !== products.length)) {
@@ -45,6 +47,7 @@ export function mapProducts(data) {
   });
 }
 
+/** Tải danh sách sản phẩm. */
 export async function loadProducts() {
   let data;
   try {

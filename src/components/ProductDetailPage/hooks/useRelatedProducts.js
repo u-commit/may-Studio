@@ -4,6 +4,7 @@ import {
   getShopProductId,
 } from '@components/ShopPage/hooks/shopHelpers';
 
+/** Quản lý trạng thái và thao tác related danh sách sản phẩm cho component. */
 export default function useRelatedProducts(product, products) {
   const trackRef = useRef(null);
   const relatedProducts = useMemo(() => {
@@ -24,6 +25,7 @@ export default function useRelatedProducts(product, products) {
     return [...sameCategory, ...remaining].slice(0, 8);
   }, [product, products]);
 
+  /** Cuộn. */
   function scroll(direction) {
     const track = trackRef.current;
     track?.scrollBy({

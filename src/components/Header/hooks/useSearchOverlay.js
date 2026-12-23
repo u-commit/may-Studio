@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getProductVariants } from '../../../apis/productVariantsService.js';
 import { getSellingInfo } from '../../../utils/sellingInfo.js';
+/** Lấy danh mục tên. */
 function getCategoryName(product) {
   const value = product.category ?? product.categoryName ?? product.type;
   if (typeof value === 'string') return value;
   return value?.name ?? value?.title ?? '';
 }
+/** Lấy sản phẩm hình ảnh. */
 function getProductImage(product) {
   const image = product.images?.[0] ?? product.imageUrl ?? product.image;
   return typeof image === 'string' ? image : (image?.url ?? image?.src ?? '');
 }
+/** Quản lý trạng thái và thao tác tìm kiếm overlay cho component. */
 export default function useSearchOverlay({
   open,
   products,
@@ -26,6 +29,7 @@ export default function useSearchOverlay({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    /** Xử lý key down. */
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose();
     };
@@ -75,10 +79,12 @@ export default function useSearchOverlay({
     });
     return items;
   }, [categories, products]);
+  /** Gửi. */
   function submit(event) {
     event.preventDefault();
     onSearch(query, category);
   }
+  /** Thực hiện chức năng tìm kiếm trending. */
   function searchTrending(term) {
     onSearch(term, category);
   }

@@ -1,5 +1,6 @@
 import useOrders from '@/hooks/useOrders';
 
+/** Quản lý trạng thái và thao tác overview danh sách đơn hàng cho component. */
 export default function useOverviewOrders() {
   const { orders } = useOrders();
   const completed = orders.filter((order) => order.status === 'done');

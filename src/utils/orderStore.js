@@ -16,14 +16,17 @@ const transitions = {
   done: [],
   cancelled: [],
 };
+/** Thực hiện xử lý timeline. */
 const timeline = (order, status, by, at = new Date().toISOString()) => [
   ...(Array.isArray(order.timeline) ? order.timeline : []),
   { status, at, by },
 ];
+/** Thực hiện xử lý emit. */
 const emit = (name, detail) => {
   if (typeof window !== 'undefined')
     window.dispatchEvent(new CustomEvent(name, { detail }));
 };
+/** Thực hiện xử lý valid khách hàng. */
 const validCustomer = (customer) =>
   Boolean(
     String(customer?.name ?? '').trim() &&
@@ -31,11 +34,13 @@ const validCustomer = (customer) =>
     /^[0-9+() .-]{8,20}$/.test(String(customer?.phone ?? '').trim())
   );
 
+/** Lấy danh sách đơn hàng. */
 export function getOrders() {
   const orders = getJSON(ORDER_STORAGE_KEY, []);
   return Array.isArray(orders) ? orders : [];
 }
 
+/** Thực hiện chức năng place đơn hàng. */
 export function placeOrder(
   customer,
   {
@@ -173,6 +178,7 @@ export function placeOrder(
   return { ok: true, order };
 }
 
+/** Cập nhật đơn hàng trạng thái. */
 export function updateOrderStatus(
   orderId,
   status,
@@ -231,6 +237,7 @@ export function updateOrderStatus(
   return { ok: true, order: next.find((item) => item.id === order.id) };
 }
 
+/** Thực hiện chức năng cancel đơn hàng. */
 export function cancelOrder(orderId) {
   const orders = getOrders();
   const order = orders.find((item) => String(item.id) === String(orderId));
@@ -274,6 +281,7 @@ export function cancelOrder(orderId) {
   return { ok: true, order: nextOrders.find((item) => item.id === order.id) };
 }
 
+/** Lấy shipper danh sách đơn hàng. */
 export function getShipperOrders(shipperId) {
   return getOrders().filter(
     (order) =>
@@ -282,6 +290,7 @@ export function getShipperOrders(shipperId) {
   );
 }
 
+/** Lưu shipper đơn hàng. */
 function saveShipperOrder(
   orders,
   order,
@@ -300,6 +309,7 @@ function saveShipperOrder(
   return { ok: true, order: updated };
 }
 
+/** Thực hiện chức năng accept đơn hàng by shipper. */
 export function acceptOrderByShipper(orderId, shipper) {
   // TODO(server): cần khóa phía server để hai shipper không nhận cùng một đơn giữa các thiết bị/tab.
   // TODO(server): xác thực shipper và phân quyền mọi thao tác bằng phiên đăng nhập phía server.
@@ -326,6 +336,7 @@ export function acceptOrderByShipper(orderId, shipper) {
   );
 }
 
+/** Thực hiện chức năng owned đơn hàng. */
 function ownedOrder(orderId, shipperId, status) {
   const orders = getOrders();
   const order = orders.find((item) => String(item.id) === String(orderId));
@@ -343,6 +354,7 @@ function ownedOrder(orderId, shipperId, status) {
   return { ok: true, orders, order };
 }
 
+/** Thực hiện chức năng start giao hàng. */
 export function startDelivery(orderId, shipperId) {
   const result = ownedOrder(orderId, shipperId, 'assigned');
   if (!result.ok) return result;
@@ -354,6 +366,7 @@ export function startDelivery(orderId, shipperId) {
   );
 }
 
+/** Thực hiện chức năng complete giao hàng. */
 export function completeDelivery(orderId, shipperId, proof) {
   const result = ownedOrder(orderId, shipperId, 'shipping');
   if (!result.ok) return result;

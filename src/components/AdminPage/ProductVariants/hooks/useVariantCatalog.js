@@ -3,6 +3,7 @@ import { getVariantsForProducts } from '../../../../apis/variantService';
 import { PRODUCT_VARIANTS_EVENT } from '../../../../apis/productVariantsService';
 import { getVariantSummary } from '../../../../utils/variantSummary';
 
+/** Quản lý trạng thái và thao tác biến thể catalog cho component. */
 function useVariantCatalog(products, productsLoading) {
   const [variants, setVariants] = useState([]);
   const [loading, setLoading] = useState(true);

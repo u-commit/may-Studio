@@ -7,6 +7,7 @@ import useProducts from '../../../hooks/useProducts.js';
 import { SEPAY_RECEIVER } from '@/config/sepay';
 import { getSepayPayment } from '@/utils/sepayPayment';
 import useOrders from '@/hooks/useOrders';
+/** Quản lý trạng thái và thao tác checkout cho component. */
 export default function useCheckout() {
   const { user } = useAuth();
   const { products } = useProducts();
@@ -47,15 +48,18 @@ export default function useCheckout() {
     order?.total ?? subtotal,
     order?.id ?? paymentReference
   );
+  /** Thử lại qr. */
   const retryQr = () => {
     setQrError('');
     setQrAttempt((attempt) => attempt + 1);
   };
+  /** Thực hiện xử lý change. */
   const change = (event) =>
     setCustomer((current) => ({
       ...current,
       [event.target.name]: event.target.value,
     }));
+  /** Gửi. */
   function submit(event) {
     event.preventDefault();
     if (paymentMethod === 'sepay' && !sepayPayment.ready) {

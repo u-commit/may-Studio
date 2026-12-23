@@ -2,6 +2,7 @@ import styles from './styles.module.scss';
 import logo from '@/assets/icons/images/logo.png';
 import { dataMenu } from './constain';
 import checkout from '@/assets/icons/images/check.png';
+import { Link } from 'react-router-dom';
 function MyFooter() {
   const { container, boxNav } = styles;
 
@@ -12,7 +13,7 @@ function MyFooter() {
       </div>
       <div className={boxNav}>
         {dataMenu.map((item) => (
-          <div key={item.content}>{item.content}</div>
+          <Link key={item.content} to={item.href}>{item.content}</Link>
         ))}
       </div>
       <div>

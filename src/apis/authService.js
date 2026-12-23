@@ -6,11 +6,13 @@ const AUTH_ENDPOINTS = {
   login: '/login',
 };
 
+/** Đăng ký. */
 export async function register(payload) {
   const response = await axiosClient.post(AUTH_ENDPOINTS.register, payload);
   return response.data;
 }
 
+/** Đăng nhập. */
 export async function login(payload) {
   if (
     String(payload.email ?? payload.username ?? payload.identifier ?? '')

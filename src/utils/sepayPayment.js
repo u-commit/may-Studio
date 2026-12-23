@@ -1,3 +1,4 @@
+/** Thực hiện chức năng plain memo. */
 function plainMemo(value) {
   return String(value ?? '')
     .replace(/[đĐ]/g, 'D')
@@ -9,6 +10,7 @@ function plainMemo(value) {
     .trim();
 }
 
+/** Lấy sepay thanh toán. */
 export function getSepayPayment(receiver, amount, reference) {
   const bank = String(receiver?.bank ?? '').trim();
   const bankName = String(receiver?.bankName ?? bank).trim();

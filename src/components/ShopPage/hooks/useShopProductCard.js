@@ -2,6 +2,8 @@ import { useContext, useState } from 'react';
 import { SideBarContext } from '@/contexts/SideBarContext.js';
 import { addCartItem } from '@/utils/cartStore';
 import { getColorHex } from '@/apis/productVariantsService';
+import useWishlist from '@/hooks/useWishlist';
+import { toggleWishlistItem } from '@/utils/wishlistStore';
 import {
   formatShopPrice,
   getActiveShopVariants,
@@ -9,8 +11,10 @@ import {
   getShopProductId,
 } from './shopHelpers';
 
+/** Quản lý trạng thái và thao tác shop sản phẩm card cho component. */
 export default function useShopProductCard(product, variants = []) {
   const { setIsOpen, setType } = useContext(SideBarContext);
+  const { items: wishlistItems } = useWishlist();
   const activeVariants = getActiveShopVariants(variants);
   const initialVariant =
     activeVariants.find((variant) => Number(variant.stock) > 0) ??
@@ -41,6 +45,7 @@ export default function useShopProductCard(product, variants = []) {
   const isSelectedActive = Boolean(selectedVariant?.isActive ?? selectedVariant?.status === 'active');
   const stock = isSelectedActive ? Math.max(0, Number(selectedVariant?.stock) || 0) : 0;
 
+  /** Chọn màu sắc. */
   function chooseColor(colorName) {
     const options = variants.filter(
       (variant) => variant.color?.name === colorName
@@ -52,11 +57,13 @@ export default function useShopProductCard(product, variants = []) {
     if (next) setSelectedVariantId(next.id);
   }
 
+  /** Chọn kích cỡ. */
   function chooseSize(size) {
     const next = availableSizes.find((variant) => variant.size === size);
     if (next) setSelectedVariantId(next.id);
   }
 
+  /** Thêm to giỏ hàng. */
   function addToCart(quantity = 1) {
     const saved = addCartItem({
       id: String(selectedVariant?.id ?? product.id),
@@ -77,6 +84,24 @@ export default function useShopProductCard(product, variants = []) {
     return saved;
   }
 
+  const productId = getShopProductId(product);
+  const isFavorite = wishlistItems.some((item) => String(item.productId) === String(productId));
+
+  /** Bật hoặc tắt favorite. */
+  function toggleFavorite() {
+    toggleWishlistItem({
+      productId,
+      name: product.name,
+      image,
+      variantId: selectedVariant?.id ?? '',
+      price: displayPrice,
+      stock,
+      color: selectedVariant?.color?.name ?? '',
+      size: selectedVariant?.size ?? '',
+      sku: selectedVariant?.sku ?? '',
+    });
+  }
+
   return {
     activeVariants,
     allVariants: variants,
@@ -95,5 +120,7 @@ export default function useShopProductCard(product, variants = []) {
     chooseColor,
     chooseSize,
     addToCart,
+    isFavorite,
+    toggleFavorite,
   };
 }

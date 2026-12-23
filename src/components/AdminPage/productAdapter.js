@@ -1,3 +1,4 @@
+/** Lấy label. */
 function getLabel(value) {
   if (typeof value === 'string' || typeof value === 'number')
     return String(value);
@@ -5,6 +6,7 @@ function getLabel(value) {
   return String(value.name ?? value.title ?? value.label ?? value.value ?? '');
 }
 
+/** Lấy danh sách. */
 function getList(value) {
   if (Array.isArray(value)) return value;
   if (typeof value === 'string')
@@ -15,6 +17,7 @@ function getList(value) {
   return value == null ? [] : [value];
 }
 
+/** Chuẩn hóa images. */
 function normalizeImages(product) {
   const rawImages =
     product.images ?? product.imageUrls ?? product.imageUrl ?? product.image;
@@ -27,6 +30,7 @@ function normalizeImages(product) {
     .filter(Boolean);
 }
 
+/** Chuẩn hóa sản phẩm danh sách. */
 export function normalizeProductList(response) {
   const candidates = [
     response?.contents,
@@ -61,7 +65,9 @@ export function normalizeProductList(response) {
   }));
 }
 
+/** Thực hiện chức năng merge sản phẩm catalog. */
 export function mergeProductCatalog(catalog, products) {
+  /** Thực hiện xử lý merge. */
   const merge = (current, incoming) => [
     ...new Set([...current, ...incoming].filter(Boolean)),
   ];

@@ -4,13 +4,16 @@ import { addressErrors, emailError, phoneError } from '../../../utils/customerVa
 import * as api from '../../../apis/customerService';
 import { useCustomerProfile, useRequest, useResource } from './useCustomerProfile';
 
+/** Tải. */
 async function load() {
   const [addresses, locations] = await Promise.all([api.listAddresses(), api.getLocations()]);
   return { addresses: addresses.items, locations: locations.items };
 }
+/** Quản lý trạng thái và thao tác danh sách địa chỉ cho component. */
 export function useAddresses() {
   const resource = useResource(load);
   const action = useRequest();
+  /** Thực hiện xử lý mutate. */
   const mutate = (request, message) => action.run(async () => {
     const result = await request();
     resource.setData(current => {
@@ -37,16 +40,19 @@ export function useAddresses() {
 }
 
 const blank = { recipientName: '', phone: '', provinceId: '', districtId: '', wardId: '', streetAddress: '', type: 'home', isDefault: false };
+/** Quản lý trạng thái và thao tác địa chỉ biểu mẫu cho component. */
 export function useAddressForm(address, model, onSaved, onClose) {
   const [form, setForm] = useState(() => ({ ...blank, ...address }));
   const [submitted, setSubmitted] = useState(false);
   const issues = submitted ? addressErrors(form, model.locations) : {};
   const province = model.locations.find(item => item.id === form.provinceId);
   const district = province?.districts.find(item => item.id === form.districtId);
+  /** Thực hiện chức năng change. */
   function change(key, value) {
     const reset = key === 'provinceId' ? { districtId: '', wardId: '' } : key === 'districtId' ? { wardId: '' } : {};
     setForm(current => ({ ...current, ...reset, [key]: value }));
   }
+  /** Gửi. */
   async function submit(event) {
     event.preventDefault();
     setSubmitted(true);
@@ -57,6 +63,7 @@ export function useAddressForm(address, model, onSaved, onClose) {
   return { form, issues, province, district, change, submit };
 }
 
+/** Quản lý trạng thái và thao tác checkout cho component. */
 export function useCheckout() {
   const profile = useCustomerProfile();
   const book = useAddresses();
@@ -68,6 +75,7 @@ export function useCheckout() {
   const address = book.addresses.find(item => item.id === selected) || book.addresses.find(item => item.isDefault);
   const items = getCartItems();
   const missing = emailError(profile.profile?.email || '') || phoneError(profile.profile?.phone);
+  /** Gửi. */
   async function submit(e) {
     e.preventDefault();
     const result = await action.run(() => api.createOrder({ addressId: address.id, note,

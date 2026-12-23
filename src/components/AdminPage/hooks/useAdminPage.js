@@ -3,6 +3,7 @@ import useAdminData from './useAdminData';
 import useAdminCustomers from './useAdminCustomers';
 import useProductForm from './useProductForm';
 import useVariantCatalog from '../ProductVariants/hooks/useVariantCatalog';
+/** Quản lý trạng thái và thao tác quản trị viên trang cho component. */
 export default function useAdminPage() {
   const [page, setPage] = useState('overview');
   const [variantProduct, setVariantProduct] = useState(null);

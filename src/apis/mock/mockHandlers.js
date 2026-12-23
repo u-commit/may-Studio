@@ -25,7 +25,9 @@ import { isCustomerClosed } from '../../utils/customerStore';
 
 const minute = 60000;
 const hour = 60 * minute;
+/** Thực hiện xử lý mã định danh. */
 const id = () => crypto.randomUUID();
+/** Tạo lỗi. */
 function fail(status, message, field, code) {
   throw Object.assign(new Error(message), {
     status,
@@ -33,9 +35,11 @@ function fail(status, message, field, code) {
     details: field ? { field } : {},
   });
 }
+/** Kiểm tra. */
 function check(message, field) {
   if (message) fail(400, message, field);
 }
+/** Thực hiện chức năng hồ sơ. */
 function profile(user) {
   const { id, fullName, displayName, avatarUrl, email, phone } = user;
   return {
@@ -47,6 +51,7 @@ function profile(user) {
     phone,
   };
 }
+/** Thực hiện chức năng phiên đăng nhập. */
 function session(db, user) {
   const accessToken = 'mock-customer-' + id();
   db.sessions[accessToken] = {
@@ -55,6 +60,7 @@ function session(db, user) {
   };
   return { accessToken, customer: profile(user) };
 }
+/** Thực hiện chức năng contact. */
 function contact(db, method, input) {
   check(
     !['email', 'phone'].includes(method) && 'Chọn email hoặc số điện thoại.',
@@ -80,6 +86,7 @@ function contact(db, method, input) {
   }
   return value;
 }
+/** Thực hiện chức năng thử thách OTP. */
 function challenge(
   db,
   method,
@@ -96,6 +103,7 @@ function challenge(
     value = contact(db, method, input);
   }
   const now = Date.now();
+  /** Thực hiện xử lý sends. */
   const sends = (db.sends[value] ?? []).filter((time) => time > now - hour);
   if (sends.length >= 5)
     fail(429, 'Đã gửi 5 mã trong một giờ. Vui lòng thử lại sau.');
@@ -131,6 +139,7 @@ function challenge(
     resendAvailableAt: new Date(now + minute).toISOString(),
   };
 }
+/** Xác minh. */
 function verify(db, body, purpose, userId, existingContact = false) {
   const item = db.challenges[body.challengeId];
   if (!item || item.purpose !== purpose || item.userId !== userId)
@@ -154,6 +163,7 @@ function verify(db, body, purpose, userId, existingContact = false) {
   delete db.challenges[item.challengeId];
   return item;
 }
+/** Gửi yêu cầu mật khẩu reset. */
 function requestPasswordReset(db, identifier) {
   const method = String(identifier ?? '').includes('@') ? 'email' : 'phone';
   check(contactError(method, identifier), method);
@@ -165,6 +175,7 @@ function requestPasswordReset(db, identifier) {
   if (!user) fail(404, 'Không tìm thấy tài khoản với thông tin này.');
   return challenge(db, method, value, 'password-reset', user.id, true);
 }
+/** Đặt lại mật khẩu. */
 function resetPassword(db, body) {
   check(passwordError(body.password), 'password');
   const item = db.challenges[body.challengeId];
@@ -176,6 +187,7 @@ function resetPassword(db, body) {
   user.passwordHash = mockHash(user.id + ':' + body.password);
   return { reset: true };
 }
+/** Đăng ký. */
 function register(db, body) {
   if (!body.registrationToken)
     return challenge(db, body.method, body[body.method], 'register', null);
@@ -201,6 +213,7 @@ function register(db, body) {
   delete db.grants[body.registrationToken];
   return session(db, user);
 }
+/** Đăng nhập. */
 function login(db, { identifier, password }) {
   check((!identifier || !password) && 'Nhập thông tin đăng nhập.');
   if (normalizeEmail(identifier) === DEMO_SHIPPER_CREDENTIALS.email) {
@@ -227,6 +240,7 @@ function login(db, { identifier, password }) {
   return session(db, user);
 }
 
+/** Thực hiện chức năng require open tài khoản. */
 function requireOpenAccount(user) {
   const account = { ...profile(user), username: user.sourceLogin };
   if (isCustomerClosed(account))
@@ -243,6 +257,7 @@ const legacyProfileOperations = new Set([
   'verifyPhone',
 ]);
 
+/** Thực hiện chức năng authenticated khách hàng. */
 function authenticatedCustomer(db, token, operation) {
   const active = Object.hasOwn(db.sessions, token) && db.sessions[token];
   if (active) {
@@ -271,6 +286,7 @@ function authenticatedCustomer(db, token, operation) {
   }
   fail(401, 'Phiên đăng nhập đã hết hạn.');
 }
+/** Thực hiện chức năng địa chỉ action. */
 function addressAction(op, db, userId, body, addressId) {
   const own = db.addresses.filter((item) => item.userId === userId);
   const current = own.find((item) => item.id === addressId);
@@ -314,6 +330,7 @@ function addressAction(op, db, userId, body, addressId) {
   if (!current) db.addresses.push(address);
   return { address };
 }
+/** Thực hiện chức năng đơn hàng. */
 function order(db, user, body) {
   check(
     (emailError(user.email ?? '') || phoneError(user.phone)) &&
@@ -351,6 +368,7 @@ function order(db, user, body) {
   check(!result.ok && result.error);
   return { orderId: result.order.id, shippingAddressSnapshot: snapshot };
 }
+/** Thực hiện chức năng tệp dữ liệu. */
 function fileData(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -360,6 +378,7 @@ function fileData(file) {
     reader.readAsDataURL(file);
   });
 }
+/** Xử lý. */
 export async function handle(op, body = {}, token, addressId) {
   let avatarUrl = null;
   if (op === 'uploadAvatar' && body.avatar !== null) {

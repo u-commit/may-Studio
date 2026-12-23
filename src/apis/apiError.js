@@ -1,3 +1,4 @@
+/** Chuẩn hóa api lỗi. */
 export function normalizeApiError(error) {
   if (error?.code === 'cancelled' || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
     return Object.assign(new Error('Yêu cầu đã bị hủy.'), { status: error?.response?.status, code: 'cancelled', cause: error });

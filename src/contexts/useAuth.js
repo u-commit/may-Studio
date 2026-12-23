@@ -7,12 +7,14 @@ import * as api from '../apis/customerService';
 import { addRegisteredCustomer } from '../utils/customerStore';
 import { AuthContext } from './authContext';
 
+/** Quản lý trạng thái và thao tác auth cho component. */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth cần được dùng bên trong AuthProvider.');
   return context;
 }
 
+/** Quản lý trạng thái và thao tác login biểu mẫu cho component. */
 export function useLoginForm(onSuccess) {
   const [registering, setRegistering] = useState(false);
   const [method, setMethod] = useState('email');
@@ -25,9 +27,11 @@ export function useLoginForm(onSuccess) {
   const sidebar = useContext(SideBarContext);
   const navigate = useNavigate();
   const action = useRequest();
+  /** Đặt lại. */
   function reset(next, channel = 'email') {
     setRegistering(next); setStep('contact'); setMethod(channel); setForm({}); setIssues({}); setGrant(''); setChallenge(null); action.clearError();
   }
+  /** Thực hiện chức năng finish. */
   function finish(response) {
     const user = { role: 'user', ...response.customer };
     signIn({ token: response.accessToken, user });
@@ -37,10 +41,12 @@ export function useLoginForm(onSuccess) {
     else if (onSuccess) onSuccess();
     else navigate('/', { replace: true });
   }
+  /** Gửi. */
   async function send() {
     const next = await action.run(() => api.register({ method, [method]: form.identifier }));
     if (next) { setStep('code'); setChallenge(next); setForm(old => ({ ...old, code: '' })); }
   }
+  /** Gửi. */
   async function submit(e) {
     e.preventDefault();
     let errors;

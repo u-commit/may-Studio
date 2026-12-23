@@ -1,3 +1,4 @@
+/** Lấy biến thể summary. */
 export function getVariantSummary(variants = []) {
   const selling = getSellingInfo(variants);
   const colors = [

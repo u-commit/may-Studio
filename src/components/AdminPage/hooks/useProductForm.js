@@ -7,6 +7,7 @@ import {
   readImage,
 } from '@/utils/imageUpload';
 
+/** Quản lý trạng thái và thao tác sản phẩm biểu mẫu cho component. */
 function useProductForm({ catalog, onSaveProduct, setPage }) {
   const [form, setForm] = useState(BLANK_PRODUCT);
   const [editingId, setEditingId] = useState(null);
@@ -15,6 +16,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
   const [imageError, setImageError] = useState('');
   const uploadGeneration = useRef(0);
 
+  /** Thực hiện chức năng start add sản phẩm. */
   function startAddProduct() {
     uploadGeneration.current += 1;
     setImageUploading(false);
@@ -30,6 +32,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     setPage('products');
   }
 
+  /** Thực hiện chức năng edit sản phẩm. */
   function editProduct(product) {
     uploadGeneration.current += 1;
     setImageUploading(false);
@@ -47,6 +50,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     setPage('products');
   }
 
+  /** Đóng sản phẩm biểu mẫu. */
   function closeProductForm() {
     uploadGeneration.current += 1;
     setForm(BLANK_PRODUCT);
@@ -56,6 +60,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     setImageUploading(false);
   }
 
+  /** Xử lý change. */
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -65,6 +70,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     }));
   }
 
+  /** Thêm sản phẩm images. */
   async function addProductImages(event) {
     const files = [...(event.currentTarget.files ?? [])];
     event.currentTarget.value = '';
@@ -106,6 +112,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     }
   }
 
+  /** Xóa sản phẩm hình ảnh. */
   function removeProductImage(source, imageIndex) {
     setForm((current) =>
       source === 'uploaded'
@@ -124,6 +131,7 @@ function useProductForm({ catalog, onSaveProduct, setPage }) {
     );
   }
 
+  /** Lưu sản phẩm. */
   function saveProduct(event) {
     event.preventDefault();
     if (imageUploading) return;

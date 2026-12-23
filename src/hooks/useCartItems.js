@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CART_EVENT, CART_STORAGE_KEY, getCartItems } from '@/utils/cartStore';
 
+/** Quản lý trạng thái và thao tác giỏ hàng items cho component. */
 export default function useCartItems() {
   const [items, setItems] = useState(getCartItems);
 
   useEffect(() => {
+    /** Tải lại. */
     const refresh = (event) =>
       setItems(Array.isArray(event.detail) ? event.detail : getCartItems());
+    /** Xử lý storage. */
     const handleStorage = (event) => {
       if (event.key === CART_STORAGE_KEY || event.key === null) {
         setItems(getCartItems());

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+/** Quản lý trạng thái và thao tác sản phẩm purchase cho component. */
 export default function useProductPurchase({ product, details }) {
   const navigate = useNavigate();
   const {
@@ -22,9 +23,11 @@ export default function useProductPurchase({ product, details }) {
   const requiresVariant = activeVariants.length > 0;
   const canAddToCart =
     stock > 0 && (!requiresVariant || Boolean(selectedVariant));
+  /** Thêm selected số lượng. */
   function addSelectedQuantity() {
     if (canAddToCart) addToCart(Math.min(quantity, stock));
   }
+  /** Thực hiện chức năng checkout now. */
   function checkoutNow() {
     if (canAddToCart && addToCart(Math.min(quantity, stock)))
       navigate('/checkout');

@@ -50,6 +50,10 @@ const routes = [
     component: lazy(() => import('@components/Blog/Blog')),
   },
   {
+    path: '/contact',
+    component: lazy(() => import('@components/ContactPage/ContactPage')),
+  },
+  {
     path: '/admin',
     component: lazy(() => import('@components/AdminPage/AdminPage')),
     role: 'admin',

@@ -6,6 +6,7 @@ import {
 import { validateVariants } from '../../../../utils/variantValidation';
 import { getVariantSummary } from '../../../../utils/variantSummary';
 
+/** Thực hiện xử lý clone các dòng. */
 const cloneRows = (items) =>
   items.map((item) => ({
     ...item,
@@ -13,6 +14,7 @@ const cloneRows = (items) =>
     images: [...(item.images ?? (item.image ? [item.image] : []))],
   }));
 
+/** Quản lý trạng thái và thao tác sản phẩm biến thể editor cho component. */
 function useProductVariantEditor({
   product,
   allVariants,
@@ -84,6 +86,7 @@ function useProductVariantEditor({
     product.images?.[0] ??
     '';
 
+  /** Thêm các biến thể. */
   function addVariants(variants) {
     const next = [
       ...draftVariants,
@@ -106,6 +109,7 @@ function useProductVariantEditor({
     );
   }
 
+  /** Lưu edited biến thể. */
   function saveEditedVariant(variant) {
     setDraftVariants((current) =>
       current.map((item) =>
@@ -123,26 +127,31 @@ function useProductVariantEditor({
     setEditingVariant(null);
   }
 
+  /** Thực hiện chức năng open edit biến thể. */
   function openEditVariant(variant) {
     setHeaderVariantId(variant.id);
     setEditingVariant(variant);
   }
 
+  /** Thực hiện chức năng cancel edit biến thể. */
   function cancelEditVariant() {
     setHeaderVariantId(null);
     setEditingVariant(null);
   }
 
+  /** Gửi yêu cầu delete. */
   function requestDelete(variant) {
     setDeleteError('');
     setDeletingVariant(variant);
   }
 
+  /** Thực hiện chức năng cancel delete. */
   function cancelDelete() {
     setDeleteError('');
     setDeletingVariant(null);
   }
 
+  /** Thực hiện chức năng confirm delete. */
   async function confirmDelete() {
     if (!deletingVariant) return false;
     const target = deletingVariant;
@@ -165,6 +174,7 @@ function useProductVariantEditor({
     return true;
   }
 
+  /** Lưu changes. */
   async function saveChanges() {
     const errors = validateVariants(
       draftVariants,
@@ -198,6 +208,7 @@ function useProductVariantEditor({
     }
   }
 
+  /** Thử lại. */
   function retry() {
     setLoading(true);
     setLoadError('');

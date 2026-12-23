@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useScrollHandling from './useScrollHandling';
 
+/** Quản lý trạng thái và thao tác translate x hình ảnh cho component. */
 const useTranslateXImage = () => {
   const { scrollPosition, scrollDirection } = useScrollHandling();
   const sectionRef = useRef(null);

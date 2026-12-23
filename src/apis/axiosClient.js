@@ -16,6 +16,7 @@ axiosClient.interceptors.request.use((config) => {
   return config;
 });
 
+/** Thực hiện xử lý wait. */
 const wait = (milliseconds, signal) => new Promise((resolve, reject) => {
   const timer = setTimeout(resolve, milliseconds);
   signal?.addEventListener('abort', () => {

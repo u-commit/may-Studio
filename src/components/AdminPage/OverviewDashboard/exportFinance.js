@@ -1,7 +1,10 @@
 import writeXlsxFile from 'write-excel-file';
 
+/** Thực hiện xử lý label. */
 const label = (value) => ({ value, type: String });
+/** Thực hiện xử lý money. */
 const money = (value) => ({ value, type: Number, format: '#,##0' });
+/** Thực hiện xử lý heading. */
 const heading = (labels) =>
   labels.map((value) => ({
     ...label(value),
@@ -10,6 +13,7 @@ const heading = (labels) =>
     color: '#FFFFFF',
   }));
 
+/** Xuất tài chính. */
 export default function exportFinance({ year, months, totals, transactions }) {
   const summary = [
     heading([`Tháng / ${year}`, 'Thu (đ)', 'Chi (đ)']),

@@ -1,5 +1,6 @@
 import { createVariantId, createVariantSKU, getColorHex } from '../apis/productVariantsService.js';
 
+/** Tạo biến thể matrix. */
 export function createVariantMatrix(product, colors, sizes, existing = [], defaults = {}) {
   const combinations = new Set(existing.filter((item) => String(item.productId) === String(product.id)).map((item) => `${String(item.color?.name ?? item.color).toLocaleLowerCase('vi')}\0${String(item.size).toLocaleLowerCase('vi')}`));
   const usedSkus = new Set(existing.map((item) => String(item.sku).trim().toLocaleLowerCase('vi')));

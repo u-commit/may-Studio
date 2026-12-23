@@ -1,6 +1,7 @@
 import useProducts from '@/hooks/useProducts';
 import { getShopProductId } from '@components/ShopPage/hooks/shopHelpers';
 
+/** Quản lý trạng thái và thao tác sản phẩm detail cho component. */
 export default function useProductDetail(productId) {
   const { products, loading, error, stale, slow, retry } = useProducts();
 

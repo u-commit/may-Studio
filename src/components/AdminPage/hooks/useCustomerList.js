@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+/** Quản lý trạng thái và thao tác khách hàng danh sách cho component. */
 export default function useCustomerList({ customers }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');

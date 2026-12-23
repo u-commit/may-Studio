@@ -1,3 +1,4 @@
+/** Gửi nhà sản xuất thông tin chi tiết. */
 export default function submitManufacturerDetails(
   name,
   event,

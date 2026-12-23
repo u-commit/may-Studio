@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 const envFile = fileURLToPath(new URL('../.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
+/** Thực hiện chức năng port. */
 function port(name, fallback) {
   const value = Number(process.env[name] ?? fallback);
   if (!Number.isInteger(value) || value < 1 || value > 65535) {
@@ -12,6 +13,7 @@ function port(name, fallback) {
   return value;
 }
 
+/** Thực hiện chức năng flag. */
 function flag(name, fallback) {
   const value = process.env[name];
   if (value == null) return fallback;
